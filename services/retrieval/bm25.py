@@ -7,6 +7,12 @@ import re
 from typing import List, Dict, Any, Tuple
 
 
+# Words that match almost every record; without this filter an off-topic question still "finds" schemes.
+STOPWORDS = frozenset("""a about am an and any are as at be by can do does for from get has have how i if in into is it
+its me my of on or our should than that the their there these they this to under us was we what when where which who
+will with would you your scheme schemes government eligible eligibility yojana india today""".split())
+
+
 class BM25Retriever:
     def __init__(self, corpus: List[Dict[str, Any]] = None, k1: float = 1.5, b: float = 0.75):
         self.k1 = k1
@@ -41,7 +47,7 @@ class BM25Retriever:
             self.idf[term] = math.log(1.0 + (total_docs - freq + 0.5) / (freq + 0.5))
 
     def retrieve(self, query: str, top_k: int = 5) -> List[Tuple[Dict[str, Any], float]]:
-        query_tokens = self._tokenize(query)
+        query_tokens = [t for t in self._tokenize(query) if t not in STOPWORDS]
         scores = []
 
         for idx, doc in enumerate(self.corpus):
