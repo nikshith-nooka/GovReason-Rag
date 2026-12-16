@@ -1,5 +1,7 @@
 "use client";
 
+import { useEffect, useState } from "react";
+
 export interface CitizenProfile {
   age?: number;
   state?: string;
@@ -24,16 +26,92 @@ export interface PolicyVersion {
 }
 
 export interface Citation {
+  citation_id?: string;
   title: string;
   clause_text: string;
   version_tag: string;
-  source_url?: string;
+  section?: string;
+  url?: string;
 }
 
+export interface PolicyVersionRecord {
+  version_tag: string;
+  published_date?: string;
+  effective_from?: string;
+  effective_to?: string | null;
+  status?: string;
+  supersedes?: string;
+  source_url?: string;
+  income_limit_ews?: number;
+  income_limit_lig?: number;
+  income_limit_mig?: number;
+}
+
+export interface PolicyRecord {
+  id: string;
+  name: string;
+  department: string;
+  benefits: string;
+  versions: PolicyVersionRecord[];
+  citations: Citation[];
+}
+
+export interface ApiHealth {
+  indexed_schemes: number;
+  graph_nodes: number;
+  indexed_versions: number;
+  encoded_rules: number;
+  schemes_with_full_verdict: number;
+  dense_retrieval: boolean;
+  llm_provider: string;
+}
+
+/** The bulk import gave every scheme without a known date this version and date. */
+export function isPlaceholderVersion(v: PolicyVersionRecord): boolean {
+  return v.version_tag === "v1.0_2023" && v.published_date === "2023-01-01";
+}
+
+/** GET JSON from the API. Pass null to skip the request. */
+export function useApi<T>(path: string | null): { data: T | null; error: string | null } {
+  const [state, setState] = useState<{ data: T | null; error: string | null }>({ data: null, error: null });
+  useEffect(() => {
+    if (!path) return;
+    let active = true;
+    setState({ data: null, error: null });
+    fetch(path)
+      .then((res) => (res.ok ? res.json() : Promise.reject(new Error(`HTTP ${res.status}`))))
+      .then((data) => active && setState({ data, error: null }))
+      .catch((err) => active && setState({ data: null, error: err.message }));
+    return () => {
+      active = false;
+    };
+  }, [path]);
+  return state;
+}
+
+/** State and union territory names as spelled in the catalogue. */
+export const STATES = [
+  "Andaman and Nicobar Islands", "Andhra Pradesh", "Arunachal Pradesh", "Assam", "Bihar", "Chandigarh",
+  "Chhattisgarh", "Dadra & Nagar Haveli and Daman & Diu", "Delhi", "Goa", "Gujarat", "Haryana",
+  "Himachal Pradesh", "Jammu and Kashmir", "Jharkhand", "Karnataka", "Kerala", "Ladakh", "Lakshadweep",
+  "Madhya Pradesh", "Maharashtra", "Manipur", "Meghalaya", "Mizoram", "Nagaland", "Odisha", "Puducherry",
+  "Punjab", "Rajasthan", "Sikkim", "Tamil Nadu", "Telangana", "Tripura", "Uttar Pradesh", "Uttarakhand",
+  "West Bengal",
+];
+
+/** Label for each API verdict. ELIGIBLE only means that the rules stored here are met. */
+export const DECISION_LABEL: Record<SchemeResult["decision"], string> = {
+  ELIGIBLE: "Meets encoded rules",
+  CONDITIONALLY_ELIGIBLE: "May be eligible",
+  INELIGIBLE: "Not eligible",
+  INSUFFICIENT_INFORMATION: "More information needed",
+};
+
 export interface SchemeResult {
-  scheme_id: string;
+  policy_id: string;
   scheme_name: string;
   decision: "ELIGIBLE" | "INELIGIBLE" | "CONDITIONALLY_ELIGIBLE" | "INSUFFICIENT_INFORMATION";
+  target_group?: string;
   benefits_summary?: string;
   satisfied_conditions: string[];
   failed_conditions: string[];
@@ -53,6 +131,8 @@ export interface ResearchTrace {
   conflict_detected?: boolean;
   resolution_strategy?: string;
   overall_confidence?: number;
+  llm_provider?: string;
+  dense_retrieval?: boolean;
   llm_verbalization?: string;
 }
 
@@ -60,7 +140,6 @@ export interface ExplainableResponse {
   query: string;
   intent?: string;
   decision_summary: string;
-  natural_language_explanation?: string;
   results: SchemeResult[];
   why_factors: string[];
   missing_factors?: string[];
@@ -69,6 +148,16 @@ export interface ExplainableResponse {
   next_steps?: string[];
   policy_versions_used: PolicyVersion[];
   research_trace?: ResearchTrace;
+}
+
+// Turns an API error body into a sentence. FastAPI sends { detail: string } or { detail: [{ loc, msg }] }.
+async function errorText(res: Response): Promise<string> {
+  const detail = await res.json().then((b) => b.detail, () => null);
+  if (typeof detail === "string") return detail;
+  if (Array.isArray(detail)) {
+    return detail.map((d) => `${String(d.loc?.at(-1) ?? "input").replace(/_/g, " ")}: ${d.msg}`).join("; ");
+  }
+  return `The API answered with status ${res.status}.`;
 }
 
 export async function chatWithAssistant(
@@ -86,10 +175,7 @@ export async function chatWithAssistant(
       },
     }),
   });
-  if (!res.ok) {
-    const err = await res.text();
-    throw new Error(err);
-  }
+  if (!res.ok) throw new Error(await errorText(res));
   return res.json();
 }
 
@@ -105,6 +191,6 @@ export async function checkStructuredEligibility(
       ...profile,
     }),
   });
-  if (!res.ok) throw new Error(await res.text());
+  if (!res.ok) throw new Error(await errorText(res));
   return res.json();
 }
