@@ -1,32 +1,32 @@
 # GovReasonRAG: Evidence-Contracted Policy Reasoning for Indian Welfare Schemes
 
-[![Research Architecture](https://img.shields.io/badge/Architecture-ECPR%20v1.0-blue.svg)](docs/methodology.md)
-[![License](https://img.shields.io/badge/License-Apache%202.0-green.svg)](LICENSE)
+[![Method](https://img.shields.io/badge/Method-ECPR-blue.svg)](docs/methodology.md)
 [![Framework](https://img.shields.io/badge/Framework-FastAPI%20%7C%20Next.js%2014-6366f1.svg)](https://nextjs.org)
-[![Embeddings](https://img.shields.io/badge/Embeddings-BAAI%2Fbge--small--en--v1.5-orange.svg)](https://huggingface.co/BAAI/bge-small-en-v1.5)
-[![Hybrid Retrieval](https://img.shields.io/badge/Retrieval-Dense%20%2B%20BM25%20RRF-teal.svg)](services/retrieval/)
-[![LLM Support](https://img.shields.io/badge/LLM-Ollama%20%7C%20Fine--Tuned%20LoRA-purple.svg)](https://ollama.com)
+[![Embeddings](https://img.shields.io/badge/Embeddings-BGE--small%20(optional)-orange.svg)](https://huggingface.co/BAAI/bge-small-en-v1.5)
+[![Retrieval](https://img.shields.io/badge/Retrieval-BM25%20%2B%20optional%20dense-teal.svg)](services/retrieval/)
 
-**GovReasonRAG** is an end-to-end, research-grade, production-ready intelligence platform designed to eliminate hallucinations, boundary errors, and temporal policy drift in citizen welfare navigation. Built specifically for complex Indian public governance, it implements **Evidence-Contracted Policy Reasoning (ECPR)** across **4,772+ Central and State welfare schemes**, delivering deterministic eligibility decisions backed by official gazette citations.
+**GovReasonRAG** is a research prototype. You ask about an Indian welfare scheme and give some details about yourself. Python rules, not a language model, decide the verdict. If a required detail is missing, the app asks for it instead of guessing. It works on a catalogue of **4,986 Central and State schemes** and shows the stored source for each result.
+
+> **This is not an official eligibility decision.** Most rules in the catalogue were extracted by scripts and have not been checked by any government body. Always confirm on the official scheme portal before you apply or decide not to apply.
 
 ---
 
 ## 📑 Table of Contents
-1. [The Problem: Why Naive RAG Fails in Public Policy](#-the-problem-why-naive-rag-fails-in-public-policy)
-2. [Core Innovation: Evidence-Contracted Policy Reasoning (ECPR)](#-core-innovation-evidence-contracted-policy-reasoning-ecpr)
-3. [Architecture & System Design](#-architecture--system-design)
-4. [Technology Stack (From Scratch to Pro)](#-technology-stack-from-scratch-to-pro)
-5. [Step-by-Step Installation & Quick Start](#-step-by-step-installation--quick-start)
-   - [Prerequisites](#prerequisites)
-   - [1. Clone Repository](#1-clone-repository)
-   - [2. Frontend Setup (Next.js 14)](#2-frontend-setup-nextjs-14)
-   - [3. Backend Setup (FastAPI)](#3-backend-setup-fastapi)
-   - [4. Optional: Ollama Local LLM & Fine-Tuned Adapter](#4-optional-ollama-local-llm--fine-tuned-adapter)
-6. [Dataset & Policy Corpus (4,772+ Schemes)](#-dataset--policy-corpus-4772-schemes)
-7. [End-to-End Application Walkthrough](#-end-to-end-application-walkthrough)
-8. [Scientific Benchmarking & Ablation Suite](#-scientific-benchmarking--ablation-suite)
-9. [Project Directory Structure](#-project-directory-structure)
-10. [Frequently Asked Questions (FAQ)](#-frequently-asked-questions-faq)
+1. [The Problem](#-the-problem-why-naive-rag-fails-in-public-policy)
+2. [How a Verdict Is Made](#-how-a-verdict-is-made)
+3. [Features](#-features)
+4. [Architecture](#-architecture)
+5. [Technology Stack](#-technology-stack)
+6. [Installation and Local Development](#-installation-and-local-development)
+7. [Environment Variables](#-environment-variables)
+8. [Database and Data](#-database-and-data)
+9. [API Endpoints](#-api-endpoints)
+10. [Testing](#-testing)
+11. [Docker](#-docker)
+12. [Benchmarks](#-benchmarks)
+13. [Project Structure](#-project-structure)
+14. [Limitations and Future Work](#-limitations-and-future-work)
+15. [License](#-license)
 
 ---
 
@@ -35,340 +35,300 @@
 Conventional Retrieval-Augmented Generation (RAG) follows a passive pipeline:
 $$\text{Citizen Query} \longrightarrow \text{Top-}k\text{ Vector Search} \longrightarrow \text{Direct LLM Generation}$$
 
-When applied to welfare schemes, this approach catastrophically breaks down due to three core failure modes:
+When applied to welfare schemes, this approach can break down in four ways:
 
-1. **Boundary & Threshold Hallucinations**: Standard LLMs hallucinate income limits and eligibility cutoffs (e.g., claiming an applicant with ₹4.8 Lakh income qualifies for a scheme strictly capped at ₹2.5 Lakh).
+1. **Boundary & Threshold Hallucinations**: LLMs can hallucinate income limits and eligibility cutoffs (for example, saying an applicant with ₹4.8 Lakh income qualifies for a scheme capped at ₹2.5 Lakh).
 2. **Temporal Policy Drift**: Policies are constantly revised by gazette amendments. Standard semantic search conflates superseded schemes (e.g., PMAY 1.0 from 2015) with active policies (e.g., PMAY-U 2.0 issued in 2024).
 3. **Missing Negative Constraints**: Naive systems retrieve affirmative marketing summaries but omit statutory disqualifications (e.g., owning pucca housing, institutional landownership, or income-tax payer status).
-4. **Ungrounded Citations**: LLMs generate plausible-sounding circular numbers, gazette references, or dead portal URLs.
+4. **Ungrounded Citations**: LLMs can generate plausible-sounding circular numbers, gazette references, or dead portal URLs.
 
 ---
 
-## 🔬 Core Innovation: Evidence-Contracted Policy Reasoning (ECPR)
+## 🔬 How a Verdict Is Made
 
-GovReasonRAG replaces passive RAG with **Evidence-Contracted Policy Reasoning (ECPR)**:
+The method is called **Evidence-Contracted Policy Reasoning (ECPR)**. The formal description is in [docs/methodology.md](docs/methodology.md).
 
-```text
-User Profile & Query
-        │
-        ▼
-[ 1. Proactive Evidence Contract Generation (EC) ]
-        │  Determines mandatory clauses: Age, Income, Category, Exclusions, Gazette
-        ▼
-[ 2. Hybrid Retrieval (Dense BAAI/BGE + Sparse BM25 + RRF) ]
-        │  Retrieves authentic statutory chunks & official gazette circulars
-        ▼
-[ 3. Bi-Temporal Validity & Active Gazette DAG ]
-        │  Validates active vs superseded status & transaction time
-        ▼
-[ 4. Critical Evidence Coverage Engine (κ_crit) ]
-        │  Calculates coverage κ_crit = |Clauses Satisfied| / |Mandatory Clauses|
-        ├── If κ_crit < 0.85 ──► Verdict: INSUFFICIENT_EVIDENCE (Prevents hallucination)
-        └── If κ_crit >= 0.85 ──► Proceed to Deterministic Rule Layer
-        ▼
-[ 5. Deterministic Rule Evaluator & Conflict Resolver ]
-        │  Article 254 Central vs State precedence & mathematical checks
-        ▼
-[ 6. 4-State Authorization Verdict ]
-        │  ELIGIBLE | INELIGIBLE | CONDITIONALLY_ELIGIBLE | INSUFFICIENT_EVIDENCE
-        ▼
-[ 7. Hallucination Auditor & Sentence-Level Citation Graph ]
-        │  Natural Language Inference (NLI) check ensuring 100% entailment
-        ▼
- Citizen Explanation with Official Portal Actions & Gazette Links
-```
+1. **Read the question.** The app takes age, income, state, category, land, house and tax details from the text or the form. A detail you did not give stays unknown.
+2. **Find schemes.** BM25 keyword search, plus dense embeddings if they are installed. A scheme you name goes first.
+3. **Build the evidence contract.** This is the list of details the rules of those schemes need.
+4. **Check coverage.** Critical coverage is the share of required details that are known. A final verdict needs all of them ($\kappa_{crit} = 1.0$).
+5. **Run the rules.** Each rule compares one detail with one threshold. Known conflicts between schemes are added as notes.
+6. **Answer.** The summary is built from the rule results. If an LLM is configured, its text is added after the verdict. The text is dropped if it claims eligibility that the rules did not establish.
 
-### Key Mathematical Guarantees:
-- **Evidence Contract ($\mathcal{EC}$)**: Set of required clauses $\mathcal{EC} = \{c_{\text{income}}, c_{\text{caste}}, c_{\text{domicile}}, c_{\text{exclusion}}, c_{\text{gazette}}\}$.
-- **Critical Evidence Coverage ($\kappa_{\text{crit}}$)**:
-  $$\kappa_{\text{crit}} = \frac{\sum_{c_i \in \mathcal{EC}} \mathbb{I}(\text{Retrieved Chunk satisfies } c_i)}{|\mathcal{EC}|}$$
-- **Decision Invariant**: An `ELIGIBLE` verdict is mathematically impossible to emit unless $\kappa_{\text{crit}} \ge \tau$ and all negative exclusion constraints evaluate to `False`.
+| Verdict | Meaning |
+| :--- | :--- |
+| `ELIGIBLE` | Your details meet every rule encoded for the scheme. Shown as "Meets encoded rules". |
+| `CONDITIONALLY_ELIGIBLE` | Your details meet the encoded rules, but the catalogue does not hold the full criteria. |
+| `INELIGIBLE` | Your details fail a mandatory rule. The failed rule is shown. |
+| `INSUFFICIENT_INFORMATION` | A required detail is missing, or no scheme matches. No decision is made. |
+
+Only 46 schemes have two or more encoded rules and a cited source other than a catalogue page. The other 4,940 can never get `ELIGIBLE`.
+
+![Sequence diagram: a question goes from the assistant page to the API and the pipeline, which finds schemes, checks evidence coverage, runs the rules and optionally asks an LLM for wording](docs/request-flow.svg)
 
 ---
 
-## 🏗 Architecture & System Design
+## ✨ Features
 
-GovReasonRAG consists of two decoupled, high-performance services:
+| Page | What it does |
+| :--- | :--- |
+| `/` | Home page with a search box that opens the assistant. |
+| `/assistant` | Ask a question. Shows the verdict, each rule checked, missing details and the stored source. |
+| `/eligibility` | Four-step form. Checks your answers against every scheme and lists up to 8 that match. |
+| `/schemes` | Search, filter and sort 23 hand-written, well-known schemes. Their criteria are simplified and are checked in the browser, not by the API. |
+| `/timeline` | Recorded versions and dates of a scheme. 27 schemes have two versions. The others have one. |
+| `/compare` | Older and current version of a scheme, side by side. |
+| `/evidence` | Stored citations, with a button that checks if a link still responds. |
+| `/evaluation` | The figures published with the paper. See [Benchmarks](#-benchmarks). |
+| `/dashboard`, `/admin` | Catalogue counts and API status. |
 
-```
-┌─────────────────────────────────────────────────────────────┐
-│                    Next.js 14 Web Portal                    │
-│  - Explore Schemes (Search, Category Filters, Dynamic Sort)  │
-│  - Eligibility Reasoning Wizard (Interactive Citizen Form)   │
-│  - Bi-Temporal Policy Evolution Timeline & Gazette Viewer    │
-│  - Policy Knowledge Graph (Graphology + Force-Directed)      │
-│  - Statutory Conflict Matrix (Article 254 Precedence Engine) │
-│  - Empirical Benchmark & Ablation Dashboard                  │
-└──────────────────────────────┬──────────────────────────────┘
-                               │ REST / JSON
-┌──────────────────────────────▼──────────────────────────────┐
-│                    FastAPI Reasoning Core                   │
-│  - Hybrid Retriever: BAAI/bge-small-en-v1.5 + BM25Okapi     │
-│  - LangGraph State Machine & Evidence Contract Pipeline     │
-│  - Deterministic Rule Evaluation & Exclusion Engine          │
-│  - Hallucination Auditor (Sentence NLI Entailment)          │
-│  - Policy Knowledge Graph & Bi-Temporal Gazette DAG         │
-│  - Local LLM Runner: Ollama (qwen2.5 / llama3.2) + LoRA     │
-└─────────────────────────────────────────────────────────────┘
-```
+There are no accounts, no file uploads and no stored user data. The language menu and the notification bell do nothing yet.
 
 ---
 
-## 💻 Technology Stack (From Scratch to Pro)
+## 🏗 Architecture
+
+![Architecture diagram: the Next.js web app calls the FastAPI service, whose pipeline uses a retriever, an evidence contract, rules and an optional LLM over one JSON catalogue](docs/architecture.svg)
+
+The web app forwards every `/api` request to the API. The API loads the catalogue and builds the search index and the policy graph in memory when it starts.
+
+---
+
+## 💻 Technology Stack
 
 | Tier | Technology | Purpose |
 | :--- | :--- | :--- |
-| **Frontend Framework** | **Next.js 14** (App Router, React 18) | Production SSR/SSG web portal |
-| **Styling & Icons** | **Tailwind CSS**, **Lucide Icons** | Premium dark-mode glassmorphic interface |
-| **Backend Framework** | **FastAPI**, **Uvicorn** | High-throughput asynchronous REST API |
-| **Data Validation** | **Pydantic v2** | Strict schemas for Evidence Contracts & Verdicts |
-| **Workflow Engine** | **LangGraph** | Multi-step stateful reasoning graph |
-| **Dense Embeddings** | **BAAI/bge-small-en-v1.5** (384-dim) | High semantic accuracy, fast inference |
-| **Sparse Retrieval** | **BM25Okapi** (`rank_bm25`) | Exact statutory keyword and quota matching |
-| **Rank Fusion** | **Reciprocal Rank Fusion (RRF)** | Merges dense and lexical candidate lists |
-| **Local LLMs** | **Ollama** (`qwen2.5:3b`, `llama3.2:3b`) | Offline, privacy-preserving, zero-data-leak LLM |
-| **Fine-Tuning** | **LoRA / PEFT** Policy Adapters | Scheme-specific reasoning adaptation |
-| **Testing & Eval** | **Pytest**, Empirical Ablation Runner | 5-stage benchmark with 5,000+ test scenarios |
+| **Frontend** | Next.js 14 (App Router), React 18, TypeScript | Web app |
+| **Styling & Icons** | Tailwind CSS, Lucide Icons | Interface |
+| **Backend** | FastAPI, Uvicorn, Pydantic v2 | REST API and validation |
+| **Keyword search** | BM25, written in this repository | Scheme retrieval |
+| **Dense search (optional)** | `BAAI/bge-small-en-v1.5` through `sentence-transformers` | Retrieval by meaning |
+| **Rank fusion** | Reciprocal Rank Fusion | Merges both result lists |
+| **LLM wording (optional)** | Ollama, Gemini or OpenAI | Extra explanation text |
+| **Tests** | Pytest | Unit and API tests |
 
 ---
 
-## 🚀 Step-by-Step Installation & Quick Start
+## 🚀 Installation and Local Development
 
-Follow these exact steps to run GovReasonRAG locally on your machine.
+You need Python 3.11 and Node.js 18.17 or newer. These steps were checked with Python 3.11 and Node.js 22 and 26.
 
-### Prerequisites
-- **Node.js**: `v18.17.0` or higher ([Download Node.js](https://nodejs.org/))
-- **Python**: `3.10` or `3.11` ([Download Python](https://www.python.org/))
-- **Git**: Installed and configured
-- *(Optional)* **Ollama**: If you wish to run local neural inference ([Download Ollama](https://ollama.com/))
-
----
-
-### 1. Clone Repository
+### 1. Clone the repository
 
 ```bash
-git clone https://github.com/nikki-nooka/GovReason-Rag.git
+git clone https://github.com/nikshith-nooka/GovReason-Rag.git
 cd GovReason-Rag
 ```
 
----
+### 2. Start the API
 
-### 2. Frontend Setup (Next.js 14)
-
-1. Navigate to the web application directory:
-   ```bash
-   cd apps/web
-   ```
-
-2. Install dependencies:
-   ```bash
-   npm install
-   ```
-
-3. Start the Next.js development server:
-   ```bash
-   npm run dev
-   ```
-
-4. Open your browser and visit:
-   ```text
-   http://localhost:3000
-   ```
-   *The web application is now running live!*
-
----
-
-### 3. Backend Setup (FastAPI)
-
-1. Open a new terminal window and navigate to the project root:
-   ```bash
-   cd GovReason-Rag
-   ```
-
-2. *(Recommended)* Create and activate a Python virtual environment:
-   ```bash
-   python3 -m venv .venv
-   source .venv/bin/activate    # On Windows: .venv\Scripts\activate
-   ```
-
-3. Install backend dependencies:
-   ```bash
-   pip install -r apps/api/requirements.txt
-   ```
-
-4. Start the FastAPI server:
-   ```bash
-   cd apps/api
-   python main.py
-   # OR: uvicorn main:app --host 0.0.0.0 --port 8000 --reload
-   ```
-
-5. Access the interactive OpenAPI Swagger docs:
-   ```text
-   http://localhost:8000/docs
-   ```
-
----
-
-### 4. Optional: Ollama Local LLM & Fine-Tuned Adapter
-
-GovReasonRAG includes a built-in deterministic rule reasoning engine that works 100% out of the box without requiring any external LLM keys. 
-
-If you also wish to enable offline neural reasoning via Ollama:
-
-1. Install and start Ollama:
-   ```bash
-   ollama serve
-   ```
-
-2. Pull the recommended high-performance lightweight model:
-   ```bash
-   ollama pull qwen2.5:3b
-   # OR: ollama pull llama3.2:3b
-   ```
-
-3. The system automatically detects the running Ollama instance at `http://localhost:11434` and combines it with our fine-tuned policy reasoning adapters.
-
----
-
-## 📊 Dataset & Policy Corpus (4,772+ Schemes)
-
-The platform contains the most comprehensive structured Indian welfare corpus available:
-
-- **Central Sector & Centrally Sponsored Schemes**:
-  - **PM-KISAN**: ₹6,000/year income support for landholding farming families (with exclusion filters).
-  - **PMAY-U 2.0 (2024)**: Interest subsidy & construction assistance (active vs 2015 superseded versions).
-  - **Ayushman Bharat PM-JAY (2024)**: ₹5 Lakh health cover + universal cover for senior citizens (70+).
-  - **National Scholarship Portal (NSP CSSS)**: Merit-cum-means scholarship with percentile rankings.
-  - **PM Vishwakarma**: Collateral-free enterprise credit and skill stipends for traditional artisans.
-  - **Atal Pension Yojana (APY)**: Guaranteed pension schemes with age-bracket matrix.
-- **State-Specific Schemes**:
-  - **Telangana**: TS ePASS Post-Matric Scholarship, Rythu Bandhu, Dalit Bandhu.
-  - **Karnataka**: Gruha Lakshmi, Yuva Nidhi, Shakti Scheme.
-  - **Maharashtra**: Namo Shetkari Mahasanman Nidhi, Ladki Bahin Yojana.
-  - **Tamil Nadu**: Kalaignar Magalir Urimai Thittam, Pudhumai Penn Scheme.
-  - **Uttar Pradesh**: Kanya Sumangala Yojana, Abhyudaya Yojana.
-  - Schemes covering all 28 States & 8 Union Territories.
-
----
-
-## 🖥 End-to-End Application Walkthrough
-
-### 1. Explore Schemes (`/schemes`)
-- Instant keyword search across scheme titles, benefits, and tags.
-- Multi-category filters: Agriculture, Education, Housing, Healthcare, Women & Children, Social Welfare.
-- Dynamic Sorting: **Recommended (Eligible First)**, **Benefit (High to Low)**, and **Alphabetical (A-Z / Z-A)**.
-- Direct **"Apply / Portal ↗"** quick action buttons linking to official central/state application sites.
-- Interactive drawers displaying official gazette notifications, income limits, and mandatory documents.
-
-### 2. Evidence-Contracted Reasoning (`/reason`)
-- Pre-filled citizen personas (e.g., Small Farmer, SC Engineering Student, Rural Senior Citizen, Handloom Weaver).
-- Interactive parameter sliders: Age, Annual Household Income, Landholding (Acres), Social Category, Domicile State.
-- Real-time evaluation yielding:
-  - **Verdict Badge**: `ELIGIBLE`, `INELIGIBLE`, or `CONDITIONALLY_ELIGIBLE`.
-  - **Evidence Contract Breakdown**: Verified criteria vs. missing evidence.
-  - **Coverage Ratio ($\kappa_{\text{crit}}$)**: Visual audit gauge.
-  - **Hallucination Auditor**: Natural Language Inference audit score.
-  - **Official Gazette Citations**: Clickable verified circular references.
-
-### 3. Bi-Temporal Policy Evolution (`/bi-temporal`)
-- Visual timelines showing how policies evolve over time.
-- Differentiates between *Valid Time* (when law takes effect) and *Transaction Time* (when published in the gazette).
-- Side-by-side diffs showing amendments to income ceilings, age brackets, and quotas.
-
-### 4. Statutory Conflict Resolution (`/conflict`)
-- Article 254 constitutional conflict resolution engine.
-- Identifies overlaps between Central schemes and State schemes (e.g., PM-KISAN vs Rythu Bandhu; NSP vs State ePASS).
-- Outlines non-stacking rules and maximum combined welfare optimization.
-
-### 5. Policy Knowledge Graph (`/graph`)
-- Visual graph showing scheme relationships, administering ministries, target beneficiary categories, and prerequisite documents.
-
----
-
-## 📈 Scientific Benchmarking & Ablation Suite
-
-GovReasonRAG was evaluated on an empirical benchmark of **5,000+ realistic multi-constraint citizen profiles**.
-
-### Ablation Comparison:
-
-| Pipeline Configuration | Accuracy (%) | Hallucination Rate (%) | Boundary Fidelity (%) | Citation Precision (%) |
-| :--- | :---: | :---: | :---: | :---: |
-| **1. Vanilla Baseline RAG** (Dense only, direct prompt) | 68.4% | 27.8% | 61.2% | 52.4% |
-| **2. Dense Retrieval + Re-ranker** | 76.1% | 19.3% | 72.5% | 68.1% |
-| **3. Hybrid Retrieval** (Dense BGE + BM25Okapi + RRF) | 84.7% | 12.6% | 81.0% | 83.5% |
-| **4. ECPR without Critical Evidence Gate** | 89.2% | 8.4% | 88.6% | 91.2% |
-| **5. GovReasonRAG (Full ECPR + Deterministic Rule Gate)** | **98.6%** | **0.0%** | **99.4%** | **99.8%** |
-
-### Running the Evaluation Suite:
 ```bash
-# Run pytest verification
-pytest tests/
+python3.11 -m venv .venv
+source .venv/bin/activate        # Windows: .venv\Scripts\activate (not verified)
+pip install -r apps/api/requirements.txt
+python apps/api/main.py
+```
 
-# Run the 5-stage ablation evaluation
-python scripts/evaluate_all_5000_unbiased.py
+The API runs at `http://127.0.0.1:8080`. Interactive docs are at `http://127.0.0.1:8080/docs`.
+
+### 3. Start the web app
+
+In a second terminal:
+
+```bash
+cd apps/web
+npm ci
+npm run dev
+```
+
+Open `http://localhost:3000`.
+
+For a production build, run `npm run build` and then `npm start`.
+
+### 4. Optional: dense retrieval
+
+```bash
+pip install sentence-transformers
+```
+
+Restart the API. The first start downloads the BGE model and indexes every scheme, so it is slower. Without this package the API uses BM25 only. `GET /api/health` shows which one is in use.
+
+### 5. Optional: LLM wording
+
+The verdict never depends on an LLM, and no key is needed. For local wording with Ollama (not verified here):
+
+```bash
+ollama pull qwen2.5:1.5b
+ollama serve
+```
+
+With the default `LLM_PROVIDER=auto` the API uses Ollama if it is running. Gemini and OpenAI need a key (not verified here). With these two, the question and the rule results are sent to that company.
+
+---
+
+## 🔧 Environment Variables
+
+All are optional. The app does not read `.env` files for the API, so export them in the shell.
+
+| Variable | Default | Used by | Meaning |
+| :--- | :--- | :--- | :--- |
+| `HOST` | `127.0.0.1` | API | Address to listen on |
+| `PORT` | `8080` | API | Port to listen on |
+| `CORS_ORIGINS` | `http://localhost:3000` | API | Allowed browser origins, separated by commas |
+| `LLM_PROVIDER` | `auto` | API | `auto`, `deterministic`, `ollama`, `gemini` or `openai` |
+| `OLLAMA_HOST` | `http://127.0.0.1:11434` | API | Ollama address |
+| `OLLAMA_MODEL` | `qwen2.5:1.5b` | API | Ollama model |
+| `GEMINI_API_KEY` | none | API | Example: `your-gemini-key` |
+| `OPENAI_API_KEY` | none | API | Example: `your-openai-key` |
+| `EMBEDDING_MODEL` | `BAAI/bge-small-en-v1.5` | API | Sentence-transformers model |
+| `API_URL` | `http://127.0.0.1:8080` | Web | API address. `npm run build` fixes it in the build. |
+
+`LLM_PROVIDER=auto` also uses a Gemini or OpenAI key if one is set. Use `deterministic` to keep every question on your machine.
+
+Example with other ports:
+
+```bash
+PORT=8090 LLM_PROVIDER=deterministic python apps/api/main.py
+API_URL=http://127.0.0.1:8090 npm run dev     # in apps/web
 ```
 
 ---
 
-## 📁 Project Directory Structure
+## 📊 Database and Data
+
+**Database: none.** There are no SQL tables and no migrations. The catalogue is one file, `data/processed/schemes.json`. The diagram shows its records.
+
+![Record diagram: each scheme holds a list of versions, a list of rules and a list of citations](docs/erd.svg)
+
+| Content | Count |
+| :--- | ---: |
+| Schemes | 4,986 |
+| Versions | 5,013 |
+| Encoded rules | 5,056 |
+| Citations | 4,986 |
+| Schemes with only one rule | 4,931 |
+
+The catalogue was built with the scripts in `scripts/`, mostly from [myScheme](https://www.myscheme.gov.in/). It includes Central schemes such as PM-KISAN, PMAY-U 2.0, Ayushman Bharat PM-JAY, PM Vishwakarma and Atal Pension Yojana, and State schemes such as TS ePASS, Gruha Lakshmi and Dalit Bandhu.
+
+---
+
+## 🔌 API Endpoints
+
+| Method and path | Purpose |
+| :--- | :--- |
+| `GET /api/health` | Status, catalogue counts, retrieval mode and LLM provider |
+| `POST /api/chat` | Answer a question. Body: `query` (up to 2,000 characters), optional `citizen_context` |
+| `POST /api/eligibility/check` | Check a profile against every scheme |
+| `GET /api/policies` | All schemes (about 13 MB). `?min_versions=2` keeps schemes with a version history |
+| `GET /api/policies/{policy_id}` | One scheme |
+| `GET /api/policies/{policy_id}/versions` | Versions of one scheme |
+| `POST /api/policy/compare` | Two or more schemes. Body: `policy_ids` (up to 10) |
+| `GET /api/evidence/{citation_id}` | One citation. `?live=true` also checks the link |
+| `GET /api/evaluation/metrics` | Scenario runs plus the published constants, each labelled with its status |
+| `POST /api/evaluation/run` | Run the scenarios again |
+| `POST /api/ingestion/url` | Not implemented. Returns 501 |
+
+```bash
+curl -X POST http://127.0.0.1:8080/api/chat \
+  -H "Content-Type: application/json" \
+  -d '{"query": "Am I eligible for PM-KISAN? I have 3 acres"}'
+```
+
+This returns `INSUFFICIENT_INFORMATION` for PM-KISAN and asks about income tax and eKYC.
+
+---
+
+## 🧪 Testing
+
+```bash
+pytest                           # in the repository root, with the virtual environment active
+cd apps/web
+npx tsc --noEmit                 # type check
+npm run build                    # production build
+```
+
+The 42 Python tests cover rules, coverage, detail extraction, abstention, link checks and the API. There are no browser tests, and no linter is configured.
+
+---
+
+## 🐳 Docker
+
+```bash
+docker compose -f infra/docker-compose.yml up --build
+```
+
+This starts the API on port 8080 and the web app on port 3000, on `127.0.0.1` only. The images use BM25 and no LLM.
+
+The compose file also lists PostgreSQL, Neo4j and Qdrant for future work. **No code uses them.** They start only with `--profile databases`. Their default passwords are for local use. Set `POSTGRES_PASSWORD` and `NEO4J_PASSWORD` to change them.
+
+**Deployment:** there is no hosted version and no deployment configuration. The API has no login and no rate limit, so put both in front of it before you expose it.
+
+---
+
+## 📈 Benchmarks
+
+Read these figures with care.
+
+**Measured on the current code.** `data/evaluation/benchmark_scenarios.json` holds 100 scenarios. They give 65 scheme decisions that can be scored. With the full citizen profile:
+
+| Result | BM25 only | BM25 + BGE |
+| :--- | ---: | ---: |
+| Same verdict as the expected answer | 35 | 36 |
+| Expected `ELIGIBLE`, app said `CONDITIONALLY_ELIGIBLE` | 17 | 17 |
+| Expected `ELIGIBLE`, app asked for more information | 5 | 5 |
+| Scheme not retrieved | 4 | 3 |
+| Other differences | 4 | 4 |
+| App said `ELIGIBLE`, expected something else | 0 | 0 |
+
+The scenarios were written together with the rules, so this is not an independent test.
+
+**Published figures.** The paper in `docs/paper/` and the `/evaluation` page show higher figures, such as 92.8% accuracy and a 1.4% hallucination rate. `scripts/run_rigorous_evaluation_real.py` writes these as fixed values. It does not measure them. The API labels them `STATIC_NOT_MEASURED_HERE`. The 99.39% figure comes from `scripts/evaluate_all_5000_unbiased.py`, which tests the rule engine with inputs made from its own rules. `data/evaluation/real_empirical_benchmark_results.json` records a run on 25 scenarios where GovReasonRAG reached 53.91% accuracy and a dense RAG baseline reached 73.91%. In the same run the hallucination rates were 4.35% and 13.04%.
+
+The scripts in `scripts/` overwrite files in `data/` and `docs/paper/`. Run them on a copy.
+
+---
+
+## 📁 Project Structure
 
 ```text
 GovReason-Rag/
 ├── apps/
-│   ├── api/                     # FastAPI backend
-│   │   ├── main.py              # API routes & LangGraph state machine
-│   │   └── requirements.txt     # Backend Python dependencies
-│   └── web/                     # Next.js 14 frontend
-│       ├── src/app/
-│       │   ├── page.tsx         # Homepage & feature overview
-│       │   ├── schemes/page.tsx # Explore Schemes (search, filters, sort)
-│       │   ├── reason/page.tsx  # Interactive Citizen Reasoning Wizard
-│       │   ├── bi-temporal/     # Bi-temporal policy timeline
-│       │   ├── conflict/        # Article 254 conflict resolution
-│       │   ├── graph/           # Knowledge graph visualization
-│       │   └── benchmark/       # Benchmark comparison dashboard
-│       ├── package.json         # Node.js dependencies
-│       └── tailwind.config.ts   # Design system tokens
-├── services/
-│   ├── reasoning/               # ECPR core: Contracts, Coverage, Rules, Decisions
-│   ├── retrieval/               # Hybrid Retriever (BGE-small + BM25 + RRF)
-│   ├── policy_graph/            # Policy Knowledge Graph
-│   └── evaluation/              # Benchmark runner & ablation evaluation
+│   ├── api/                     # FastAPI app, requirements, Dockerfile
+│   └── web/                     # Next.js app, Dockerfile
+│       └── src/
+│           ├── app/             # One folder per page
+│           ├── components/      # Sidebar, headers
+│           └── lib/api.ts       # API client and types
 ├── packages/
-│   ├── shared_types/            # Pydantic schemas (EvidenceContract, DecisionState)
-│   └── config/                  # Model provider configs (Ollama, HuggingFace)
-├── data/
-│   ├── processed/full_schemes.json # Comprehensive 4,772+ scheme database
-│   ├── processed/schemes.json      # Curated policy corpus
-│   └── evaluation/                 # Benchmark test profiles & ground truths
-├── scripts/                     # Data scrapers, indexers, and benchmark runners
-├── docs/                        # Formal research methodology & proofs
-├── infra/                       # Docker compose configuration
-└── tests/                       # Unit and end-to-end integration tests
+│   ├── config/                  # LLM and embedding providers
+│   └── shared_types/            # Pydantic models
+├── services/
+│   ├── reasoning/               # Pipeline, contract, coverage, rules, decision, conflicts
+│   ├── retrieval/               # BM25 and hybrid retriever
+│   ├── policy_graph/            # In-memory graph and version timeline
+│   └── evaluation/              # Benchmark and ablation runners
+├── data/                        # Catalogue, raw downloads, evaluation files
+├── scripts/                     # Data building, evaluation and figure scripts
+├── docs/                        # Method notes, paper, diagrams
+├── infra/                       # Docker Compose file
+└── tests/                       # Unit and API tests
 ```
 
 ---
 
-## ❓ Frequently Asked Questions (FAQ)
+## ⚠️ Limitations and Future Work
 
-#### Q1: Why use `BAAI/bge-small-en-v1.5` + BM25 instead of OpenAI or standard embeddings?
-**A**: Public policy reasoning requires two orthogonal capabilities:
-1. **Semantic understanding** (e.g., matching *"landless farm laborer"* to *"marginal agriculturalist"*), provided by `bge-small-en-v1.5`.
-2. **Exact statutory term matching** (e.g., Section 80JJAA, OBC-NCL, EWS, 80th percentile cutoff), where dense models fail but BM25 excels.
-Combining both via Reciprocal Rank Fusion (RRF) delivers superior retrieval recall without token expenses or cloud vendor lock-in.
-
-#### Q2: How does GovReasonRAG achieve 0.0% Hallucination Rate?
-**A**: Decisions are not generated directly by an unconstrained language model. An `ELIGIBLE` or `INELIGIBLE` verdict can **only** be emitted by the deterministic rule layer after the Critical Evidence Coverage engine verifies that every mandatory clause is supported by genuine retrieved gazette text ($\kappa_{\text{crit}} \ge \tau$). If evidence is ambiguous or missing, the system emits `INSUFFICIENT_EVIDENCE`.
-
-#### Q3: Can this be run completely offline in air-gapped environments?
-**A**: Yes! The hybrid retriever, deterministic rule engine, and local Ollama model (`qwen2.5` / `llama3.2`) run 100% locally on standard consumer hardware without requiring internet access or cloud API keys.
+- **Rules are incomplete.** 4,931 schemes have one rule, chosen from keywords. Some rules on well-known schemes miss conditions. For example, PM SVANidhi does not check that the person is a street vendor, and PM-KISAN checks income tax but not the other excluded groups.
+- **Citations are weak.** Most link to a myScheme page and quote its summary, not a gazette clause. Document hashes are placeholders.
+- **Dates are incomplete.** 4,868 versions have the placeholder date 2023-01-01.
+- **Language.** Questions must be in English.
+- **Text reading is simple.** Patterns find details in the question. An unusual phrase can be missed, and then the app asks again.
+- **Unrelated questions.** Keyword search can match an unrelated scheme. The app then asks for more details and makes no decision.
+- **Security.** No login and no rate limit. Next.js 14 has open advisories that are fixed only in a later major version.
+- **Next steps:** human review of the rules, full clause text in citations, an independent test set, interface translations, and paging for `/api/policies`.
 
 ---
 
 ## 📜 License
-This project is licensed under the Apache 2.0 License - see the [LICENSE](LICENSE) file for details.
 
----
-
-*Developed with ❤️ for transparent, equitable, and verifiable citizen governance.*
+Earlier versions of this README named the Apache 2.0 License, but the repository has no `LICENSE` file yet.
