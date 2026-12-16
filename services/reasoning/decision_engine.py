@@ -18,6 +18,22 @@ from packages.shared_types.models import (
 )
 
 
+CRITERIA_INCOMPLETE = "Full eligibility criteria are not encoded for this scheme: confirm them on the official portal"
+
+
+def criteria_encoded(scheme: Dict[str, Any]) -> bool:
+    """
+    True only when a scheme carries at least two encoded rules and cites something
+    other than its one-paragraph myScheme catalogue summary. The bulk import gives
+    each scheme one keyword-derived rule (for example "is a student"), which is not
+    enough to tell anyone they are eligible.
+    """
+    cites_source = any(
+        "myscheme.gov.in/schemes/" not in c.get("url", "") for c in scheme.get("citations", [])
+    )
+    return cites_source and len(scheme.get("rules", [])) >= 2
+
+
 class DecisionEngine:
     def evaluate_decision(
         self,
@@ -44,6 +60,7 @@ class DecisionEngine:
                 citations.append(Citation(**c))
 
             # Determine Policy Decision Status
+            missing = list(eval_res.get("missing_fields", []))
             if eval_res["has_missing_info"]:
                 status = DecisionStatus.INSUFFICIENT_INFORMATION
                 conf = 0.5
@@ -52,6 +69,10 @@ class DecisionEngine:
                 if conflict_state.conflict_detected and pid in conflict_state.conflicting_policy_ids:
                     status = DecisionStatus.CONDITIONALLY_ELIGIBLE
                     conf = 0.85
+                elif not criteria_encoded(scheme):
+                    status = DecisionStatus.CONDITIONALLY_ELIGIBLE
+                    conf = 0.5
+                    missing.append(CRITERIA_INCOMPLETE)
                 else:
                     status = DecisionStatus.ELIGIBLE
                     conf = 0.95
@@ -68,32 +89,34 @@ class DecisionEngine:
                     confidence_score=conf,
                     satisfied_conditions=eval_res.get("satisfied_conditions", []),
                     failed_conditions=eval_res.get("failed_conditions", []),
-                    missing_information=eval_res.get("missing_fields", []),
+                    missing_information=missing,
                     required_documents=scheme.get("required_documents", []),
+                    target_group=scheme.get("target_group"),
                     benefits_summary=scheme.get("benefits", ""),
                     citations=citations,
                     official_application_url=scheme.get("official_portal")
                 )
             )
 
-        # Primary Aggregate Status
-        if policy_results and policy_results[0].decision == DecisionStatus.INELIGIBLE:
-            primary = DecisionStatus.INELIGIBLE
-        elif any(s == DecisionStatus.ELIGIBLE for s in statuses):
-            primary = DecisionStatus.ELIGIBLE
-        elif any(s == DecisionStatus.CONDITIONALLY_ELIGIBLE for s in statuses):
-            primary = DecisionStatus.CONDITIONALLY_ELIGIBLE
-        elif not coverage.decision_authorized and coverage.critical_missing > 0:
+        # Primary Aggregate Status: the verdict of the best-matching scheme. A pass on
+        # another retrieved scheme must not read as a pass on the one asked about.
+        # Open questions ("which schemes ...") take the best verdict in the list.
+        if not statuses:
             primary = DecisionStatus.INSUFFICIENT_INFORMATION
-        elif any(s == DecisionStatus.INSUFFICIENT_INFORMATION for s in statuses):
-            primary = DecisionStatus.INSUFFICIENT_INFORMATION
+        elif intent == IntentType.MULTI_POLICY_ELIGIBILITY:
+            primary = next(s for s in (
+                DecisionStatus.ELIGIBLE,
+                DecisionStatus.CONDITIONALLY_ELIGIBLE,
+                DecisionStatus.INSUFFICIENT_INFORMATION,
+                DecisionStatus.INELIGIBLE
+            ) if s in statuses)
         else:
-            primary = DecisionStatus.INELIGIBLE
+            primary = statuses[0]
 
         return DecisionState(
             primary_status=primary,
             intent=intent,
-            overall_confidence=round(sum(p.confidence_score for p in policy_results) / len(policy_results), 2) if policy_results else 0.8,
+            overall_confidence=round(sum(p.confidence_score for p in policy_results) / len(policy_results), 2) if policy_results else 0.0,
             results_by_policy=policy_results,
             coverage=coverage,
             conflict_state=conflict_state,
