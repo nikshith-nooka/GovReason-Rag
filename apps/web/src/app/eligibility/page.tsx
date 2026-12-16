@@ -16,22 +16,25 @@ import {
   Bot,
   ExternalLink
 } from "lucide-react";
-import { checkStructuredEligibility, ExplainableResponse } from "@/lib/api";
+import { checkStructuredEligibility, DECISION_LABEL, ExplainableResponse, STATES } from "@/lib/api";
+
+// An empty field stays unknown. It is never replaced with a sample value.
+const num = (value: string) => (value.trim() === "" ? undefined : Number(value));
 
 export default function EligibilityWizardPage() {
   const [step, setStep] = useState(1);
 
   // Form State
   const [formData, setFormData] = useState({
-    age: "21",
-    state: "Telangana",
-    occupation: "Student",
-    category: "General",
-    annualIncome: "240000",
-    rationCard: "White / BPL",
-    residentialType: "Urban",
-    puccaHouse: "No",
-    disability: "No",
+    age: "",
+    gender: "",
+    state: "",
+    occupation: "",
+    category: "",
+    annualIncome: "",
+    rationCard: "",
+    residentialType: "",
+    puccaHouse: "",
   });
 
   const [evaluating, setEvaluating] = useState(false);
@@ -43,14 +46,15 @@ export default function EligibilityWizardPage() {
     setEvalError(null);
     try {
       const res = await checkStructuredEligibility({
-        age: Number(formData.age) || 21,
-        state: formData.state,
-        annual_family_income: Number(formData.annualIncome) || 240000,
-        occupation: formData.occupation,
-        social_category: formData.category,
-        pucca_house_owned: formData.puccaHouse === "Yes",
-        disability_status: formData.disability === "Yes",
-        location_type: formData.residentialType,
+        age: num(formData.age),
+        state: formData.state || undefined,
+        annual_family_income: num(formData.annualIncome),
+        occupation: formData.occupation.trim() || undefined,
+        social_category: formData.category || undefined,
+        pucca_house_owned: formData.puccaHouse ? formData.puccaHouse === "Yes" : undefined,
+        gender: formData.gender || undefined,
+        custom_attributes: formData.rationCard ? { ration_card_eligible: formData.rationCard !== "None / APL" } : undefined,
+        location_type: formData.residentialType || undefined,
       });
       setEvalResponse(res);
     } catch (err: any) {
@@ -98,7 +102,10 @@ export default function EligibilityWizardPage() {
             <div key={s.num} className="flex items-center gap-3">
               <button
                 type="button"
-                onClick={() => setStep(s.num)}
+                onClick={() => {
+                  setStep(s.num);
+                  if (s.num === 4) runEvaluation();
+                }}
                 className="flex items-center gap-2 text-xs font-medium focus:outline-none"
               >
                 <div
@@ -112,7 +119,7 @@ export default function EligibilityWizardPage() {
                 >
                   {isDone ? "✓" : s.num}
                 </div>
-                <span className={isActive ? "font-bold text-[#17211F]" : "text-[#71807B]"}>
+                <span className={isActive ? "font-bold text-[#17211F]" : "hidden sm:inline text-[#71807B]"}>
                   {s.label}
                 </span>
               </button>
@@ -161,14 +168,10 @@ export default function EligibilityWizardPage() {
                     onChange={(e) => setFormData({ ...formData, state: e.target.value })}
                     className="w-full bg-white border border-[#E5E9E6] rounded-lg px-3.5 py-2 text-sm text-[#17211F] focus:outline-none focus:border-[#123C35] focus:ring-2 focus:ring-[#123C35]/10 cursor-pointer"
                   >
-                    <option value="Telangana">Telangana</option>
-                    <option value="Andhra Pradesh">Andhra Pradesh</option>
-                    <option value="Karnataka">Karnataka</option>
-                    <option value="Maharashtra">Maharashtra</option>
-                    <option value="Tamil Nadu">Tamil Nadu</option>
-                    <option value="Delhi">Delhi</option>
-                    <option value="Uttar Pradesh">Uttar Pradesh</option>
-                    <option value="All India">All India</option>
+                    <option value="">Not stated</option>
+                    {STATES.map((state) => (
+                      <option key={state} value={state}>{state}</option>
+                    ))}
                   </select>
                 </div>
               </div>
@@ -187,6 +190,23 @@ export default function EligibilityWizardPage() {
                 />
               </div>
 
+              {/* Gender (Optional) */}
+              <div>
+                <label className="block text-xs font-semibold text-[#17211F] mb-1.5">
+                  Gender (Optional)
+                </label>
+                <select
+                  value={formData.gender}
+                  onChange={(e) => setFormData({ ...formData, gender: e.target.value })}
+                  className="w-full bg-white border border-[#E5E9E6] rounded-lg px-3.5 py-2 text-sm text-[#17211F] focus:outline-none focus:border-[#123C35] focus:ring-2 focus:ring-[#123C35]/10 cursor-pointer"
+                >
+                  <option value="">Not stated</option>
+                  <option value="female">Female</option>
+                  <option value="male">Male</option>
+                  <option value="transgender">Transgender</option>
+                </select>
+              </div>
+
               {/* Category (Optional) */}
               <div>
                 <label className="block text-xs font-semibold text-[#17211F] mb-1.5">
@@ -197,6 +217,7 @@ export default function EligibilityWizardPage() {
                   onChange={(e) => setFormData({ ...formData, category: e.target.value })}
                   className="w-full bg-white border border-[#E5E9E6] rounded-lg px-3.5 py-2 text-sm text-[#17211F] focus:outline-none focus:border-[#123C35] focus:ring-2 focus:ring-[#123C35]/10 cursor-pointer"
                 >
+                  <option value="">Not stated</option>
                   <option value="General">General</option>
                   <option value="EWS">EWS (Economically Weaker Section)</option>
                   <option value="OBC">OBC (Other Backward Classes)</option>
@@ -227,9 +248,11 @@ export default function EligibilityWizardPage() {
                   placeholder="240000"
                   className="w-full bg-white border border-[#E5E9E6] rounded-lg px-3.5 py-2 text-sm text-[#17211F] focus:outline-none focus:border-[#123C35]"
                 />
-                <span className="text-[11px] text-[#71807B] mt-1 block">
-                  Qualifies for EWS ceiling (≤ ₹3,00,000) under central guidelines.
-                </span>
+                {(num(formData.annualIncome) ?? Infinity) <= 300000 && (
+                  <span className="text-[11px] text-[#71807B] mt-1 block">
+                    Within the PMAY-U 2.0 EWS income limit (≤ ₹3,00,000).
+                  </span>
+                )}
               </div>
 
               <div>
@@ -241,6 +264,7 @@ export default function EligibilityWizardPage() {
                   onChange={(e) => setFormData({ ...formData, rationCard: e.target.value })}
                   className="w-full bg-white border border-[#E5E9E6] rounded-lg px-3.5 py-2 text-sm text-[#17211F] focus:outline-none focus:border-[#123C35]"
                 >
+                  <option value="">Not stated</option>
                   <option value="White / BPL">White Card / BPL (Priority Household)</option>
                   <option value="Antyodaya (AAY)">Antyodaya Anna Yojana (AAY)</option>
                   <option value="None / APL">Non-Priority / Above Poverty Line</option>
@@ -268,6 +292,7 @@ export default function EligibilityWizardPage() {
                     onChange={(e) => setFormData({ ...formData, puccaHouse: e.target.value })}
                     className="w-full bg-white border border-[#E5E9E6] rounded-lg px-3.5 py-2 text-sm text-[#17211F] focus:outline-none focus:border-[#123C35]"
                   >
+                    <option value="">Not stated</option>
                     <option value="No">No (Living in rent / kutcha dwelling)</option>
                     <option value="Yes">Yes (Own a concrete pucca house)</option>
                   </select>
@@ -282,6 +307,7 @@ export default function EligibilityWizardPage() {
                     onChange={(e) => setFormData({ ...formData, residentialType: e.target.value })}
                     className="w-full bg-white border border-[#E5E9E6] rounded-lg px-3.5 py-2 text-sm text-[#17211F] focus:outline-none focus:border-[#123C35]"
                   >
+                    <option value="">Not stated</option>
                     <option value="Urban">Urban Municipality / Corporation</option>
                     <option value="Rural">Rural Gram Panchayat</option>
                   </select>
@@ -293,9 +319,9 @@ export default function EligibilityWizardPage() {
           {step === 4 && (
             <div className="space-y-5 animate-fade-up">
               <div>
-                <h2 className="text-base font-bold text-[#17211F]">Live Scheme Evaluation Results</h2>
+                <h2 className="text-base font-bold text-[#17211F]">Scheme Check Results</h2>
                 <p className="text-xs text-[#71807B] mt-0.5">
-                  Evaluated across active central & state policies via AST Constraint Engine & Grounded LLM:
+                  Up to 8 schemes whose encoded rules your answers meet. This is a guide, not an official decision.
                 </p>
               </div>
 
@@ -303,13 +329,13 @@ export default function EligibilityWizardPage() {
                 <div className="bg-[#FAFAF7] border border-[#E5E9E6] rounded-2xl p-8 flex flex-col items-center justify-center text-center space-y-3">
                   <Loader2 className="w-7 h-7 text-[#2F6B5F] animate-spin" />
                   <div className="space-y-1">
-                    <p className="text-sm font-semibold text-[#17211F]">Reasoning Over 4,986 Policy Gazette Rules...</p>
-                    <p className="text-xs text-[#71807B]">Running AST constraint solver, coverage invariant check, and grounded verbalization.</p>
+                    <p className="text-sm font-semibold text-[#17211F]">Checking your answers against every scheme...</p>
+                    <p className="text-xs text-[#71807B]">Comparing your details with the rules stored in the catalogue.</p>
                   </div>
                 </div>
               ) : evalError ? (
                 <div className="bg-red-50 border border-red-200 rounded-xl p-4 text-xs text-red-700 space-y-1">
-                  <p className="font-bold">Failed to execute live reasoning:</p>
+                  <p className="font-bold">The check could not be completed:</p>
                   <p>{evalError}</p>
                   <button
                     type="button"
@@ -326,10 +352,10 @@ export default function EligibilityWizardPage() {
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex items-center gap-1.5 text-xs font-bold text-[#123C35]">
                         <Bot className="w-4 h-4 text-[#2F6B5F]" />
-                        <span>Authoritative Model Finding</span>
+                        <span>Rule Check Summary</span>
                       </div>
                       <span className="text-[10px] font-semibold text-[#123C35] bg-[#D8F3EA] px-2.5 py-0.5 rounded-full border border-[#B2E2CE]">
-                        ⚡ Qwen-2.5 1.5B + AST Solver
+                        Deterministic rules
                       </span>
                     </div>
                     <p className="text-xs text-[#17211F] leading-relaxed font-medium">
@@ -370,11 +396,14 @@ export default function EligibilityWizardPage() {
                               <span className="font-bold text-sm text-[#17211F]">
                                 {res.scheme_name}
                               </span>
+                              {res.target_group && (
+                                <p className="text-xs text-[#71807B] mt-0.5">Meant for: {res.target_group}</p>
+                              )}
                               <div className="mt-1 flex items-center gap-2">
                                 <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${badgeClass}`}>
 
 
-                                  {res.decision.replace("_", " ")}
+                                  {DECISION_LABEL[res.decision]}
                                 </span>
                               </div>
                             </div>
@@ -392,13 +421,19 @@ export default function EligibilityWizardPage() {
                             {res.satisfied_conditions?.map((c, i) => (
                               <div key={i} className="flex items-center gap-2 text-emerald-700">
                                 <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
-                                <span>{c}</span>
+                                <span>{c.replace(/_/g, " ")}</span>
                               </div>
                             ))}
                             {res.failed_conditions?.map((c, i) => (
                               <div key={i} className="flex items-center gap-2 text-rose-700">
                                 <AlertCircle className="w-3.5 h-3.5 shrink-0" />
                                 <span>Disqualification: {c}</span>
+                              </div>
+                            ))}
+                            {res.missing_information?.map((m, i) => (
+                              <div key={i} className="flex items-center gap-2 text-[#C47F0C]">
+                                <HelpCircle className="w-3.5 h-3.5 shrink-0" />
+                                <span>{m.replace(/_/g, " ")}</span>
                               </div>
                             ))}
                           </div>
