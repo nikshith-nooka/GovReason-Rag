@@ -50,7 +50,7 @@ export function TopHeader({ onOpenMobileMenu }: TopHeaderProps) {
         {/* Grounding Live Status indicator */}
         <div className="hidden lg:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#D8F3EA]/70 border border-[#B2E2CE] text-[#123C35] text-[11px] font-semibold">
           <span className="w-1.5 h-1.5 rounded-full bg-[#16805A] animate-pulse" />
-          <span>AST Verified</span>
+          <span>Rule Based</span>
         </div>
 
         {/* Notification Bell */}
@@ -72,8 +72,8 @@ export function TopHeader({ onOpenMobileMenu }: TopHeaderProps) {
             IN
           </div>
           <div className="hidden sm:block text-left">
-            <div className="text-xs font-bold text-[#17211F] leading-tight">Citizen Profile</div>
-            <div className="text-[10px] text-[#71807B] leading-tight">General · Urban</div>
+            <div className="text-xs font-bold text-[#17211F] leading-tight">Guest</div>
+            <div className="text-[10px] text-[#71807B] leading-tight">No account needed</div>
           </div>
         </div>
       </div>
