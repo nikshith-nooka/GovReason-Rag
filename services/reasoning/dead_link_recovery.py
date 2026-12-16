@@ -66,9 +66,9 @@ class DeadLinkRecoveryEngine:
 
     def verify_and_recover_url(self, url: str, perform_live_check: bool = False) -> Dict[str, Any]:
         parsed = urllib.parse.urlparse(url)
-        domain = parsed.netloc.lower()
+        domain = (parsed.hostname or "").lower()
 
-        is_gov_domain = any(domain.endswith(d) for d in self.OFFICIAL_GOV_DOMAINS)
+        is_gov_domain = any(domain == d or domain.endswith("." + d) for d in self.OFFICIAL_GOV_DOMAINS)
 
         # 1. Known superseded or broken circular in registry
         if url in self.VERIFIED_MIRRORS:
@@ -84,6 +84,7 @@ class DeadLinkRecoveryEngine:
             }
 
         # 2. Live HTTP reachability test if requested
+        is_alive = None
         if perform_live_check and url.startswith("http"):
             is_alive = self._check_live_url(url)
             if not is_alive:
@@ -99,10 +100,10 @@ class DeadLinkRecoveryEngine:
 
         return {
             "original_url": url,
-            "is_active": True,
+            "is_active": is_alive,
             "recovery_action_taken": False,
             "recovered_url": url,
-            "authority": "Verified Government Domain" if is_gov_domain else "Standard Portal",
+            "authority": "Government Domain" if is_gov_domain else "Other Domain",
             "domain_verified": is_gov_domain,
-            "notice": "Official government link active and verified."
+            "notice": "Link responded to a live check." if is_alive else "Link not checked. Only the domain name was compared with the government domain list."
         }
