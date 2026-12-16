@@ -105,7 +105,7 @@ export function Sidebar({ mobileOpen = false, onClose }: SidebarProps) {
       <div className="p-4 border-t border-white/10 text-xs text-white/60">
         <div className="flex items-center gap-2 mb-1.5">
           <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-          <span className="text-white font-medium text-[11px]">Gazette Grounded</span>
+          <span className="text-white font-medium text-[11px]">Source Cited</span>
         </div>
         <p className="text-[10px] text-white/40 leading-relaxed">
           Evidence-contracted policy reasoning for Indian welfare schemes
