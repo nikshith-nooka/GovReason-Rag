@@ -26,6 +26,7 @@ import {
   UserCheck,
   FileText
 } from "lucide-react";
+import { STATES } from "@/lib/api";
 
 interface CitizenProfile {
   name: string;
@@ -706,6 +707,15 @@ export default function ExploreSchemesPage() {
       }
     }
 
+    // Category check (with a gender rule, the category is an alternative handled above)
+    if (criteria.allowedCategories && !criteria.allowedGenders) {
+      if (criteria.allowedCategories.includes(profile.socialCategory)) {
+        satisfiedReasons.push(`Category (${profile.socialCategory}) satisfied`);
+      } else {
+        disqualifiedReasons.push(`Restricted to ${criteria.allowedCategories.join(", ")} applicants`);
+      }
+    }
+
     const isEligible = disqualifiedReasons.length === 0;
 
     return {
@@ -735,13 +745,11 @@ export default function ExploreSchemesPage() {
         (eligibilityFilter === "ineligible" && !scheme.evaluation.isEligible);
 
       // Search term
-      const search = searchTerm.toLowerCase();
-      const matchesSearch =
-        scheme.name.toLowerCase().includes(search) ||
-        scheme.ministry.toLowerCase().includes(search) ||
-        scheme.field.toLowerCase().includes(search) ||
-        scheme.benefit.toLowerCase().includes(search) ||
-        scheme.tags.some((t) => t.toLowerCase().includes(search));
+      // "PM-KISAN" and "PM Kisan" are the same search
+      const plain = (text: string) => text.toLowerCase().replace(/-/g, " ");
+      const matchesSearch = [scheme.name, scheme.ministry, scheme.field, scheme.benefit, ...scheme.tags].some((text) =>
+        plain(text).includes(plain(searchTerm.trim()))
+      );
 
       return matchesField && matchesEligibility && matchesSearch;
     });
@@ -780,7 +788,7 @@ export default function ExploreSchemesPage() {
             Explore Schemes
           </h1>
           <p className="text-sm text-[#71807B] mt-0.5">
-            Browse and discover government schemes across all fields with live eligibility checking.
+            A short hand-made list of well-known schemes with simplified criteria. Use the assistant to check the full catalogue, and the official portal before applying.
           </p>
         </div>
 
@@ -1135,7 +1143,7 @@ export default function ExploreSchemesPage() {
                       {isEligible ? (
                         <div className="inline-flex items-center gap-1.5 text-xs font-bold text-[#16805A] bg-[#D8F3EA] border border-emerald-300 px-3 py-1 rounded-full shadow-sm">
                           <CheckCircle2 className="w-4 h-4 text-[#16805A]" />
-                          <span>Eligible for {profile.name}</span>
+                          <span>Meets listed criteria</span>
                         </div>
                       ) : (
                         <div className="inline-flex items-center gap-1.5 text-xs font-bold text-[#C94A4A] bg-rose-100 border border-rose-300 px-3 py-1 rounded-full shadow-sm">
@@ -1287,6 +1295,19 @@ export default function ExploreSchemesPage() {
               </div>
 
               <div>
+                <label className="block font-semibold text-[#17211F] mb-1">Gender</label>
+                <select
+                  value={profile.gender}
+                  onChange={(e) => setProfile({ ...profile, gender: e.target.value })}
+                  className="w-full border border-gray-300 rounded-lg px-3 py-2 text-[#17211F] cursor-pointer"
+                >
+                  <option value="Female">Female</option>
+                  <option value="Male">Male</option>
+                  <option value="Transgender">Transgender</option>
+                </select>
+              </div>
+
+              <div>
                 <label className="block font-semibold text-[#17211F] mb-1">Age (Years)</label>
                 <input
                   type="number"
@@ -1303,14 +1324,9 @@ export default function ExploreSchemesPage() {
                   onChange={(e) => setProfile({ ...profile, state: e.target.value })}
                   className="w-full border border-gray-300 rounded-lg px-3 py-2 text-[#17211F] cursor-pointer"
                 >
-                  <option value="Telangana">Telangana</option>
-                  <option value="Andhra Pradesh">Andhra Pradesh</option>
-                  <option value="Jharkhand">Jharkhand</option>
-                  <option value="Maharashtra">Maharashtra</option>
-                  <option value="Karnataka">Karnataka</option>
-                  <option value="Tamil Nadu">Tamil Nadu</option>
-                  <option value="Delhi">Delhi</option>
-                  <option value="Uttar Pradesh">Uttar Pradesh</option>
+                  {STATES.map((state) => (
+                    <option key={state} value={state}>{state}</option>
+                  ))}
                 </select>
               </div>
 
