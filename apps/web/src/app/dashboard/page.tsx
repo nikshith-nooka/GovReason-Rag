@@ -20,35 +20,36 @@ import {
   Layers,
   CheckCircle2
 } from "lucide-react";
+import { ApiHealth, PolicyRecord, useApi } from "@/lib/api";
 
 export default function DashboardPage() {
+  const { data: health, error } = useApi<ApiHealth>("/api/health");
+  const { data: history } = useApi<{ schemes: PolicyRecord[] }>("/api/policies?min_versions=2");
+  const show = (value?: number) => (value === undefined ? (error ? "—" : "…") : value.toLocaleString("en-IN"));
+
   const metricCards = [
     {
-      title: "Policies Indexed",
-      value: "327",
-      change: "↑ 12% gazettes this month",
-      isPositive: true,
+      title: "Schemes Indexed",
+      value: show(health?.indexed_schemes),
+      change: "Records in the catalogue",
       icon: Layers
     },
     {
-      title: "Active Versions",
-      value: "284",
-      change: "Bi-temporally validated",
-      isPositive: true,
+      title: "Version Records",
+      value: show(health?.indexed_versions),
+      change: `${show(history?.schemes.length)} schemes with a version history`,
       icon: Clock
     },
     {
-      title: "Evidence Coverage",
-      value: "94.8%",
-      change: "Statutory AST verified",
-      isPositive: true,
+      title: "Encoded Rules",
+      value: show(health?.encoded_rules),
+      change: "Checked by code, not by a model",
       icon: ShieldCheck
     },
     {
-      title: "Decision Accuracy",
-      value: "91.7%",
-      change: "Benchmark certified",
-      isPositive: true,
+      title: "Full Verdict Possible",
+      value: show(health?.schemes_with_full_verdict),
+      change: "Other schemes get “may be eligible” at most",
       icon: FileCheck
     },
   ];
@@ -56,7 +57,7 @@ export default function DashboardPage() {
   const quickActions = [
     {
       title: "Ask AI Assistant",
-      desc: "Conversational eligibility & gazette reasoning",
+      desc: "Ask about a scheme in your own words",
       icon: Bot,
       href: "/assistant",
       accent: "#123C35"
@@ -70,54 +71,34 @@ export default function DashboardPage() {
     },
     {
       title: "Explore Schemes",
-      desc: "Filter by ministry, state, income & benefits",
+      desc: "Filter by field, profile & benefits",
       icon: Compass,
       href: "/schemes",
       accent: "#123C35"
     },
     {
       title: "Policy Timeline",
-      desc: "Track amendments & superseded clauses",
+      desc: "See recorded versions and dates",
       icon: History,
       href: "/timeline",
       accent: "#2F6B5F"
     },
   ];
 
-  const recentUpdates = [
-    {
-      title: "Pradhan Mantri Awas Yojana (Urban 2.0)",
-      desc: "EWS income ceiling confirmed at ₹3,00,000 with mandatory female co-ownership.",
-      time: "Gazette 2026",
-      icon: Home,
-      tag: "Housing",
-      href: "/schemes"
-    },
-    {
-      title: "PM Scholarship Scheme for Wards of CAPF & AR",
-      desc: "Minimum educational qualification benchmark set at 60% with Aadhaar DBT mandate.",
-      time: "Gazette 2024",
-      icon: GraduationCap,
-      tag: "Education",
-      href: "/schemes"
-    },
-    {
-      title: "Ayushman Bharat PM-JAY 2024",
-      desc: "Coverage expanded for senior citizens aged 70+ irrespective of family income.",
-      time: "MoHFW Directive",
-      icon: HeartPulse,
-      tag: "Healthcare",
-      href: "/schemes"
-    },
-    {
-      title: "National Education Policy (NEP) Free Coaching",
-      desc: "Eligibility guidelines updated for SC/OBC students appearing in national competitive exams.",
-      time: "MoSJE Resolution",
-      icon: BookOpen,
-      tag: "Social Welfare",
-      href: "/schemes"
-    },
-  ];
+  const ICONS = [Home, GraduationCap, HeartPulse, BookOpen];
+  const recentUpdates = (history?.schemes ?? [])
+    .map((s) => ({ ...s, current: s.versions.find((v) => v.status === "active") }))
+    .filter((s) => s.current?.published_date)
+    .sort((a, b) => b.current!.published_date!.localeCompare(a.current!.published_date!))
+    .slice(0, 4)
+    .map((s, i) => ({
+      title: s.name,
+      desc: s.benefits,
+      time: s.current!.published_date!,
+      icon: ICONS[i],
+      tag: s.current!.version_tag,
+      href: "/timeline"
+    }));
 
   return (
     <div className="space-y-7 max-w-7xl mx-auto">
@@ -224,13 +205,13 @@ export default function DashboardPage() {
             <div className="space-y-1">
               <div className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-[#123C35] bg-[#D8F3EA] px-2 py-0.5 rounded-md">
                 <ShieldCheck className="w-3 h-3 text-[#16805A]" />
-                Zero Hallucination Architecture
+                Rules Before Wording
               </div>
               <h3 className="font-bold text-sm text-[#17211F]">
-                Deterministic Neuro-Symbolic Verification
+                Deterministic Rule Check
               </h3>
               <p className="text-xs text-[#71807B] leading-relaxed max-w-lg">
-                Every query is evaluated by a Python AST rule graph before response synthesis. No answers without gazette grounding.
+                Every verdict comes from rules checked in Python. When a needed detail is missing, the assistant asks for it instead of guessing.
               </p>
             </div>
 
@@ -248,7 +229,7 @@ export default function DashboardPage() {
         <div className="lg:col-span-5 space-y-4">
           <div className="flex items-center justify-between">
             <h2 className="text-sm sm:text-base font-bold text-[#17211F] tracking-tight">
-              Recent Gazette Updates
+              Latest Versions in the Catalogue
             </h2>
             <Link href="/timeline" className="text-xs font-bold text-[#2F6B5F] hover:underline">
               View All →
@@ -256,6 +237,9 @@ export default function DashboardPage() {
           </div>
 
           <div className="bg-white border border-[#E5E9E6] rounded-2xl p-4 shadow-xs divide-y divide-[#E5E9E6]">
+            {recentUpdates.length === 0 && (
+              <p className="text-xs text-[#71807B] p-2">{error ? "The API is not reachable." : "Loading…"}</p>
+            )}
             {recentUpdates.map((item, i) => {
               const Icon = item.icon;
               return (
