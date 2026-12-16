@@ -40,9 +40,9 @@ export function MarketingNav() {
         </nav>
 
         {/* Right Action Buttons */}
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-2 sm:gap-4">
           {/* Language Switcher */}
-          <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#E5E9E6] bg-white text-xs text-gray-700">
+          <div className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#E5E9E6] bg-white text-xs text-gray-700">
             <Globe className="w-3.5 h-3.5 text-gray-400" />
             <select
               value={language}
@@ -56,12 +56,12 @@ export function MarketingNav() {
             </select>
           </div>
 
-          {/* Sign In Button */}
+          {/* Open App Button (there are no accounts) */}
           <Link
             href="/dashboard"
-            className="px-5 py-2 rounded-lg bg-[#123C35] hover:bg-[#1E5249] text-white font-medium text-sm transition-all shadow-sm flex items-center justify-center"
+            className="px-3 sm:px-5 py-2 whitespace-nowrap rounded-lg bg-[#123C35] hover:bg-[#1E5249] text-white font-medium text-sm transition-all shadow-sm flex items-center justify-center"
           >
-            Sign In
+            Open App
           </Link>
         </div>
       </div>
