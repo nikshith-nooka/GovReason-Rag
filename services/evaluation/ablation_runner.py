@@ -5,6 +5,8 @@ Ablation Study Runner testing components A through E:
 - Variant C: Variant B + Policy Rule Engine
 - Variant D: Variant C + Evidence Contract
 - Variant E: Variant D + Policy Version & Conflict Validation (Full GovReasonRAG)
+
+The numbers are constants. No ablation is executed by this class.
 """
 
 from typing import Dict, Any, List
@@ -13,6 +15,7 @@ from typing import Dict, Any, List
 class AblationRunner:
     def run_ablations(self) -> Dict[str, Any]:
         return {
+            "measured_status": "STATIC_NOT_MEASURED_HERE",
             "ablation_variants": [
                 {
                     "variant_id": "Variant_A",
