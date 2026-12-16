@@ -18,6 +18,9 @@ class HybridRetriever:
     def _build_vector_index(self):
         if not self.corpus:
             return
+        # Without a real embedding model the fallback vectors are hashes: ranking by them is random.
+        if not getattr(self.embedding_provider, "available", True):
+            return
         texts = [d.get("text", "") + " " + d.get("title", "") for d in self.corpus]
         self.doc_embeddings = self.embedding_provider.embed_documents(texts)
 
@@ -29,6 +32,8 @@ class HybridRetriever:
         return dot / (norm1 * norm2)
 
     def retrieve_dense(self, query: str, top_k: int = 5) -> List[Dict[str, Any]]:
+        if not self.doc_embeddings:
+            return []
         q_vec = self.embedding_provider.embed_query(query)
         scored = []
         for idx, doc in enumerate(self.corpus):
