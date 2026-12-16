@@ -4,6 +4,7 @@ Deconstructs citizen queries and identifies mandatory and auxiliary evidence obl
 directly aligned with statutory scheme rules and parameters.
 """
 
+import re
 import uuid
 from typing import List, Dict, Any, Optional
 from packages.shared_types.models import (
@@ -13,6 +14,30 @@ from packages.shared_types.models import (
     IntentType,
     CitizenContext
 )
+
+
+def scheme_rules(scheme: Dict[str, Any]) -> List[Dict[str, Any]]:
+    """
+    Encoded rules of a scheme plus the domicile rule implied by its jurisdiction.
+    Most catalogue records carry the state only in `jurisdiction`; without this
+    rule a Telangana resident would pass a Gujarat-only scheme.
+    """
+    rules = [{"policy_id": scheme["id"], **r} for r in scheme.get("rules", [])]
+    jurisdiction = scheme.get("jurisdiction") or ""
+    area = re.sub(r"\s*\(.*", "", jurisdiction).strip()
+    if not rules or not area or area.lower().startswith("all india") or any(r["parameter"] == "state" for r in rules):
+        return rules
+    # Areas such as "North Eastern States" cannot be compared with one state name.
+    multi_state = "States" in area
+    rules.append({
+        "rule_id": f"{scheme['id']}_DOMICILE",
+        "policy_id": scheme["id"],
+        "parameter": "residence_in_scheme_area" if multi_state else "state",
+        "operator": "==",
+        "threshold_value": True if multi_state else area,
+        "clause_reference": f"Scheme jurisdiction: {jurisdiction}"
+    })
+    return rules
 
 
 class EvidenceContractBuilder:
@@ -31,7 +56,7 @@ class EvidenceContractBuilder:
 
         for policy_id in target_policy_ids:
             policy_meta = next((s for s in self.scheme_catalog if s["id"] == policy_id), None)
-            rules = policy_meta.get("rules", []) if policy_meta else []
+            rules = scheme_rules(policy_meta) if policy_meta else []
 
             if rules:
                 for r in rules:
@@ -66,20 +91,6 @@ class EvidenceContractBuilder:
                         retrieved_value=citizen_context.annual_family_income
                     )
                 )
-
-            # Domicile Obligation for state-specific policies
-            if policy_meta and policy_meta.get("jurisdiction") not in ["All India", "All India (Urban)"]:
-                if not any(o.parameter_name == "state" and o.obligation_id.startswith(policy_id) for o in obligations):
-                    obligations.append(
-                        EvidenceObligation(
-                            obligation_id=f"{policy_id}_OBL_DOMICILE",
-                            parameter_name="state",
-                            description=f"Verify applicant residence in {policy_meta.get('jurisdiction')}",
-                            critical=True,
-                            status=ObligationStatus.SATISFIED if citizen_context.state else ObligationStatus.MISSING,
-                            retrieved_value=citizen_context.state
-                        )
-                    )
 
             # Active Policy Version Validity Obligation (Critical Invariant)
             active_version = policy_meta.get("current_version", "active") if policy_meta else "active"
