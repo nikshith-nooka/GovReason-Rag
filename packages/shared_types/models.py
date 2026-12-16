@@ -57,25 +57,27 @@ class PolicyStatus(str, Enum):
 
 
 # 1. Citizen Profile & Context
+# Every attribute defaults to None ("not stated"). A default such as False or 0.0
+# would count as evidence the citizen never gave.
 class CitizenContext(BaseModel):
     citizen_id: Optional[str] = None
-    age: Optional[int] = None
+    age: Optional[int] = Field(default=None, ge=0, le=125)
     state: Optional[str] = None
     district: Optional[str] = None
-    annual_family_income: Optional[float] = None
+    annual_family_income: Optional[float] = Field(default=None, ge=0, allow_inf_nan=False)
     occupation: Optional[str] = None
     education_level: Optional[str] = None
     social_category: Optional[str] = None  # e.g., General, SC, ST, OBC, EWS
     gender: Optional[str] = None
-    disability_status: Optional[bool] = False
-    land_holding_acres: Optional[float] = 0.0
-    location_type: Optional[str] = "urban"
-    pucca_house_owned: Optional[bool] = False
-    is_artisan: Optional[bool] = False
+    disability_status: Optional[bool] = None
+    land_holding_acres: Optional[float] = Field(default=None, ge=0, allow_inf_nan=False)
+    location_type: Optional[str] = None
+    pucca_house_owned: Optional[bool] = None
+    is_artisan: Optional[bool] = None
     trade_name: Optional[str] = None
     monthly_electricity_units: Optional[float] = None
-    has_rooftop_solar: Optional[bool] = False
-    is_pregnant: Optional[bool] = False
+    has_rooftop_solar: Optional[bool] = None
+    is_pregnant: Optional[bool] = None
     child_age: Optional[int] = None
     business_loan_amount: Optional[float] = None
     as_of_date: Optional[str] = None
@@ -152,7 +154,7 @@ class Citation(BaseModel):
     authority: str
     authority_tier: AuthorityTier = AuthorityTier.TIER_1_MINISTRY_PORTAL
     url: str
-    is_url_active: bool = True
+    is_url_active: Optional[bool] = None  # None = not checked
     recovered_mirror_url: Optional[str] = None
     version_tag: str
     page_number: Optional[int] = None
@@ -201,6 +203,7 @@ class PolicyEvaluationResult(BaseModel):
     failed_conditions: List[str] = Field(default_factory=list)
     missing_information: List[str] = Field(default_factory=list)
     required_documents: List[str] = Field(default_factory=list)
+    target_group: Optional[str] = None
     benefits_summary: Optional[str] = None
     citations: List[Citation] = Field(default_factory=list)
     official_application_url: Optional[str] = None
