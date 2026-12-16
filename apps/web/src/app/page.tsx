@@ -38,22 +38,22 @@ export default function LandingPage() {
     {
       icon: ShieldCheck,
       title: "Evidence-backed answers",
-      desc: "Every eligibility determination is paired with an immutable Evidence Contract grounded in official Gazette notifications."
+      desc: "Every verdict lists the rules that were checked, the details still missing and the source stored for the scheme."
     },
     {
       icon: Building2,
-      title: "Official sources only",
-      desc: "Sourced directly from central ministries, gazettes, and official operational policy guidelines without fabrication."
+      title: "Links to official portals",
+      desc: "Scheme records come mainly from the myScheme catalogue and link to the portal where you can confirm the full criteria."
     },
     {
       icon: BrainCircuit,
       title: "Explainable reasoning",
-      desc: "Neuro-symbolic AST rule graph evaluates statutory clauses deterministically, delivering human-interpretable reasons."
+      desc: "Rules are checked in code, so the same details always give the same verdict, with the reason shown."
     },
     {
       icon: Clock,
-      title: "Bi-temporal accuracy",
-      desc: "Tracks gazette publication dates vs. enforcement dates to prevent outdated advice across changing policy versions."
+      title: "Version dates",
+      desc: "Where the catalogue records them, publication and in-force dates are kept for each version of a scheme."
     }
   ];
 
@@ -127,10 +127,10 @@ export default function LandingPage() {
         {/* Right Column: Illustration & Artistic Accent */}
         <div className="lg:col-span-5 relative flex flex-col items-center justify-center">
           <div className="relative w-full max-w-md aspect-square rounded-3xl overflow-hidden shadow-md border-2 border-[#123C35]/15 bg-white p-4 flex flex-col items-center justify-center group hover:shadow-xl transition-all">
-            {/* Top Gazette Grounded Badge */}
+            {/* Top Source Cited Badge */}
             <div className="absolute top-4 left-4 z-10 bg-white/95 backdrop-blur-md px-3.5 py-1.5 rounded-full border border-[#D8F3EA] shadow-sm flex items-center gap-2">
               <span className="w-2 h-2 rounded-full bg-[#16805A] animate-pulse" />
-              <span className="text-[11px] font-bold text-[#123C35] tracking-wide">Gazette Grounded · Active</span>
+              <span className="text-[11px] font-bold text-[#123C35] tracking-wide">Source Cited · Active</span>
             </div>
 
             {/* Indian Parliament Illustration */}
@@ -160,7 +160,7 @@ export default function LandingPage() {
             Built for transparency, accountability, and citizen trust.
           </h2>
           <p className="text-xs sm:text-sm text-[#71807B]">
-            Combining deterministic symbolic logic with retrieval-augmented generation to eliminate hallucinations.
+            Retrieval finds the scheme. Deterministic rules give the verdict. Missing details lead to a question, not a guess.
           </p>
         </div>
 
