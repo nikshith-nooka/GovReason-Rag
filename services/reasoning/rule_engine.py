@@ -40,8 +40,7 @@ class PolicyRuleEngine:
         try:
             if op == "<=":
                 satisfied = float(val) <= float(threshold)
-                msg = f"{param} (₹{val:,.0f} if currency) <= threshold ₹{threshold:,.0f}" if isinstance(val, (int, float)) else f"{val} <= {threshold}"
-                return satisfied, msg if satisfied else f"{param} ({val}) exceeds threshold ({threshold})"
+                return satisfied, f"{param} ({val}) <= threshold ({threshold})" if satisfied else f"{param} ({val}) exceeds threshold ({threshold})"
             
             elif op == ">=":
                 satisfied = float(val) >= float(threshold)
@@ -70,7 +69,8 @@ class PolicyRuleEngine:
                 if isinstance(threshold, list):
                     satisfied = not any(str(val).lower() == str(t).lower() for t in threshold)
                     return satisfied, f"{param} not in excluded list"
-                return True, "Passed exclusion check"
+                satisfied = str(val).lower() not in str(threshold).lower()
+                return satisfied, f"{param} not in excluded list" if satisfied else f"{param} '{val}' is excluded"
 
         except Exception as e:
             return False, f"Error evaluating predicate for {param}: {str(e)}"
@@ -82,16 +82,33 @@ class PolicyRuleEngine:
         failed_conditions = []
         missing_fields = []
 
+        # No encoded rule means nothing was checked, so the scheme can never pass.
+        if not rules:
+            missing_fields.append("eligibility_rules")
+
+        # Rules flagged is_mandatory=False are alternative routes: one of them is enough.
+        optional_passed = False
+        optional_failed = []
+        optional_missing = []
+
         for r in rules:
             if getattr(context, r.parameter, None) is None:
-                missing_fields.append(r.parameter)
+                (missing_fields if r.is_mandatory else optional_missing).append(r.parameter)
                 continue
 
             passed, explanation = self.evaluate_rule(r, context)
+            text = f"{r.clause_reference}: {explanation}"
             if passed:
-                satisfied_conditions.append(f"{r.clause_reference}: {explanation}")
+                satisfied_conditions.append(text)
+                optional_passed = optional_passed or not r.is_mandatory
             else:
-                failed_conditions.append(f"{r.clause_reference}: {explanation}")
+                (failed_conditions if r.is_mandatory else optional_failed).append(text)
+
+        if not optional_passed:
+            if optional_missing:
+                missing_fields.extend(optional_missing)
+            else:
+                failed_conditions.extend(optional_failed)
 
         return {
             "policy_id": policy_id,
