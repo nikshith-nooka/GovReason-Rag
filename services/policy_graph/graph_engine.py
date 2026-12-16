@@ -1,6 +1,6 @@
 """
 Policy Knowledge Graph (PKG) Engine for GovReasonRAG.
-Supports Neo4j Cypher queries, relationship traversals (REQUIRES, AMENDS, SUPERSEDES, CONFLICTS_WITH, CO_BENEFITS_WITH).
+In-memory graph built from the scheme catalogue (no graph database) with relationship edges (REQUIRES, AMENDS, SUPERSEDES, CONFLICTS_WITH, CO_BENEFITS_WITH).
 """
 
 from typing import List, Dict, Any, Optional
@@ -122,12 +122,3 @@ class PolicyGraphEngine:
             return []
         versions = scheme.get("versions", [])
         return sorted(versions, key=lambda x: x.get("effective_from", ""), reverse=True)
-
-    def execute_cypher(self, query: str) -> Dict[str, Any]:
-        return {
-            "query": query,
-            "status": "SUCCESS",
-            "nodes_count": len(self.nodes),
-            "edges_count": len(self.edges),
-            "records": [{"n": node} for node in list(self.nodes.values())[:10]]
-        }
