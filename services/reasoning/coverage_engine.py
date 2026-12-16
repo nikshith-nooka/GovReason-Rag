@@ -22,10 +22,10 @@ class EvidenceCoverageEngine:
                 critical_total=0,
                 critical_covered=0,
                 critical_missing=0,
-                coverage_percentage=100.0,
-                critical_coverage_percentage=100.0,
-                decision_authorized=True,
-                recommendation="PROCEED_TO_REASONING"
+                coverage_percentage=0.0,
+                critical_coverage_percentage=0.0,
+                decision_authorized=False,
+                recommendation="ABSTAIN"
             )
 
         covered = sum(1 for o in contract.obligations if o.status == ObligationStatus.SATISFIED)
