@@ -30,7 +30,14 @@ import {
 } from "lucide-react";
 import { chatWithAssistant, ExplainableResponse, Citation, SchemeResult } from "@/lib/api";
 
-type DecisionStatus = "eligible" | "potentially_eligible" | "more_info_needed" | "ineligible" | "policy_conflict";
+type DecisionStatus = "eligible" | "potentially_eligible" | "more_info_needed" | "ineligible";
+
+const STATUS_BY_DECISION: Record<SchemeResult["decision"], DecisionStatus> = {
+  ELIGIBLE: "eligible",
+  INELIGIBLE: "ineligible",
+  CONDITIONALLY_ELIGIBLE: "potentially_eligible",
+  INSUFFICIENT_INFORMATION: "more_info_needed"
+};
 
 interface ContractClause {
   name: string;
@@ -45,6 +52,7 @@ interface Message {
   text?: string;
   status?: DecisionStatus;
   schemeName?: string;
+  targetGroup?: string;
   friendlyExplanation?: string;
   whyFactors?: string[];
   contractId?: string;
@@ -59,89 +67,9 @@ interface Message {
   modelInfo?: string;
   retrievalMode?: string;
   coveragePct?: number;
-  confidence?: number;
-  conflictDetected?: boolean;
-  resolutionStrategy?: string;
   timestamp?: string;
   clarificationChips?: string[];
 }
-
-const INITIAL_MESSAGES: Message[] = [
-  {
-    id: "msg-1",
-    sender: "user",
-    text: "Am I eligible for PMAY (Pradhan Mantri Awas Yojana)?",
-    timestamp: "10:30 AM"
-  },
-  {
-    id: "msg-2",
-    sender: "bot",
-    status: "potentially_eligible",
-    schemeName: "Pradhan Mantri Awas Yojana (Urban 2.0)",
-    friendlyExplanation:
-      "You appear to be potentially eligible for PMAY-Urban! Based on standard criteria, you meet the primary residency and pucca house restriction rules. To finalize your central subsidy of up to ₹2.5 Lakh, verification of your annual family income and female co-ownership title is required.",
-    whyFactors: [
-      "[PMAY-Urban 2.0] Section 2.4 - Beneficiary Definition: Applicant does not own any permanent residential house across India.",
-      "[PMAY-Urban 2.0] Section 1.2 - Statutory Towns Coverage: Residence located in a notified urban municipality.",
-      "[PMAY-Urban 2.0] Section 3.1 - Income Ceiling: Annual household income verified under EWS threshold limit (<= ₹3,00,000).",
-      "[CLSS Guideline 9a] Mandatory female head of family co-ownership on the residential property deed."
-    ],
-    contractId: "CTR-2026-PMAY-U-01",
-    contractClauses: [
-      { name: "No Pucca House Owned", status: "satisfied", detail: "Confirmed zero pucca residential dwelling owned across India", gazetteRef: "Operational Rule 4.1" },
-      { name: "Jurisdiction / Urban Area", status: "satisfied", detail: "Urban statutory municipal area verified", gazetteRef: "Gazette Part II-Sec 3" },
-      { name: "Annual Family Income", status: "satisfied", detail: "Household income <= ₹3,00,000 (EWS Category)", gazetteRef: "MoHUA Para 3.2" },
-      { name: "Female Co-Ownership", status: "pending", detail: "Mandatory property registration in female head of household name", gazetteRef: "CLSS Guideline 9(a)" }
-    ],
-    satisfiedConditions: [
-      "Age >= 18 years on date of submission",
-      "Zero pucca house owned anywhere in India",
-      "Valid Aadhaar-linked bank account for DBT fund release"
-    ],
-    failedConditions: [],
-    missingInformation: [
-      "State Urban Development Authority Domicile Certificate",
-      "Proof of property deed female co-ownership"
-    ],
-    requiredDocuments: [
-      "Aadhaar Card of all family members",
-      "Income Certificate from competent Tehsildar / Municipal authority",
-      "Affidavit stating zero pucca house ownership",
-      "Bank Account Passbook (Aadhaar payment bridge enabled)"
-    ],
-    nextSteps: [
-      "Visit the official PMAY-U 2.0 portal (pmay-urban.gov.in) to register Form 4A.",
-      "Submit income and municipal domicile certificates to your local Urban Local Body (ULB) office.",
-      "Ensure your bank account is seeded with Aadhaar for direct subsidy crediting."
-    ],
-    citations: [
-      {
-        title: "Gazette Notification Extraordinary Part II-Sec 3(i)",
-        clause_text: "The beneficiary family should not own a pucca house anywhere in India to qualify under EWS/LIG.",
-        version_tag: "CG-DL-E-2024-249012",
-        source_url: "https://egazette.gov.in"
-      },
-      {
-        title: "Operational Guidelines for PMAY-Urban 2.0 (Housing for All)",
-        clause_text: "Central assistance of up to ₹2.50 lakh per eligible EWS house with interest subsidy of 4% for 12 years.",
-        version_tag: "MoHUA-2024-V2.0",
-        source_url: "https://pmay-urban.gov.in"
-      }
-    ],
-    officialUrl: "https://pmay-urban.gov.in",
-    modelInfo: "Deterministic AST Policy Engine + Local Qwen-2.5 1.5B",
-    retrievalMode: "Bi-temporal BM25 + Vector Hybrid Indexing",
-    coveragePct: 0.94,
-    confidence: 0.92,
-    timestamp: "10:30 AM",
-    clarificationChips: [
-      "Income < ₹3 Lakh / year",
-      "Urban Resident",
-      "No Pucca House",
-      "Upload Income Certificate"
-    ]
-  }
-];
 
 const SUGGESTION_CHIPS = [
   { label: "Check eligibility", query: "Am I eligible for PMAY if my income is 2.5 lakh and I live in urban Delhi?" },
@@ -150,68 +78,36 @@ const SUGGESTION_CHIPS = [
   { label: "Required documents", query: "What documents are mandatory for PMAY housing subsidy?" }
 ];
 
-// Helper to format percentages cleanly without multiplying 100 on numbers already > 1
-function formatPct(val?: number, fallback = 92): number {
-  if (val === undefined || val === null) return fallback;
-  if (val > 1) return Math.min(100, Math.round(val));
-  return Math.min(100, Math.round(val * 100));
-}
+const CLARIFICATIONS: Record<string, string[]> = {
+  annual_family_income: ["Income up to ₹3 Lakh / year", "Income up to ₹6 Lakh / year"],
+  location_type: ["Urban Resident", "Rural Resident"],
+  pucca_house_owned: ["No Pucca House", "I own a pucca house"],
+  income_tax_payee: ["I do not pay income tax", "I pay income tax"],
+  ekyc_completed: ["eKYC completed", "eKYC not completed"],
+};
 
-// Helper to clean and format Evidence Contract clauses into professional human-readable items
-function formatClause(raw: string, status: "satisfied" | "pending" | "failed"): ContractClause {
-  const lower = raw.toLowerCase();
-  let name = "Statutory Requirement";
-  let detail = raw.replace(/\[.*?\]\s*/g, "");
-  let gazetteRef = "Official Gazette";
+const readable = (text: string) => text.replace(/_/g, " ");
 
-  const secMatch = raw.match(/^(Section\s+[\d\.]+|Para\s+[\d\.]+|Clause\s+[\d\.]+)/i);
-  if (secMatch) {
-    gazetteRef = secMatch[1];
+// Splits a rule result such as "Section 3.1 - Income: annual_family_income (250000) <= threshold (900000)"
+// into its clause and what was compared. Nothing is added to what the API returned.
+function formatClause(raw: string, status: ContractClause["status"]): ContractClause {
+  if (status === "pending") {
+    return /^\w+$/.test(raw)
+      ? { name: readable(raw), status, detail: "Not provided yet" }
+      : { name: "Further criteria", status, detail: raw };
   }
-
-  if (lower.includes("pucca")) {
-    name = "No Pucca House Owned";
-    detail = "Beneficiary family must not own any pucca (permanent) house across India.";
-    gazetteRef = "Operational Rule 4.1";
-  } else if (lower.includes("income") || lower.includes("ews") || lower.includes("lig")) {
-    name = "Annual Household Income";
-    detail = "Annual income verified against notified bracket for central assistance.";
-    gazetteRef = "MoHUA Para 3.2";
-  } else if (lower.includes("town") || lower.includes("urban") || lower.includes("location")) {
-    name = "Jurisdiction / Urban Area";
-    detail = "Residential address verified in statutory town or urban municipal body.";
-    gazetteRef = "Gazette Part II-Sec 3";
-  } else if (lower.includes("female") || lower.includes("woman") || lower.includes("ownership")) {
-    name = "Female Co-Ownership";
-    detail = "Mandatory property title deed in the name of the female head of family.";
-    gazetteRef = "CLSS Guideline 9(a)";
-  } else if (lower.includes("aadhaar") || lower.includes("dbt") || lower.includes("bank")) {
-    name = "Aadhaar & DBT Seeding";
-    detail = "Aadhaar-linked bank account passbook required for direct fund crediting.";
-    gazetteRef = "UIDAI Directive";
-  } else if (lower.includes("age")) {
-    name = "Age Eligibility";
-    detail = "Applicant meets statutory minimum adult age criteria (>= 18 years).";
-    gazetteRef = "Statutory Rule";
-  } else {
-    // General cleanup
-    const clean = raw
-      .replace(/\[.*?\]\s*/g, "")
-      .replace(/Section\s+[\d\.]+\s*-\s*/i, "")
-      .replace(/:.*$/, "")
-      .trim();
-    name = clean.length > 3 ? clean.split("(")[0].trim() : "Statutory Criterion";
-  }
-
-  return { name, status, detail, gazetteRef };
+  const cut = raw.lastIndexOf(": ");
+  return cut === -1
+    ? { name: raw, status, detail: "" }
+    : { name: raw.slice(0, cut), status, detail: readable(raw.slice(cut + 2)) };
 }
 
 function AssistantContent() {
   const searchParams = useSearchParams();
   const queryParam = searchParams.get("q") || searchParams.get("query");
 
-  const [messages, setMessages] = useState<Message[]>(INITIAL_MESSAGES);
-  const [selectedMessage, setSelectedMessage] = useState<Message | null>(INITIAL_MESSAGES[1] || null);
+  const [messages, setMessages] = useState<Message[]>([]);
+  const [selectedMessage, setSelectedMessage] = useState<Message | null>(null);
   const [input, setInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [showWhyExpanded, setShowWhyExpanded] = useState(true);
@@ -219,6 +115,7 @@ function AssistantContent() {
   const [mobileAnalysisOpen, setMobileAnalysisOpen] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const hasLoadedUrlQuery = useRef(false);
+  const lastQuery = useRef("");
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -231,7 +128,8 @@ function AssistantContent() {
     }
   }, [queryParam]);
 
-  const handleSend = async (textToSend?: string) => {
+  // A clarification chip adds a detail to the previous question instead of starting a new one.
+  const handleSend = async (textToSend?: string, isClarification = false) => {
     const q = (textToSend || input).trim();
     if (!q || isLoading) return;
 
@@ -245,26 +143,15 @@ function AssistantContent() {
     setMessages((prev) => [...prev, userMsg]);
     if (!textToSend) setInput("");
     setIsLoading(true);
+    const fullQuery = isClarification && lastQuery.current ? `${lastQuery.current}. ${q}` : q;
+    lastQuery.current = fullQuery;
 
     try {
-      const res: ExplainableResponse = await chatWithAssistant(q);
+      const res: ExplainableResponse = await chatWithAssistant(fullQuery);
       const topResult: SchemeResult | undefined = res.results?.[0];
 
       // Determine decision status
-      let status: DecisionStatus = "more_info_needed";
-      if (res.research_trace?.conflict_detected) {
-        status = "policy_conflict";
-      } else if (topResult?.decision === "ELIGIBLE") {
-        status = "eligible";
-      } else if (topResult?.decision === "INELIGIBLE") {
-        status = "ineligible";
-      } else if (topResult?.decision === "CONDITIONALLY_ELIGIBLE") {
-        status = "potentially_eligible";
-      } else if (topResult?.decision === "INSUFFICIENT_INFORMATION") {
-        status = "more_info_needed";
-      } else if (res.why_factors && res.why_factors.length > 0) {
-        status = "potentially_eligible";
-      }
+      const status: DecisionStatus = topResult ? STATUS_BY_DECISION[topResult.decision] : "more_info_needed";
 
       // Build formatted Evidence Contract clauses
       const contractClauses: ContractClause[] = [];
@@ -284,80 +171,34 @@ function AssistantContent() {
         contractClauses.push(formatClause(failed, "failed"));
       });
 
-      // Default baseline if empty
-      if (contractClauses.length === 0) {
-        contractClauses.push(
-          { name: "Citizenship & Domicile", status: "satisfied", detail: "Indian citizen resident status verified", gazetteRef: "Statutory Rule" },
-          { name: "Annual Household Income", status: "satisfied", detail: "Income verified against notified scheme bracket", gazetteRef: "Notification 2024" },
-          { name: "Identity & DBT Link", status: "pending", detail: "Aadhaar biometric seeding verification pending", gazetteRef: "UIDAI Directive" }
-        );
-      }
-
-      // Clarification chips for ambiguous or incomplete inquiries
-      let clarificationChips: string[] = [];
-      const lowerQ = q.toLowerCase();
-      if (!lowerQ.includes("income") && !lowerQ.includes("lakh")) {
-        clarificationChips.push("Income < ₹3 Lakh / year", "Income ₹3L - ₹6L");
-      }
-      if (!lowerQ.includes("urban") && !lowerQ.includes("rural")) {
-        clarificationChips.push("Urban Resident", "Rural Resident");
-      }
-      if (!lowerQ.includes("pucca")) {
-        clarificationChips.push("No Pucca House Owned");
-      }
+      // Offer an answer for each detail this scheme still needs
+      let clarificationChips = (topResult?.missing_information ?? []).flatMap((field) => CLARIFICATIONS[field] ?? []);
       if (clarificationChips.length === 0) {
-        clarificationChips = ["Check Document Checklist", "Where to Apply", "Next Steps"];
+        clarificationChips = ["Required documents"];
       }
 
       const botMsg: Message = {
         id: `msg-${Date.now() + 1}`,
         sender: "bot",
         status,
-        schemeName: topResult?.scheme_name || "Government Welfare Policy",
-        friendlyExplanation:
-          res.natural_language_explanation ||
-          res.decision_summary ||
-          `Based on official guidelines for ${topResult?.scheme_name || "welfare schemes"}, your profile has been analyzed against statutory rules.`,
-        whyFactors:
-          res.why_factors && res.why_factors.length > 0
-            ? res.why_factors
-            : [
-                "Eligibility evaluated using verified statutory gazette rules.",
-                "Income thresholds matched against current fiscal year ceiling.",
-                "Beneficiary identity requires self-attested documentation."
-              ],
-        contractId: res.research_trace?.contract_id || `CTR-2026-${Math.random().toString(36).substring(2, 8).toUpperCase()}`,
+        schemeName: topResult?.scheme_name || "No matching scheme",
+        targetGroup: topResult?.target_group,
+        friendlyExplanation: res.decision_summary,
+        whyFactors: res.why_factors,
+        contractId: res.research_trace?.contract_id,
         contractClauses,
-        satisfiedConditions: topResult?.satisfied_conditions || ["Valid Indian residency criteria"],
+        satisfiedConditions: topResult?.satisfied_conditions || [],
         failedConditions: topResult?.failed_conditions || [],
-        missingInformation: topResult?.missing_information || res.missing_factors || [],
-        requiredDocuments: res.required_documents || topResult?.required_documents || [
-          "Aadhaar Identity Card",
-          "Income Verification Certificate",
-          "Bank Account Passbook with IFSC"
-        ],
-        nextSteps: res.next_steps || [
-          "Review the official scheme portal guidelines.",
-          "Prepare self-attested copies of your Aadhaar and Income certificates.",
-          "Submit your application at the nearest Common Service Centre (CSC) or online."
-        ],
-        citations: res.citations || [
-          {
-            title: "Official Gazette of India",
-            clause_text: "Statutory welfare assistance guidelines notified under Ministry operational directives.",
-            version_tag: "CG-DL-E-2026-GOV",
-            source_url: "https://egazette.gov.in"
-          }
-        ],
-        officialUrl: topResult?.official_application_url || "https://www.myscheme.gov.in",
-        modelInfo: res.research_trace?.llm_verbalization
-          ? "Qwen-2.5 1.5B (Local Civic Model) + AST Rule Graph"
-          : "Deterministic AST Policy Engine",
-        retrievalMode: "Bi-temporal BM25 + Vector Hybrid Retrieval",
-        coveragePct: res.research_trace?.critical_coverage_pct ?? 0.92,
-        confidence: res.research_trace?.overall_confidence ?? 0.95,
-        conflictDetected: res.research_trace?.conflict_detected ?? false,
-        resolutionStrategy: res.research_trace?.resolution_strategy,
+        missingInformation: topResult?.missing_information || [],
+        requiredDocuments: topResult?.required_documents || [],
+        nextSteps: topResult?.official_application_url
+          ? [`Read the full criteria and apply on the official portal: ${topResult.official_application_url}`]
+          : [],
+        citations: topResult?.citations || [],
+        officialUrl: topResult?.official_application_url,
+        modelInfo: res.research_trace?.llm_provider,
+        retrievalMode: res.research_trace?.dense_retrieval ? "BM25 + dense embeddings (RRF)" : "BM25 keywords only",
+        coveragePct: res.research_trace?.critical_coverage_pct,
         timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
         clarificationChips
       };
@@ -368,40 +209,10 @@ function AssistantContent() {
       const errorMsg: Message = {
         id: `msg-${Date.now() + 1}`,
         sender: "bot",
-        status: "more_info_needed",
-        schemeName: "Government Welfare Schemes",
+        schemeName: "Service unavailable",
         friendlyExplanation:
-          "I searched the official gazettes, but encountered an error connecting to the reasoning pipeline. Please check your query or verify with your state welfare portal.",
-        whyFactors: [
-          "Server connection timed out or reasoning pipeline is indexing newly ingested gazettes."
-        ],
-        contractId: `CTR-ERR-${Date.now().toString(36).toUpperCase()}`,
-        contractClauses: [
-          { name: "Network Connection", status: "failed", detail: "Local reasoning engine did not respond in time", gazetteRef: "System Status" }
-        ],
-        satisfiedConditions: [],
-        failedConditions: ["Connection timeout"],
-        missingInformation: ["Valid API connection"],
-        requiredDocuments: ["Aadhaar Card", "Income Certificate"],
-        nextSteps: [
-          "Please try re-submitting your query.",
-          "Explore the Schemes Catalog from the sidebar."
-        ],
-        citations: [
-          {
-            title: "National Government Services Portal",
-            clause_text: "Citizens can apply for welfare schemes across all departments.",
-            version_tag: "PORTAL-2026",
-            source_url: "https://services.india.gov.in"
-          }
-        ],
-        officialUrl: "https://www.myscheme.gov.in",
-        modelInfo: "Deterministic Policy Engine",
-        retrievalMode: "Bi-temporal BM25 Indexing",
-        coveragePct: 0.88,
-        confidence: 0.90,
-        timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
-        clarificationChips: ["Income < ₹3 Lakh", "Income ₹3L - ₹6L", "Student", "Farmer"]
+          "The reasoning service could not be reached, so no scheme was checked. Please try again, or check the official scheme portal.",
+        timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
       };
       setMessages((prev) => [...prev, errorMsg]);
     } finally {
@@ -415,7 +226,7 @@ function AssistantContent() {
         return (
           <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-[#EBF7F2] text-[#16805A] border border-[#16805A]/30">
             <span className="w-2 h-2 rounded-full bg-[#16805A] animate-pulse" />
-            Eligible
+            Meets Encoded Rules
           </span>
         );
       case "potentially_eligible":
@@ -439,13 +250,6 @@ function AssistantContent() {
             Ineligible
           </span>
         );
-      case "policy_conflict":
-        return (
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-[#FDF0F0] text-[#C94A4A] border border-[#C94A4A]/30">
-            <span className="w-2 h-2 rounded-full bg-[#C94A4A]" />
-            Policy Conflict Detected
-          </span>
-        );
       default:
         return null;
     }
@@ -465,7 +269,7 @@ function AssistantContent() {
               Understand · Verify · Decide
             </span>
             <span className="hidden md:inline-flex items-center gap-1 text-[10px] font-semibold text-[#16805A] bg-[#EBF7F2] px-2 py-0.5 rounded-full border border-[#16805A]/20">
-              ● Gazette Grounded
+              ● Source Cited
             </span>
           </div>
           <h1 className="text-lg sm:text-xl font-bold text-[#17211F] tracking-tight mt-0.5">
@@ -488,8 +292,9 @@ function AssistantContent() {
           <button
             type="button"
             onClick={() => {
-              setMessages(INITIAL_MESSAGES);
-              setSelectedMessage(INITIAL_MESSAGES[1] || null);
+              setMessages([]);
+              setSelectedMessage(null);
+              lastQuery.current = "";
             }}
             className="px-2.5 py-1.5 rounded-lg border border-[#E5E9E6] bg-white text-[#71807B] hover:text-[#17211F] hover:border-[#2F6B5F] transition-colors text-xs flex items-center gap-1.5 shadow-xs"
             title="Reset conversation"
@@ -517,6 +322,12 @@ function AssistantContent() {
 
           {/* Messages Scroll Area */}
           <div className="flex-1 min-h-0 overflow-y-auto p-4 sm:p-5 space-y-4">
+            {messages.length === 0 && (
+              <p className="text-xs text-[#71807B] leading-relaxed">
+                Name a scheme and give your state, age, annual family income and any other detail that matters. Nothing is
+                assumed: if a detail is missing, the assistant asks for it.
+              </p>
+            )}
             {messages.map((msg) => {
               if (msg.sender === "user") {
                 return (
@@ -592,7 +403,7 @@ function AssistantContent() {
                               type="button"
                               onClick={(e) => {
                                 e.stopPropagation();
-                                handleSend(chip);
+                                handleSend(chip, true);
                               }}
                               className="text-[11px] px-2.5 py-1 rounded-lg bg-white border border-[#E5E9E6] text-[#123C35] hover:border-[#2F6B5F] hover:bg-[#D8F3EA]/30 font-medium transition-colors shadow-xs"
                             >
@@ -620,7 +431,7 @@ function AssistantContent() {
             {isLoading && (
               <div className="flex items-center gap-3 text-xs text-[#71807B] p-3.5 bg-[#FAFAF7] rounded-xl border border-[#E5E9E6] max-w-sm animate-pulse">
                 <div className="w-4 h-4 border-2 border-[#123C35] border-t-transparent rounded-full animate-spin" />
-                <span>Evaluating gazette directives & deterministic AST rules...</span>
+                <span>Searching the catalogue and checking rules...</span>
               </div>
             )}
             <div ref={messagesEndRef} />
@@ -659,6 +470,7 @@ function AssistantContent() {
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
                   placeholder="Ask about eligibility, compare schemes, income thresholds, or required documents..."
+                  maxLength={2000}
                   className="flex-1 bg-transparent px-3 py-1.5 text-xs sm:text-sm text-[#17211F] placeholder-[#71807B] focus:outline-none"
                 />
                 <button
@@ -684,7 +496,7 @@ function AssistantContent() {
               </div>
               <div>
                 <div className="text-xs font-bold text-[#17211F]">Decision Analysis & Evidence Contract</div>
-                <div className="text-[10px] text-[#71807B]">Statutory Gazette Verification</div>
+                <div className="text-[10px] text-[#71807B]">Rule check and cited sources</div>
               </div>
             </div>
             {selectedMessage && renderStatusBadge(selectedMessage.status)}
@@ -773,7 +585,7 @@ function DecisionAnalysisView({
       <div className="bg-white border border-[#E5E9E6] rounded-2xl p-4 sm:p-5 shadow-xs space-y-3">
         <div className="flex items-center justify-between">
           <span className="text-[10px] font-bold uppercase tracking-wider text-[#2F6B5F]">
-            1. Official Decision Verdict
+            1. Rule Check Result
           </span>
           {renderStatusBadge(msg.status)}
         </div>
@@ -782,10 +594,9 @@ function DecisionAnalysisView({
           <h2 className="text-base font-bold text-[#17211F] tracking-tight">
             {msg.schemeName}
           </h2>
+          {msg.targetGroup && <p className="text-xs text-[#71807B] mt-1">Meant for: {msg.targetGroup}</p>}
           <div className="flex items-center gap-3 text-xs text-[#71807B] mt-1.5">
-            <span>Confidence: <strong className="text-[#17211F]">{formatPct(msg.confidence, 95)}%</strong></span>
-            <span>•</span>
-            <span>Evidence Coverage: <strong className="text-[#17211F]">{formatPct(msg.coveragePct, 92)}%</strong></span>
+            <span>Details provided for all matched schemes: <strong className="text-[#17211F]">{msg.coveragePct === undefined ? "—" : `${Math.round(msg.coveragePct)}%`}</strong></span>
           </div>
         </div>
 
@@ -817,11 +628,11 @@ function DecisionAnalysisView({
 
                   // Clean raw AST code equality syntax
                   text = text
-                    .replace(/:\s*pucca_house_owned\s*matches\s*['"]False['"]/i, " — Verified: Applicant confirms no pucca house owned.")
-                    .replace(/:\s*location_type\s*matches\s*['"]urban['"]/i, " — Verified: Situated in statutory urban municipal area.")
+                    .replace(/:\s*pucca_house_owned\s*matches\s*['"]False['"]/i, " — As stated: no pucca house owned.")
+                    .replace(/:\s*location_type\s*matches\s*['"]urban['"]/i, " — As stated: urban resident.")
                     .replace(/:\s*location_type\s*\(['"]urban['"]\)\s*does not match required ['"]rural['"]/i, " — Scheme is exclusively for rural areas; urban resident does not qualify.")
-                    .replace(/:\s*\w+\s*matches\s*['"]True['"]/i, " — Criterion verified and satisfied.")
-                    .replace(/:\s*\w+\s*matches\s*['"]False['"]/i, " — Negative exclusion rule passed.");
+                    .replace(/:\s*\w+\s*matches\s*['"]True['"]/i, " — Met, as stated.")
+                    .replace(/:\s*\w+\s*matches\s*['"]False['"]/i, " — Exclusion does not apply, as stated.");
 
                   return (
                     <div
@@ -847,7 +658,7 @@ function DecisionAnalysisView({
                   );
                 })
               ) : (
-                <p className="text-xs text-[#71807B] p-2.5 bg-[#FAFAF7] rounded-xl">No negative disqualifications found under current statutory gazettes.</p>
+                <p className="text-xs text-[#71807B] p-2.5 bg-[#FAFAF7] rounded-xl">No rule was evaluated.</p>
               )}
             </div>
           )}
@@ -865,12 +676,8 @@ function DecisionAnalysisView({
               </span>
             </div>
             <div className="text-[10px] font-mono text-[#71807B] mt-0.5">
-              ID: {msg.contractId} · Gazette Grounded
+              ID: {msg.contractId} · Source Cited
             </div>
-          </div>
-          <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#D8F3EA] text-[#123C35] text-[10px] font-bold">
-            <Check className="w-3 h-3 text-[#16805A]" />
-            <span>Crypto-Signed</span>
           </div>
         </div>
 
@@ -948,11 +755,11 @@ function DecisionAnalysisView({
           {msg.missingInformation && msg.missingInformation.length > 0 && (
             <div className="pt-2.5 border-t border-[#E5E9E6]">
               <div className="text-[11px] font-bold text-[#C47F0C] flex items-center gap-1 mb-1.5">
-                <AlertCircle className="w-3.5 h-3.5" /> Pending Documentation ({msg.missingInformation.length})
+                <AlertCircle className="w-3.5 h-3.5" /> Still Needed ({msg.missingInformation.length})
               </div>
               <ul className="space-y-1.5 pl-4 text-[#71807B] list-disc marker:text-[#C47F0C]">
                 {msg.missingInformation.map((m, i) => (
-                  <li key={i} className="leading-relaxed">{m.replace(/\[.*?\]\s*/g, "")}</li>
+                  <li key={i} className="leading-relaxed">{readable(m)}</li>
                 ))}
               </ul>
             </div>
@@ -963,7 +770,7 @@ function DecisionAnalysisView({
       {/* 5. OFFICIAL SOURCES & CITATIONS */}
       <div className="bg-white border border-[#E5E9E6] rounded-2xl p-4 sm:p-5 shadow-xs space-y-3">
         <span className="text-[10px] font-bold uppercase tracking-wider text-[#2F6B5F]">
-          5. Verifiable Official Sources
+          5. Cited Sources
         </span>
 
         <div className="space-y-2.5">
@@ -981,21 +788,21 @@ function DecisionAnalysisView({
                 <p className="text-[11px] text-[#71807B] italic leading-relaxed">
                   &ldquo;{cite.clause_text}&rdquo;
                 </p>
-                {cite.source_url && (
+                {cite.url && (
                   <a
-                    href={cite.source_url}
+                    href={cite.url}
                     target="_blank"
                     rel="noreferrer"
                     className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#2F6B5F] hover:underline pt-0.5"
                   >
-                    <span>Inspect Gazette Source</span>
+                    <span>Open Cited Source</span>
                     <ExternalLink className="w-3 h-3" />
                   </a>
                 )}
               </div>
             ))
           ) : (
-            <p className="text-xs text-[#71807B]">Official gazette link verified.</p>
+            <p className="text-xs text-[#71807B]">No citation recorded.</p>
           )}
         </div>
       </div>
@@ -1051,19 +858,19 @@ function DecisionAnalysisView({
           <div className="mt-3 pt-3 border-t border-[#E5E9E6] space-y-2 text-[11px] text-[#71807B] font-mono">
             <div className="flex justify-between py-1 border-b border-[#E5E9E6]/40">
               <span>Verbalizer Model:</span>
-              <span className="text-[#17211F] font-semibold">{msg.modelInfo || "Qwen-2.5 1.5B Offline"}</span>
+              <span className="text-[#17211F] font-semibold">{msg.modelInfo || "—"}</span>
             </div>
             <div className="flex justify-between py-1 border-b border-[#E5E9E6]/40">
               <span>Retriever Strategy:</span>
-              <span className="text-[#17211F] font-semibold">{msg.retrievalMode || "BM25 + Vector"}</span>
+              <span className="text-[#17211F] font-semibold">{msg.retrievalMode || "—"}</span>
             </div>
             <div className="flex justify-between py-1 border-b border-[#E5E9E6]/40">
               <span>AST Execution:</span>
-              <span className="text-[#16805A] font-semibold">Deterministic Python AST</span>
+              <span className="text-[#16805A] font-semibold">Deterministic Python rules</span>
             </div>
             <div className="flex justify-between py-1">
-              <span>Contract Hash:</span>
-              <span className="text-[#17211F]">{msg.contractId?.toLowerCase()}-sha256-verified</span>
+              <span>Contract ID:</span>
+              <span className="text-[#17211F]">{msg.contractId || "—"}</span>
             </div>
           </div>
         )}
