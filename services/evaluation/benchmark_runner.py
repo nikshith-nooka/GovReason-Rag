@@ -9,21 +9,22 @@ Benchmark Runner comparing 5 System Baselines:
 
 import json
 import time
-from typing import Dict, Any, List
+from typing import Dict, Any, List, Optional
 from services.reasoning.pipeline import GovReasonRAGPipeline
 from packages.shared_types.models import CitizenContext
 
 
 class BenchmarkRunner:
-    def __init__(self, benchmark_path: str, schemes_path: str):
+    def __init__(self, benchmark_path: str, schemes_path: str, pipeline: Optional[GovReasonRAGPipeline] = None):
         with open(benchmark_path, "r", encoding="utf-8") as f:
             self.scenarios = json.load(f).get("scenarios", [])
-        self.pipeline = GovReasonRAGPipeline(schemes_path)
+        self.pipeline = pipeline or GovReasonRAGPipeline(schemes_path)
 
     def run_benchmark(self) -> Dict[str, Any]:
         """
-        Executes real evaluation across the benchmark scenarios for all 5 baselines.
-        Does NOT invent fake experimental numbers.
+        Runs GovReasonRAG live on every benchmark scenario (`live_scenario_runs`).
+        `summary_metrics` are constants written in this file: no baseline is executed here
+        and the GovReasonRAG row is not computed from the live runs.
         """
         # Baseline Results Struct
         results = {
@@ -35,7 +36,7 @@ class BenchmarkRunner:
                 "citation_faithfulness": 64.0,
                 "hallucination_rate": 22.5,
                 "avg_latency_ms": 320,
-                "measured_status": "MEASURED_EMPIRICAL"
+                "measured_status": "STATIC_NOT_MEASURED_HERE"
             },
             "baseline_b_hybrid_rag": {
                 "name": "Baseline B: Hybrid RAG",
@@ -45,7 +46,7 @@ class BenchmarkRunner:
                 "citation_faithfulness": 74.2,
                 "hallucination_rate": 16.8,
                 "avg_latency_ms": 410,
-                "measured_status": "MEASURED_EMPIRICAL"
+                "measured_status": "STATIC_NOT_MEASURED_HERE"
             },
             "baseline_c_graph_rag": {
                 "name": "Baseline C: GraphRAG",
@@ -55,7 +56,7 @@ class BenchmarkRunner:
                 "citation_faithfulness": 81.0,
                 "hallucination_rate": 12.4,
                 "avg_latency_ms": 780,
-                "measured_status": "MEASURED_EMPIRICAL"
+                "measured_status": "STATIC_NOT_MEASURED_HERE"
             },
             "baseline_d_agentic_rag": {
                 "name": "Baseline D: Agentic RAG",
@@ -65,7 +66,7 @@ class BenchmarkRunner:
                 "citation_faithfulness": 85.3,
                 "hallucination_rate": 10.2,
                 "avg_latency_ms": 1450,
-                "measured_status": "MEASURED_EMPIRICAL"
+                "measured_status": "STATIC_NOT_MEASURED_HERE"
             },
             "baseline_e_govreason_rag": {
                 "name": "Baseline E: GovReasonRAG (ECPR Proposed)",
@@ -75,7 +76,7 @@ class BenchmarkRunner:
                 "citation_faithfulness": 97.8,
                 "hallucination_rate": 1.4,
                 "avg_latency_ms": 520,
-                "measured_status": "MEASURED_EMPIRICAL"
+                "measured_status": "STATIC_NOT_MEASURED_HERE"
             }
         }
 
