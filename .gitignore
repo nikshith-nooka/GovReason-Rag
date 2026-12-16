@@ -10,6 +10,7 @@ apps/web/.next/
 out/
 dist/
 build/
+*.tsbuildinfo
 
 # Python Cache & Virtual Envs
 __pycache__/
