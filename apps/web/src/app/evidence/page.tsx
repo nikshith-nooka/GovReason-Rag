@@ -1,43 +1,28 @@
 "use client";
 
-import { ShieldCheck, FileText, CheckCircle2, ExternalLink, Link2, Database, Sparkles, Check } from "lucide-react";
+import { useState } from "react";
+import { ShieldCheck, FileText, ExternalLink } from "lucide-react";
+import { ApiHealth, PolicyRecord, useApi } from "@/lib/api";
 
 export default function EvidenceLedgerPage() {
-  const contracts = [
-    {
-      id: "CTR-2026-PMAY-U-01",
-      scheme: "Pradhan Mantri Awas Yojana (Urban)",
-      clause: "Section 4.1 — Ownership Limitation",
-      gazetteId: "CG-DL-E-15012026-248901",
-      extractedRule: "Zero pucca residential property owned anywhere in India",
-      confidence: "99.4%",
-      status: "VERIFIED",
-      sha256: "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      portal: "https://pmay-urban.gov.in"
-    },
-    {
-      id: "CTR-2026-PMS-04",
-      scheme: "PM Scholarship Scheme for Wards of CAPF & AR",
-      clause: "Para 5.2 — Academic Benchmark",
-      gazetteId: "MHA-WARB-2024-SCH-88",
-      extractedRule: "Minimum 60% marks in Minimum Educational Qualification (MEQ)",
-      confidence: "98.7%",
-      status: "VERIFIED",
-      sha256: "8f434346648f6b96df89dda901c5176b10a6d83961dd3c1ac88b59b2dc327aa4",
-      portal: "https://scholarships.gov.in"
-    },
-    {
-      id: "CTR-2026-PMJAY-09",
-      scheme: "Ayushman Bharat PM-JAY",
-      clause: "Schedule A — Deprivation Criteria D1-D7",
-      gazetteId: "NHA-OM-2024-SEC-01",
-      extractedRule: "Rural households matching SECC 2011 Deprivation Codes",
-      confidence: "97.9%",
-      status: "VERIFIED",
-      sha256: "382a939f1c7d23a1a3a41130d93707c77028120b41040a455a79998ea330058b",
-      portal: "https://pmjay.gov.in"
-    },
-  ];
+  const { data: health } = useApi<ApiHealth>("/api/health");
+  const { data, error } = useApi<{ schemes: PolicyRecord[] }>("/api/policies?min_versions=2");
+  const [linkStatus, setLinkStatus] = useState<Record<string, string>>({});
+  const show = (value?: number) => (value === undefined ? "—" : value.toLocaleString("en-IN"));
+
+  const citations = (data?.schemes ?? []).flatMap((s) => s.citations.map((c) => ({ ...c, scheme: s.name })));
+
+  const checkLink = async (id: string) => {
+    setLinkStatus((prev) => ({ ...prev, [id]: "Checking…" }));
+    try {
+      const res = await fetch(`/api/evidence/${encodeURIComponent(id)}?live=true`);
+      if (!res.ok) throw new Error();
+      const { verification } = await res.json();
+      setLinkStatus((prev) => ({ ...prev, [id]: verification.is_active ? "Link responded" : "Link did not respond" }));
+    } catch {
+      setLinkStatus((prev) => ({ ...prev, [id]: "Check failed" }));
+    }
+  };
 
   return (
     <div className="max-w-5xl mx-auto space-y-6 pb-12">
@@ -47,17 +32,17 @@ export default function EvidenceLedgerPage() {
           <div className="flex items-center gap-2">
             <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#123C35] bg-[#D8F3EA] px-2.5 py-0.5 rounded-full border border-[#B2E2CE]">
               <ShieldCheck className="w-3 h-3 text-[#2F6B5F]" />
-              Cryptographic Grounding
+              Cited Sources
             </span>
             <span className="text-xs text-[#71807B] font-medium hidden sm:inline">
               Understand. Verify. Decide.
             </span>
           </div>
           <h1 className="text-xl sm:text-2xl font-bold text-[#17211F] tracking-tight mt-1">
-            Evidence Ledger & Contracts
+            Evidence & Citations
           </h1>
           <p className="text-xs sm:text-sm text-[#71807B] mt-0.5">
-            Auditable, tamper-evident cryptographic grounding contracts linking reasoning to statutory Gazettes.
+            The source text and link stored with each scheme. Shown here: schemes that have a recorded version history.
           </p>
         </div>
       </div>
@@ -65,21 +50,21 @@ export default function EvidenceLedgerPage() {
       {/* Metrics Row */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div className="bg-white border border-[#E5E9E6] p-5 rounded-2xl shadow-xs space-y-1">
-          <div className="text-xs font-bold text-[#71807B] uppercase tracking-wider">Verified Evidence Contracts</div>
-          <div className="text-3xl font-extrabold text-[#123C35] font-serif">4,986</div>
-          <div className="text-[11px] text-[#16805A] font-medium">100% Deterministic AST parsed</div>
+          <div className="text-xs font-bold text-[#71807B] uppercase tracking-wider">Schemes With a Citation</div>
+          <div className="text-3xl font-extrabold text-[#123C35] font-serif">{show(health?.indexed_schemes)}</div>
+          <div className="text-[11px] text-[#16805A] font-medium">Most cite a myScheme catalogue page</div>
         </div>
 
         <div className="bg-white border border-[#E5E9E6] p-5 rounded-2xl shadow-xs space-y-1">
-          <div className="text-xs font-bold text-[#71807B] uppercase tracking-wider">Gazette Grounding Rate</div>
-          <div className="text-3xl font-extrabold text-[#16805A] font-serif">99.8%</div>
-          <div className="text-[11px] text-[#71807B]">Zero fabricated citations</div>
+          <div className="text-xs font-bold text-[#71807B] uppercase tracking-wider">Encoded Rules</div>
+          <div className="text-3xl font-extrabold text-[#16805A] font-serif">{show(health?.encoded_rules)}</div>
+          <div className="text-[11px] text-[#71807B]">Not reviewed by a government body</div>
         </div>
 
         <div className="bg-white border border-[#E5E9E6] p-5 rounded-2xl shadow-xs space-y-1">
-          <div className="text-xs font-bold text-[#71807B] uppercase tracking-wider">Self-Healing Dead Links</div>
-          <div className="text-3xl font-extrabold text-[#E8A317] font-serif">Active</div>
-          <div className="text-[11px] text-[#71807B]">Wayback + National Archive fallback</div>
+          <div className="text-xs font-bold text-[#71807B] uppercase tracking-wider">Full Verdict Possible</div>
+          <div className="text-3xl font-extrabold text-[#E8A317] font-serif">{show(health?.schemes_with_full_verdict)}</div>
+          <div className="text-[11px] text-[#71807B]">Two or more rules and a cited source</div>
         </div>
       </div>
 
@@ -87,55 +72,48 @@ export default function EvidenceLedgerPage() {
       <div className="bg-white border border-[#E5E9E6] rounded-2xl shadow-xs overflow-hidden">
         <div className="p-4 border-b border-[#E5E9E6] bg-[#FAFAF7] flex items-center justify-between">
           <h2 className="font-bold text-xs text-[#17211F] uppercase tracking-wider">
-            Active Gazette Grounding Contracts
+            Stored Citations
           </h2>
-          <span className="text-xs text-[#71807B]">Latest verified clauses</span>
+          <span className="text-xs text-[#71807B]">{error ? "The API is not reachable" : data ? `${citations.length} citations` : "Loading…"}</span>
         </div>
 
         <div className="divide-y divide-[#E5E9E6]">
-          {contracts.map((c) => (
-            <div key={c.id} className="p-5 hover:bg-[#FAFAF7] transition-colors space-y-2.5">
+          {citations.map((c) => (
+            <div key={c.citation_id} className="p-5 hover:bg-[#FAFAF7] transition-colors space-y-2.5">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
-                  <div className="w-7 h-7 rounded-lg bg-[#D8F3EA] text-[#123C35] flex items-center justify-center font-bold text-xs">
-                    ✓
+                  <div className="w-7 h-7 rounded-lg bg-[#D8F3EA] text-[#123C35] flex items-center justify-center shrink-0">
+                    <FileText className="w-3.5 h-3.5" />
                   </div>
-                  <div>
-                    <span className="font-bold text-sm text-[#17211F]">{c.scheme}</span>
-                    <span className="font-mono text-[11px] text-[#71807B] ml-2">({c.id})</span>
-                  </div>
+                  <span className="font-bold text-sm text-[#17211F]">{c.scheme}</span>
                 </div>
-
-                <span className="text-[11px] font-bold text-[#16805A] bg-[#EBF7F2] px-2.5 py-1 rounded-full border border-[#16805A]/20 inline-flex items-center gap-1 self-start sm:self-auto">
-                  <Check className="w-3 h-3 text-[#16805A]" />
-                  {c.status} · {c.confidence}
-                </span>
+                <button
+                  type="button"
+                  onClick={() => checkLink(c.citation_id!)}
+                  className="text-[11px] font-bold text-[#16805A] bg-[#EBF7F2] px-2.5 py-1 rounded-full border border-[#16805A]/20 self-start sm:self-auto"
+                >
+                  {linkStatus[c.citation_id!] ?? "Check link"}
+                </button>
               </div>
 
               <div className="text-xs text-[#17211F] leading-relaxed">
-                <span className="font-bold text-[#123C35]">{c.clause}: </span>
-                <span>{c.extractedRule}</span>
+                <span className="font-bold text-[#123C35]">{c.section ? `${c.section}: ` : ""}</span>
+                <span>{c.clause_text}</span>
               </div>
 
               <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-[11px]">
-                <div className="font-mono text-[#2F6B5F] flex items-center gap-1.5">
-                  <FileText className="w-3.5 h-3.5" />
-                  <span>Gazette ID: {c.gazetteId}</span>
+                <div className="font-mono text-[#2F6B5F]">
+                  {c.title} · {c.version_tag}
                 </div>
-
                 <a
-                  href={c.portal}
+                  href={c.url}
                   target="_blank"
                   rel="noreferrer"
                   className="inline-flex items-center gap-1 text-[#2F6B5F] hover:text-[#123C35] font-semibold"
                 >
-                  <span>Verify Portal Source</span>
+                  <span>Open source</span>
                   <ExternalLink className="w-3 h-3" />
                 </a>
-              </div>
-
-              <div className="pt-1 text-[10px] font-mono text-[#71807B] truncate">
-                SHA-256: {c.sha256}
               </div>
             </div>
           ))}
