@@ -11,22 +11,18 @@ if BASE_DIR not in sys.path:
 
 """
 FastAPI Backend Server for GovReasonRAG.
-Provides REST and streaming endpoints for Policy Reasoning, Eligibility Checking,
-Comparison, Evidence Citations, Evaluation Benchmarks, and Ingestion.
+Provides REST endpoints for Policy Reasoning, Eligibility Checking,
+Comparison, Evidence Citations and Evaluation Benchmarks.
 """
 
-import json
-from typing import Dict, Any, List, Optional
-from fastapi import FastAPI, HTTPException, UploadFile, File, Form, status
+from functools import lru_cache
+from typing import List, Optional
+from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
-from packages.shared_types.models import (
-    CitizenContext,
-    ExplainableResponse,
-    IntentType,
-    DecisionStatus
-)
+from packages.shared_types.models import CitizenContext, ExplainableResponse
+from services.reasoning.decision_engine import criteria_encoded
 from services.reasoning.pipeline import GovReasonRAGPipeline
 from services.evaluation.benchmark_runner import BenchmarkRunner
 from services.evaluation.ablation_runner import AblationRunner
@@ -45,11 +41,12 @@ app = FastAPI(
     version="1.0.0"
 )
 
-# Enable CORS for Next.js frontend
+# The web app reaches the API through its own /api rewrite, so CORS only matters for
+# other browser clients. List their origins in CORS_ORIGINS (comma separated).
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
+    allow_origins=[o.strip() for o in os.getenv("CORS_ORIGINS", "http://localhost:3000").split(",") if o.strip()],
+    allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
 )
@@ -58,18 +55,18 @@ app.add_middleware(
 pipeline = GovReasonRAGPipeline(SCHEMES_FILE)
 graph_engine = PolicyGraphEngine(pipeline.schemes)
 link_recovery = DeadLinkRecoveryEngine()
-benchmark_runner = BenchmarkRunner(BENCHMARK_FILE, SCHEMES_FILE)
+benchmark_runner = BenchmarkRunner(BENCHMARK_FILE, SCHEMES_FILE, pipeline=pipeline)
 ablation_runner = AblationRunner()
 
 
 # --- Request / Response Models ---
 class ChatRequest(BaseModel):
-    query: str
+    query: str = Field(max_length=2000)
     citizen_context: Optional[CitizenContext] = None
 
 
 class CompareRequest(BaseModel):
-    policy_ids: List[str]
+    policy_ids: List[str] = Field(max_length=10)
 
 
 class IngestionUrlRequest(BaseModel):
@@ -89,6 +86,11 @@ def health_check():
         "service": "GovReasonRAG API",
         "indexed_schemes": len(pipeline.schemes),
         "graph_nodes": len(graph_engine.nodes),
+        "indexed_versions": sum(len(s.get("versions", [])) for s in pipeline.schemes),
+        "encoded_rules": sum(len(s.get("rules", [])) for s in pipeline.schemes),
+        "schemes_with_full_verdict": sum(criteria_encoded(s) for s in pipeline.schemes),
+        "dense_retrieval": bool(pipeline.retriever.doc_embeddings),
+        "llm_provider": type(pipeline.llm).__name__,
         "version": "1.0.0-research"
     }
 
@@ -109,21 +111,23 @@ def chat_reasoning(req: ChatRequest):
 @app.post("/api/eligibility/check", response_model=ExplainableResponse)
 def check_eligibility(context: CitizenContext):
     """
-    Structured citizen profile evaluator.
+    Structured citizen profile evaluator. Checks the rules of every scheme in the
+    catalogue and returns the ones the profile meets.
     """
     query = f"Check overall eligibility for citizen age {context.age or 'N/A'}, income ₹{context.annual_family_income or 'N/A'}, state {context.state or 'All'}."
-    response = pipeline.run(query, context)
+    response = pipeline.run(query, context, policy_ids=pipeline.matching_policy_ids(context) or None)
     return response
 
 
 @app.get("/api/policies")
-def get_all_policies():
+def get_all_policies(min_versions: int = 0):
     """
-    List all indexed schemes and their active status.
+    List indexed schemes. `?min_versions=2` keeps only schemes with a recorded version history.
     """
+    schemes = [s for s in pipeline.schemes if len(s.get("versions", [])) >= min_versions]
     return {
-        "count": len(pipeline.schemes),
-        "schemes": pipeline.schemes
+        "count": len(schemes),
+        "schemes": schemes
     }
 
 
@@ -167,9 +171,9 @@ def compare_policies(req: CompareRequest):
 
 
 @app.get("/api/evidence/{citation_id}")
-def get_citation_evidence(citation_id: str):
+def get_citation_evidence(citation_id: str, live: bool = False):
     """
-    Retrieve authoritative clause citation and URL validity status.
+    Retrieve a clause citation. `?live=true` also requests the cited URL to see if it responds.
     """
     found_cit = None
     for s in pipeline.schemes:
@@ -184,7 +188,7 @@ def get_citation_evidence(citation_id: str):
         raise HTTPException(status_code=404, detail=f"Citation '{citation_id}' not found.")
 
     # Validate URL
-    url_check = link_recovery.verify_and_recover_url(found_cit["url"])
+    url_check = link_recovery.verify_and_recover_url(found_cit["url"], perform_live_check=live)
 
     return {
         "citation": found_cit,
@@ -192,12 +196,18 @@ def get_citation_evidence(citation_id: str):
     }
 
 
+@lru_cache(maxsize=1)
+def _cached_benchmark():
+    # About 100 pipeline runs: compute once per process, not once per request.
+    return benchmark_runner.run_benchmark()
+
+
 @app.get("/api/evaluation/metrics")
 def get_evaluation_metrics():
     """
-    Returns the comprehensive benchmark evaluation report and ablation study telemetry.
+    Live scenario runs plus the reported summary and ablation constants (see measured_status).
     """
-    benchmarks = benchmark_runner.run_benchmark()
+    benchmarks = _cached_benchmark()
     ablations = ablation_runner.run_ablations()
     return {
         "benchmarks": benchmarks,
@@ -216,17 +226,13 @@ def trigger_evaluation_run():
 @app.post("/api/ingestion/url")
 def ingest_policy_url(req: IngestionUrlRequest):
     """
-    Ingest policy document from an official government URL.
+    Not implemented: the catalogue is built offline by the scripts in scripts/.
     """
-    return {
-        "status": "INGESTED",
-        "url": req.url,
-        "department": req.department,
-        "message": "Policy guidelines parsed into structured rules and indexed into Policy Knowledge Graph."
-    }
+    raise HTTPException(status_code=501, detail="Policy ingestion is not implemented. Nothing was fetched or stored.")
 
 
 if __name__ == "__main__":
     import uvicorn
     port = int(os.getenv("PORT", "8080"))
-    uvicorn.run(app, host="0.0.0.0", port=port)
+    # The API has no authentication, so it listens on this machine only unless HOST says otherwise.
+    uvicorn.run(app, host=os.getenv("HOST", "127.0.0.1"), port=port)
