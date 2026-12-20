@@ -40,12 +40,15 @@ test('a question gets an answer with its source labelled', async ({ page }) => {
   await expect(page.getByTestId('source-label').first()).toContainText('no LLM');
 });
 
-test('an API error shows an icon and words', async ({ page }) => {
+test.describe('API errors', () => {
+  test.use({ allowErrors: /status of 503/ });
+  test('an API error shows an icon and words', async ({ page }) => {
   await page.route('**/api/chat', r => r.fulfill({ status: 503, contentType: 'application/json', body: '{"detail":"Service unavailable"}' }));
   await page.goto('/assistant?q=hello');
   const alert = page.getByRole('alert').first();
   await expect(alert).toContainText('could not be answered');
   await expect(alert.locator('svg')).toHaveCount(1);
+  });
 });
 
 test('Your data deletes the theme choice', async ({ page }) => {

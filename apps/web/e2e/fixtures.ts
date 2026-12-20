@@ -2,7 +2,9 @@
 // (the 404 page's own "Failed to load resource" for its document is the only expected one).
 import { test as base, expect, type Page, type Request } from '@playwright/test';
 
-export const test = base.extend<{ problems: string[]; api: void }>({
+export const test = base.extend<{ problems: string[]; api: void; allowErrors: RegExp | null }>({
+  // A test that expects an error answer names it here (one RegExp).
+  allowErrors: [null, { option: true }],
   api: [async ({ page }, use) => {
     const inFlight = new Set<Request>();
     const isApi = (r: Request) => ['fetch', 'xhr'].includes(r.resourceType()) && new URL(r.url()).pathname.startsWith('/api/');
@@ -17,10 +19,10 @@ export const test = base.extend<{ problems: string[]; api: void }>({
     };
     await use();
   }, { auto: true }],
-  problems: [async ({ page }, use) => {
+  problems: [async ({ page, allowErrors }, use) => {
     const problems: string[] = [];
     page.on('pageerror', e => problems.push(`page error: ${e.message}`));
-    page.on('console', m => { if (m.type() === 'error' && !/status of 404/.test(m.text())) problems.push(`console: ${m.text()}`); });
+    page.on('console', m => { if (m.type() === 'error' && !/status of 404/.test(m.text()) && !(allowErrors && allowErrors.test(m.text()))) problems.push(`console: ${m.text()}`); });
     await use(problems);
     expect(problems).toEqual([]);
   }, { auto: true }],
