@@ -111,3 +111,15 @@ contrast; typecheck + npm audit + unit tests + build; Playwright 1.66.0 e2e on t
 - `apps/web/public/parliament.jpg`: origin and licence unknown.
 - Hand-written conflict notes cite clause numbers that were not checked.
 - Dependabot opened major-version PRs (Tailwind 4, TypeScript 7, @types/node 26) right after the config landed; they need manual migration and were not merged.
+
+## Live evidence (20 December 2026)
+
+- Status codes on https://govreason.nikshith.cv: 200 for `/`, `/assistant`, `/eligibility`, `/schemes`, `/timeline`, `/compare`,
+  `/evidence`, `/dashboard`, `/about`, `/your-data`, `/sitemap.xml`, `/robots.txt`, `/api/health`; 404 for `/admin`, `/login`,
+  `/evaluation`, `/no-such-page`, `/api/x`, `/missing.js`.
+- Cold start: first `/api/health` right after a deploy took 0.36 s end to end (new Worker instance; wrangler reported a
+  startup time of 193-255 ms); the next calls took about 0.03 s, and `/api/chat` about 0.04-0.05 s.
+- Live JS chunks and CSS have the same SHA-256 as the local `out/` build. Fonts (IBM Plex Sans Variable, IBM Plex Mono) load
+  with status 200; body background `rgb(247, 247, 245)` light and `rgb(17, 19, 23)` dark. The only console error across all
+  screens is the 404 document itself on the not-found page.
+- `npx wrangler@4 deployments list --name nikshith-govreason` message = `commit <HEAD>` (checked at report time).
