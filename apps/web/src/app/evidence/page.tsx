@@ -1,7 +1,9 @@
 "use client";
 
+import { ErrorText } from "@/components/ErrorText";
+
 import { useState } from "react";
-import { ShieldCheck, FileText, ExternalLink } from "lucide-react";
+import { ShieldCheck, FileText, ExternalLink, CheckCircle2 } from "lucide-react";
 import { ApiHealth, PolicyRecord, useApi } from "@/lib/api";
 
 export default function EvidenceLedgerPage() {
@@ -13,35 +15,35 @@ export default function EvidenceLedgerPage() {
   const citations = (data?.schemes ?? []).flatMap((s) => s.citations.map((c) => ({ ...c, scheme: s.name })));
 
   const checkLink = async (id: string) => {
-    setLinkStatus((prev) => ({ ...prev, [id]: "Checking…" }));
+    setLinkStatus((prev) => ({ ...prev, [id]: "checking" }));
     try {
       const res = await fetch(`/api/evidence/${encodeURIComponent(id)}?live=true`);
       if (!res.ok) throw new Error();
       const { verification } = await res.json();
-      setLinkStatus((prev) => ({ ...prev, [id]: verification.is_active ? "Link responded" : "Link did not respond" }));
+      setLinkStatus((prev) => ({ ...prev, [id]: verification.is_active ? "ok" : "down" }));
     } catch {
-      setLinkStatus((prev) => ({ ...prev, [id]: "Check failed" }));
+      setLinkStatus((prev) => ({ ...prev, [id]: "failed" }));
     }
   };
 
   return (
     <div className="max-w-5xl mx-auto space-y-6 pb-12">
       {/* Page Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#E5E9E6]">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-200">
         <div>
           <div className="flex items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#123C35] bg-[#D8F3EA] px-2.5 py-0.5 rounded-full border border-[#B2E2CE]">
-              <ShieldCheck className="w-3 h-3 text-[#2F6B5F]" />
+            <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-blue-600 bg-blue-50 px-2.5 py-0.5 rounded-md border border-blue-200">
+              <ShieldCheck className="w-3 h-3 text-blue-600" />
               Cited Sources
             </span>
-            <span className="text-xs text-[#71807B] font-medium hidden sm:inline">
+            <span className="text-xs text-slate-600 font-medium hidden sm:inline">
               Understand. Verify. Decide.
             </span>
           </div>
-          <h1 className="text-xl sm:text-2xl font-bold text-[#17211F] tracking-tight mt-1">
+          <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight mt-1">
             Evidence & Citations
           </h1>
-          <p className="text-xs sm:text-sm text-[#71807B] mt-0.5">
+          <p className="text-xs sm:text-sm text-slate-600 mt-0.5">
             The source text and link stored with each scheme. Shown here: schemes that have a recorded version history.
           </p>
         </div>
@@ -49,67 +51,73 @@ export default function EvidenceLedgerPage() {
 
       {/* Metrics Row */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="bg-white border border-[#E5E9E6] p-5 rounded-2xl shadow-xs space-y-1">
-          <div className="text-xs font-bold text-[#71807B] uppercase tracking-wider">Schemes With a Citation</div>
-          <div className="text-3xl font-extrabold text-[#123C35] font-serif">{show(health?.indexed_schemes)}</div>
-          <div className="text-[11px] text-[#16805A] font-medium">Most cite a myScheme catalogue page</div>
+        <div className="bg-white border border-slate-200 p-5 rounded-lg shadow-xs space-y-1">
+          <div className="text-xs font-bold text-slate-600 uppercase tracking-wider">Schemes With a Citation</div>
+          <div className="text-3xl font-extrabold text-blue-600 font-serif">{show(health?.indexed_schemes)}</div>
+          <div className="text-[11px] text-emerald-600 font-medium">Most cite a myScheme catalogue page</div>
         </div>
 
-        <div className="bg-white border border-[#E5E9E6] p-5 rounded-2xl shadow-xs space-y-1">
-          <div className="text-xs font-bold text-[#71807B] uppercase tracking-wider">Encoded Rules</div>
-          <div className="text-3xl font-extrabold text-[#16805A] font-serif">{show(health?.encoded_rules)}</div>
-          <div className="text-[11px] text-[#71807B]">Not reviewed by a government body</div>
+        <div className="bg-white border border-slate-200 p-5 rounded-lg shadow-xs space-y-1">
+          <div className="text-xs font-bold text-slate-600 uppercase tracking-wider">Encoded Rules</div>
+          <div className="text-3xl font-extrabold text-emerald-600 font-serif">{show(health?.encoded_rules)}</div>
+          <div className="text-[11px] text-slate-600">Not reviewed by a government body</div>
         </div>
 
-        <div className="bg-white border border-[#E5E9E6] p-5 rounded-2xl shadow-xs space-y-1">
-          <div className="text-xs font-bold text-[#71807B] uppercase tracking-wider">Full Verdict Possible</div>
-          <div className="text-3xl font-extrabold text-[#E8A317] font-serif">{show(health?.schemes_with_full_verdict)}</div>
-          <div className="text-[11px] text-[#71807B]">Two or more rules and a cited source</div>
+        <div className="bg-white border border-slate-200 p-5 rounded-lg shadow-xs space-y-1">
+          <div className="text-xs font-bold text-slate-600 uppercase tracking-wider">Full Verdict Possible</div>
+          <div className="text-3xl font-extrabold text-amber-600 font-serif">{show(health?.schemes_with_full_verdict)}</div>
+          <div className="text-[11px] text-slate-600">Two or more rules and a cited source</div>
         </div>
       </div>
 
       {/* Contracts Ledger Table / Cards */}
-      <div className="bg-white border border-[#E5E9E6] rounded-2xl shadow-xs overflow-hidden">
-        <div className="p-4 border-b border-[#E5E9E6] bg-[#FAFAF7] flex items-center justify-between">
-          <h2 className="font-bold text-xs text-[#17211F] uppercase tracking-wider">
+      <div className="bg-white border border-slate-200 rounded-lg shadow-xs overflow-hidden">
+        <div className="p-4 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
+          <h2 className="font-bold text-xs text-slate-900 uppercase tracking-wider">
             Stored Citations
           </h2>
-          <span className="text-xs text-[#71807B]">{error ? "The API is not reachable" : data ? `${citations.length} citations` : "Loading…"}</span>
+          {error ? <ErrorText>The API is not reachable: {error}</ErrorText> : <span className="text-xs text-slate-600">{data ? `${citations.length} citations` : "Loading…"}</span>}
         </div>
 
-        <div className="divide-y divide-[#E5E9E6]">
+        <div className="divide-y divide-slate-200">
           {citations.map((c) => (
-            <div key={c.citation_id} className="p-5 hover:bg-[#FAFAF7] transition-colors space-y-2.5">
+            <div key={c.citation_id} className="p-5 hover:bg-slate-50 transition-colors space-y-2.5">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
-                  <div className="w-7 h-7 rounded-lg bg-[#D8F3EA] text-[#123C35] flex items-center justify-center shrink-0">
+                  <div className="w-7 h-7 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
                     <FileText className="w-3.5 h-3.5" />
                   </div>
-                  <span className="font-bold text-sm text-[#17211F]">{c.scheme}</span>
+                  <span className="font-bold text-sm text-slate-900">{c.scheme}</span>
                 </div>
                 <button
                   type="button"
                   onClick={() => checkLink(c.citation_id!)}
-                  className="text-[11px] font-bold text-[#16805A] bg-[#EBF7F2] px-2.5 py-1 rounded-full border border-[#16805A]/20 self-start sm:self-auto"
+                  disabled={linkStatus[c.citation_id!] === "checking"}
+                  className="btn-ghost self-start px-2.5 py-1 text-[11px] sm:self-auto"
                 >
-                  {linkStatus[c.citation_id!] ?? "Check link"}
+                  {linkStatus[c.citation_id!] === "checking" ? "Checking…" : "Check link"}
                 </button>
               </div>
+              {linkStatus[c.citation_id!] === "ok" && (
+                <p role="status" className="flex items-center gap-1.5 text-xs text-emerald-700"><CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />The link responded just now.</p>
+              )}
+              {linkStatus[c.citation_id!] === "down" && <ErrorText>The link did not respond to a check just now. Try the scheme&apos;s official portal.</ErrorText>}
+              {linkStatus[c.citation_id!] === "failed" && <ErrorText>The link could not be checked: the API did not answer.</ErrorText>}
 
-              <div className="text-xs text-[#17211F] leading-relaxed">
-                <span className="font-bold text-[#123C35]">{c.section ? `${c.section}: ` : ""}</span>
+              <div className="text-xs text-slate-900 leading-relaxed">
+                <span className="font-bold text-blue-600">{c.section ? `${c.section}: ` : ""}</span>
                 <span>{c.clause_text}</span>
               </div>
 
               <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-[11px]">
-                <div className="font-mono text-[#2F6B5F]">
+                <div className="font-mono text-blue-600">
                   {c.title} · {c.version_tag}
                 </div>
                 <a
                   href={c.url}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1 text-[#2F6B5F] hover:text-[#123C35] font-semibold"
+                  className="inline-flex items-center gap-1 text-blue-600 hover:text-blue-600 font-semibold"
                 >
                   <span>Open source</span>
                   <ExternalLink className="w-3 h-3" />

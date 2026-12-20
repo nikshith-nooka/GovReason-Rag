@@ -30,8 +30,10 @@ def test_bad_input_is_rejected():
     assert client.get("/api/policies/' OR 1=1 --").status_code == 404
 
 
-def test_ingestion_does_not_pretend_to_work():
-    assert client.post("/api/ingestion/url", json={"url": "https://x.gov.in", "department": "d"}).status_code == 501
+def test_removed_endpoints_are_gone():
+    assert client.post("/api/ingestion/url", json={"url": "https://x.gov.in", "department": "d"}).status_code == 404
+    assert client.post("/api/evaluation/run").status_code == 404
+    assert client.get("/api/policies?min_versions=0").status_code == 422
 
 
 def test_cors_does_not_reflect_unknown_origins():

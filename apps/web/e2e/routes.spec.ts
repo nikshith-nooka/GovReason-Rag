@@ -1,0 +1,66 @@
+import { test, expect } from './fixtures';
+import { PAGES, PATHS } from '../src/lib/pages';
+
+for (const path of PATHS) {
+  test(`deep link ${path} opens its own screen`, async ({ page }) => {
+    const res = await page.goto(path);
+    expect(res?.status()).toBe(200);
+    await expect(page).toHaveTitle(path === '/' ? PAGES[path].title : `${PAGES[path].title} · GovReason`);
+    await expect(page.getByRole('heading', { name: 'There is nothing on this page' })).toHaveCount(0);
+    await page.reload();
+    await expect(page).toHaveTitle(/GovReason/);
+  });
+}
+
+for (const path of ['/admin', '/login', '/evaluation', '/no-such-page']) {
+  test(`${path} is a real 404`, async ({ page }) => {
+    const res = await page.goto(path);
+    expect(res?.status()).toBe(404);
+    await expect(page).toHaveTitle('Page not found · GovReason');
+    await expect(page.getByRole('heading', { name: 'There is nothing on this page' })).toBeVisible();
+  });
+}
+
+test('/api/x and a missing file are plain 404s', async ({ request }) => {
+  expect((await request.get('/api/x')).status()).toBe(404);
+  expect((await request.get('/missing.js')).status()).toBe(404);
+});
+
+test('menu links change the address', async ({ page, isMobile }) => {
+  await page.goto('/dashboard');
+  if (isMobile) await page.getByRole('button', { name: 'Open navigation menu' }).click();
+  await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'About' }).click();
+  await expect(page).toHaveURL(/\/about$/);
+  await expect(page.getByRole('heading', { level: 1, name: 'About GovReason' })).toBeVisible();
+});
+
+test('a question gets an answer with its source labelled', async ({ page }) => {
+  await page.goto('/assistant?q=' + encodeURIComponent('I am a farmer in Haryana. Can I get a solar pump for irrigation at a 75% subsidy?'));
+  await expect(page.getByTestId('source-label').first()).toContainText('Retrieval: BM25 keyword search', { timeout: 15_000 });
+  await expect(page.getByTestId('source-label').first()).toContainText('no LLM');
+});
+
+test('an API error shows an icon and words', async ({ page }) => {
+  await page.route('**/api/chat', r => r.fulfill({ status: 503, contentType: 'application/json', body: '{"detail":"Service unavailable"}' }));
+  await page.goto('/assistant?q=hello');
+  const alert = page.getByRole('alert').first();
+  await expect(alert).toContainText('could not be answered');
+  await expect(alert.locator('svg')).toHaveCount(1);
+});
+
+test('Your data deletes the theme choice', async ({ page }) => {
+  await page.goto('/your-data');
+  await page.getByRole('radio', { name: 'Dark' }).click();
+  await page.reload();
+  await expect(page.locator('html')).toHaveClass(/dark/);
+  page.once('dialog', d => d.accept());
+  await page.getByRole('button', { name: 'Delete everything' }).click();
+  await expect(page.getByRole('status')).toContainText('Deleted');
+  expect(await page.evaluate(() => Object.keys(localStorage))).toEqual([]);
+});
+
+test('About shows the measured retrieval table', async ({ page }) => {
+  await page.goto('/about');
+  await expect(page.getByTestId('retrieval-table')).toContainText('BM25 (shipped)');
+  await expect(page.getByTestId('retrieval-table')).toContainText('Keyword overlap (baseline)');
+});

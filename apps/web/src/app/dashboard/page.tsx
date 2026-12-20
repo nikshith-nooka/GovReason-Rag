@@ -1,5 +1,7 @@
 "use client";
 
+import { ErrorText } from "@/components/ErrorText";
+
 import Link from "next/link";
 import {
   Bot,
@@ -56,7 +58,7 @@ export default function DashboardPage() {
 
   const quickActions = [
     {
-      title: "Ask AI Assistant",
+      title: "Ask a question",
       desc: "Ask about a scheme in your own words",
       icon: Bot,
       href: "/assistant",
@@ -103,18 +105,18 @@ export default function DashboardPage() {
   return (
     <div className="space-y-7 max-w-7xl mx-auto">
       {/* Header Row */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2 border-b border-[#E5E9E6]">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2 border-b border-slate-200">
         <div>
           <div className="flex items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#123C35] bg-[#D8F3EA] px-2.5 py-0.5 rounded-full border border-[#B2E2CE]">
-              <Sparkles className="w-3 h-3 text-[#2F6B5F]" />
-              Civic Intelligence Hub
+            <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-blue-600 bg-blue-50 px-2.5 py-0.5 rounded-md border border-blue-200">
+              <Sparkles className="w-3 h-3 text-blue-600" />
+              Catalogue
             </span>
-            <span className="text-xs text-[#71807B] font-medium hidden sm:inline">
+            <span className="text-xs text-slate-600 font-medium hidden sm:inline">
               Understand. Verify. Decide.
             </span>
           </div>
-          <h1 className="text-xl sm:text-2xl font-bold text-[#17211F] tracking-tight mt-1">
+          <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight mt-1">
             Policy Overview & Dashboard
           </h1>
         </div>
@@ -122,9 +124,9 @@ export default function DashboardPage() {
         <div className="flex items-center gap-2">
           <Link
             href="/assistant"
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#123C35] hover:bg-[#1B5247] text-white text-xs font-semibold shadow-xs transition-colors"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-xs transition-colors"
           >
-            <Bot className="w-4 h-4 text-[#E8A317]" />
+            <Bot className="w-4 h-4 text-amber-600" />
             <span>Launch Assistant</span>
           </Link>
         </div>
@@ -137,22 +139,22 @@ export default function DashboardPage() {
           return (
             <div
               key={i}
-              className="bg-white border border-[#E5E9E6] rounded-2xl p-5 shadow-xs hover:shadow-sm transition-all space-y-3"
+              className="bg-white border border-slate-200 rounded-lg p-5 shadow-xs hover:shadow-sm transition-all space-y-3"
             >
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-[#71807B] uppercase tracking-wider">
+                <span className="text-xs font-bold text-slate-600 uppercase tracking-wider">
                   {card.title}
                 </span>
-                <div className="w-7 h-7 rounded-lg bg-[#FAFAF7] border border-[#E5E9E6] flex items-center justify-center text-[#123C35]">
+                <div className="w-7 h-7 rounded-lg bg-slate-50 border border-slate-200 flex items-center justify-center text-blue-600">
                   <Icon className="w-4 h-4" />
                 </div>
               </div>
 
-              <div className="text-3xl font-extrabold text-[#17211F] tracking-tight font-serif">
+              <div className="text-3xl font-extrabold text-slate-900 tracking-tight font-serif">
                 {card.value}
               </div>
 
-              <div className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#16805A] bg-[#EBF7F2] px-2 py-0.5 rounded-full border border-[#16805A]/20">
+              <div className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-600/20">
                 <span>{card.change}</span>
               </div>
             </div>
@@ -165,10 +167,10 @@ export default function DashboardPage() {
         {/* Left: Quick Actions (7 cols) */}
         <div className="lg:col-span-7 space-y-4">
           <div className="flex items-center justify-between">
-            <h2 className="text-sm sm:text-base font-bold text-[#17211F] tracking-tight">
-              Civic Navigation & Tools
+            <h2 className="text-sm sm:text-base font-bold text-slate-900 tracking-tight">
+              Tools
             </h2>
-            <span className="text-xs text-[#71807B]">Choose a tool to begin</span>
+            <span className="text-xs text-slate-600">Choose a tool to begin</span>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -178,20 +180,20 @@ export default function DashboardPage() {
                 <Link
                   key={i}
                   href={action.href}
-                  className="group bg-white border border-[#E5E9E6] rounded-2xl p-5 shadow-xs hover:border-[#2F6B5F] hover:shadow-sm transition-all space-y-3 block"
+                  className="group bg-white border border-slate-200 rounded-lg p-5 shadow-xs hover:border-blue-600 hover:shadow-sm transition-all space-y-3 block"
                 >
                   <div className="flex items-center justify-between">
-                    <div className="w-9 h-9 rounded-xl bg-[#D8F3EA] text-[#123C35] flex items-center justify-center group-hover:scale-105 transition-transform">
-                      <Icon className="w-5 h-5 text-[#2F6B5F]" />
+                    <div className="w-9 h-9 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center group-hover:scale-105 transition-transform">
+                      <Icon className="w-5 h-5 text-blue-600" />
                     </div>
-                    <ArrowUpRight className="w-4 h-4 text-[#71807B] group-hover:text-[#123C35] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" />
+                    <ArrowUpRight className="w-4 h-4 text-slate-600 group-hover:text-blue-600 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" />
                   </div>
 
                   <div>
-                    <h3 className="font-bold text-sm text-[#17211F] group-hover:text-[#123C35] transition-colors">
+                    <h3 className="font-bold text-sm text-slate-900 group-hover:text-blue-600 transition-colors">
                       {action.title}
                     </h3>
-                    <p className="text-xs text-[#71807B] leading-relaxed mt-1">
+                    <p className="text-xs text-slate-600 leading-relaxed mt-1">
                       {action.desc}
                     </p>
                   </div>
@@ -201,25 +203,25 @@ export default function DashboardPage() {
           </div>
 
           {/* Evidence Contract highlight banner */}
-          <div className="bg-[#FAFAF7] border-2 border-[#123C35] rounded-2xl p-5 shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div className="bg-slate-50 border-2 border-blue-600 rounded-lg p-5 shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div className="space-y-1">
-              <div className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-[#123C35] bg-[#D8F3EA] px-2 py-0.5 rounded-md">
-                <ShieldCheck className="w-3 h-3 text-[#16805A]" />
+              <div className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-blue-600 bg-blue-50 px-2 py-0.5 rounded-md">
+                <ShieldCheck className="w-3 h-3 text-emerald-600" />
                 Rules Before Wording
               </div>
-              <h3 className="font-bold text-sm text-[#17211F]">
+              <h3 className="font-bold text-sm text-slate-900">
                 Deterministic Rule Check
               </h3>
-              <p className="text-xs text-[#71807B] leading-relaxed max-w-lg">
-                Every verdict comes from rules checked in Python. When a needed detail is missing, the assistant asks for it instead of guessing.
+              <p className="text-xs text-slate-600 leading-relaxed max-w-lg">
+                Every verdict comes from written rules (run in the Cloudflare Worker; the Python code is the reference). When a needed detail is missing, the assistant asks for it instead of guessing.
               </p>
             </div>
 
             <Link
-              href="/evaluation"
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-[#E5E9E6] text-xs font-bold text-[#123C35] hover:border-[#2F6B5F] hover:bg-[#D8F3EA]/30 transition-colors shrink-0"
+              href="/about"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-white border border-slate-200 text-xs font-bold text-blue-600 hover:border-blue-600 hover:bg-blue-50/30 transition-colors shrink-0"
             >
-              <span>View Benchmark</span>
+              <span>Measured results</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </Link>
           </div>
@@ -228,43 +230,41 @@ export default function DashboardPage() {
         {/* Right: Recent Policy & Gazette Updates (5 cols) */}
         <div className="lg:col-span-5 space-y-4">
           <div className="flex items-center justify-between">
-            <h2 className="text-sm sm:text-base font-bold text-[#17211F] tracking-tight">
+            <h2 className="text-sm sm:text-base font-bold text-slate-900 tracking-tight">
               Latest Versions in the Catalogue
             </h2>
-            <Link href="/timeline" className="text-xs font-bold text-[#2F6B5F] hover:underline">
+            <Link href="/timeline" className="text-xs font-bold text-blue-600 hover:underline">
               View All →
             </Link>
           </div>
 
-          <div className="bg-white border border-[#E5E9E6] rounded-2xl p-4 shadow-xs divide-y divide-[#E5E9E6]">
-            {recentUpdates.length === 0 && (
-              <p className="text-xs text-[#71807B] p-2">{error ? "The API is not reachable." : "Loading…"}</p>
-            )}
+          <div className="bg-white border border-slate-200 rounded-lg p-4 shadow-xs divide-y divide-slate-200">
+            {recentUpdates.length === 0 && (error ? <ErrorText>The API is not reachable: {error}</ErrorText> : <p className="text-xs text-slate-600 p-2">Loading…</p>)}
             {recentUpdates.map((item, i) => {
               const Icon = item.icon;
               return (
                 <Link
                   key={i}
                   href={item.href}
-                  className="py-3.5 first:pt-1 last:pb-1 flex items-start gap-3 group hover:bg-[#FAFAF7] rounded-xl px-2.5 transition-colors block"
+                  className="py-3.5 first:pt-1 last:pb-1 flex items-start gap-3 group hover:bg-slate-50 rounded-lg px-2.5 transition-colors block"
                 >
-                  <div className="w-8 h-8 rounded-lg bg-[#FAFAF7] border border-[#E5E9E6] text-[#123C35] flex items-center justify-center shrink-0 mt-0.5 group-hover:border-[#2F6B5F]">
+                  <div className="w-8 h-8 rounded-lg bg-slate-50 border border-slate-200 text-blue-600 flex items-center justify-center shrink-0 mt-0.5 group-hover:border-blue-600">
                     <Icon className="w-4 h-4" />
                   </div>
 
                   <div className="flex-1 min-w-0 space-y-1">
                     <div className="flex items-center justify-between gap-1">
-                      <span className="text-xs font-bold text-[#17211F] truncate group-hover:text-[#123C35]">
+                      <span className="text-xs font-bold text-slate-900 truncate group-hover:text-blue-600">
                         {item.title}
                       </span>
-                      <span className="text-[10px] text-[#71807B] shrink-0 font-mono">
+                      <span className="text-[10px] text-slate-600 shrink-0 font-mono">
                         {item.time}
                       </span>
                     </div>
-                    <p className="text-[11px] text-[#71807B] leading-relaxed line-clamp-2">
+                    <p className="text-[11px] text-slate-600 leading-relaxed line-clamp-2">
                       {item.desc}
                     </p>
-                    <span className="inline-block text-[9px] font-bold uppercase tracking-wider text-[#2F6B5F] bg-[#D8F3EA] px-2 py-0.5 rounded">
+                    <span className="inline-block text-[9px] font-bold uppercase tracking-wider text-blue-600 bg-blue-50 px-2 py-0.5 rounded">
                       {item.tag}
                     </span>
                   </div>

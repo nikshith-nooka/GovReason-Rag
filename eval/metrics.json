@@ -1,0 +1,687 @@
+{
+ "generated": "2026-12-20",
+ "questions": 44,
+ "question_set": "eval/questions.json (44 questions, written 2026-12-20 before scoring; see its header)",
+ "k": 4,
+ "load_seconds": 0.3,
+ "retrievers": {
+  "keyword": {
+   "hit_at_1": 0.6818,
+   "recall_at_4": 0.8409,
+   "hit_at_10": 0.9091,
+   "mrr_at_10": 0.7484,
+   "ms_per_query": 6.8
+  },
+  "bm25": {
+   "hit_at_1": 0.6591,
+   "recall_at_4": 0.8864,
+   "hit_at_10": 0.9545,
+   "mrr_at_10": 0.7527,
+   "ms_per_query": 14.8
+  },
+  "dense": {
+   "hit_at_1": 0.6364,
+   "recall_at_4": 0.7955,
+   "hit_at_10": 0.8636,
+   "mrr_at_10": 0.7214,
+   "ms_per_query": 26.6
+  },
+  "hybrid": {
+   "hit_at_1": 0.6818,
+   "recall_at_4": 0.8636,
+   "hit_at_10": 0.9091,
+   "mrr_at_10": 0.7597,
+   "ms_per_query": 26.7
+  }
+ },
+ "catalogue": {
+  "schemes": 4986,
+  "versions_with_placeholder_date": 4868,
+  "records_citing_portal_home": 134
+ },
+ "parity_cases": 64,
+ "shipped_retriever": "bm25",
+ "shipped_reason": "BM25 + BGE-small (hybrid) did not beat BM25 alone on this set (recall@4 lower, hit@1 and MRR slightly higher, within one or two questions), so the deployed API runs BM25 only: smaller image, faster cold start.",
+ "pipeline": {
+  "answer_hit_at_1": 0.6591,
+  "answer_recall_at_4": 0.8864,
+  "citations_checked": 186,
+  "citation_correct": 0.9355,
+  "answers_citing_gold_scheme": 0.8864,
+  "faithful_summaries": 1.0,
+  "unfaithful": []
+ },
+ "how_judged": {
+  "retrieval": "A question counts as found at k if the record it was written from is in the top k. One gold record per question, so recall@k equals hit@k.",
+  "citation_correct": "Share of all citations returned in answers that are stored on a scheme the answer is about, link to that scheme's own source URL, and quote that scheme's stored text exactly. Checked by eval/score.py. It says the citation is not invented; it does not say the source supports the verdict.",
+  "faithfulness": "Share of answer summaries where every scheme name is one the answer evaluated and every number appears in the question or in those schemes' records. String checks in eval/score.py; no LLM judge and no human rating. Summaries are built from templates over rule results, so this mainly guards against template bugs."
+ },
+ "per_question": {
+  "q01": {
+   "gold": "YIPB",
+   "keyword": 0,
+   "bm25": 0,
+   "dense": 0,
+   "hybrid": 0,
+   "answer_schemes": [
+    "YIPB",
+    "BYEA",
+    "BPDF",
+    "CM-CAB"
+   ],
+   "verdict": "INSUFFICIENT_INFORMATION"
+  },
+  "q02": {
+   "gold": "CMST-ACGTNP",
+   "keyword": 0,
+   "bm25": 0,
+   "dense": 0,
+   "hybrid": 0,
+   "answer_schemes": [
+    "CMST-ACGTNP",
+    "ASYADCF",
+    "SOEFATNDP",
+    "SOETYA"
+   ],
+   "verdict": "INSUFFICIENT_INFORMATION"
+  },
+  "q03": {
+   "gold": "SS-WEST-BENGAL",
+   "keyword": 6,
+   "bm25": 2,
+   "dense": 7,
+   "hybrid": 1,
+   "answer_schemes": [
+    "TPGFTCW",
+    "WBSCCS",
+    "SS-WEST-BENGAL",
+    "WBAFBGIA",
+    "TS_EPASS_POSTMETRIC",
+    "NSP_CSSS"
+   ],
+   "verdict": "INSUFFICIENT_INFORMATION"
+  },
+  "q04": {
+   "gold": "CSHHP",
+   "keyword": 2,
+   "bm25": 0,
+   "dense": 0,
+   "hybrid": 0,
+   "answer_schemes": [
+    "CSHHP",
+    "CISEESDSHRHH",
+    "CISEHHHATDL",
+    "CISENHMRSC"
+   ],
+   "verdict": "INSUFFICIENT_INFORMATION"
+  },
+  "q05": {
+   "gold": "MAJAJUY",
+   "keyword": null,
+   "bm25": null,
+   "dense": null,
+   "hybrid": null,
+   "answer_schemes": [
+    "MABVS",
+    "RCMRF-MH",
+    "CHSIPNI",
+    "CMHS"
+   ],
+   "verdict": "INSUFFICIENT_INFORMATION"
+  },
+  "q06": {
+   "gold": "OSCSTE-MESIFAI-SA-MSME",
+   "keyword": 0,
+   "bm25": 0,
+   "dense": 0,
+   "hybrid": 0,
+   "answer_schemes": [
+    "OSCSTE-MESIFAI-SA-MSME",
+    "OE-MESIFAI-SA-MSME",
+    "DBRASA",
+    "GSBLBLA"
+   ],
+   "verdict": "INSUFFICIENT_INFORMATION"
+  },
+  "q07": {
+   "gold": "SVEORT",
+   "keyword": 0,
+   "bm25": 0,
+   "dense": 0,
+   "hybrid": 0,
+   "answer_schemes": [
+    "SVEORT",
+    "CASPRESCS",
+    "CMACS",
+    "FPRTUK"
+   ],
+   "verdict": "INSUFFICIENT_INFORMATION"
+  },
+  "q08": {
+   "gold": "MASABSN",
+   "keyword": 0,
+   "bm25": 0,
+   "dense": 1,
+   "hybrid": 0,
+   "answer_schemes": [
+    "MASABSN",
+    "JSSKMP",
+    "HIMCARE",
+    "HC-UABOCWWB"
+   ],
+   "verdict": "INSUFFICIENT_INFORMATION"
+  },
+  "q09": {
+   "gold": "IGIS",
+   "keyword": 0,
+   "bm25": 4,
+   "dense": 0,
+   "hybrid": 1,
+   "answer_schemes": [
+    "RAMPRWAF",
+    "PEACEIFIEAR",
+    "AEWC-MESIFAI-VI",
+    "IPSACESW"
+   ],
+   "verdict": "INSUFFICIENT_INFORMATION"
+  },
+  "q10": {
+   "gold": "TECIS",
+   "keyword": 6,
+   "bm25": 2,
+   "dense": 1,
+   "hybrid": 1,
+   "answer_schemes": [
+    "NCCSIS",
+    "NREIS",
+    "TECIS",
+    "SISDGFT"
+   ],
+   "verdict": "INSUFFICIENT_INFORMATION"
+  },
+  "q11": {
+   "gold": "MoPNG_CGD_PNG",
+   "keyword": 0,
+   "bm25": 0,
+   "dense": 0,
+   "hybrid": 0,
+   "answer_schemes": [
+    "MoPNG_CGD_PNG",
+    "PM_UY_2",
+    "MNGRYU",
+    "MoPNG_SATAT"
+   ],
+   "verdict": "INSUFFICIENT_INFORMATION"
+  },
+  "q12": {
+   "gold": "WSES",
+   "keyword": 0,
+   "bm25": 0,
+   "dense": 0,
+   "hybrid": 0,
+   "answer_schemes": [
+    "WSES",
+    "WDENP",
+    "SPSHS",
+    "GIASPFAMMWSHG"
+   ],
+   "verdict": "INSUFFICIENT_INFORMATION"
+  },
+  "q13": {
+   "gold": "AGMSMECISSS",
+   "keyword": 0,
+   "bm25": 1,
+   "dense": null,
+   "hybrid": 6,
+   "answer_schemes": [
+    "SAMSMEISSS",
+    "AGMSMECISSS",
+    "ISMPSISTL",
+    "IPSAIS"
+   ],
+   "verdict": "INSUFFICIENT_INFORMATION"
+  },
+  "q14": {
+   "gold": "WIFATFD",
+   "keyword": 0,
+   "bm25": 0,
+   "dense": 0,
+   "hybrid": 0,
+   "answer_schemes": [
+    "WIFATFD",
+    "MBPYU",
+    "DIBAFC",
+    "AHLFSCTY"
+   ],
+   "verdict": "INSUFFICIENT_INFORMATION"
+  },
+  "q15": {
+   "gold": "FASUOFUG",
+   "keyword": 0,
+   "bm25": 3,
+   "dense": 0,
+   "hybrid": 0,
+   "answer_schemes": [
+    "GSPAA-DFWASAOFBC",
+    "SCFKIKAOFHR",
+    "PMMSYCRMHR",
+    "FASUOFUG"
+   ],
+   "verdict": "INSUFFICIENT_INFORMATION"
+  },
+  "q16": {
+   "gold": "SSNTDNTTV",
+   "keyword": 2,
+   "bm25": 3,
+   "dense": 1,
+   "hybrid": 2,
+   "answer_schemes": [
+    "SSEBCTV",
+    "SSCDNNSN",
+    "SSMCTVC",
+    "SSNTDNTTV"
+   ],
+   "verdict": "INSUFFICIENT_INFORMATION"
+  },
+  "q17": {
+   "gold": "ALADSS",
+   "keyword": 0,
+   "bm25": 0,
+   "dense": 0,
+   "hybrid": 0,
+   "answer_schemes": [
+    "ALADSS",
+    "DA-60ADA",
+    "PALOADBOCW",
+    "IGNDPSCHH"
+   ],
+   "verdict": "INSUFFICIENT_INFORMATION"
+  },
+  "q18": {
+   "gold": "MEBVY",
+   "keyword": 0,
+   "bm25": 0,
+   "dense": null,
+   "hybrid": 4,
+   "answer_schemes": [
+    "MEBVY",
+    "SFIPCSOM",
+    "SFIPCS",
+    "SFIPCSOMC",
+    "PM_KISAN"
+   ],
+   "verdict": "INSUFFICIENT_INFORMATION"
+  },
+  "q19": {
+   "gold": "IPASLMUMTP",
+   "keyword": 0,
+   "bm25": 0,
+   "dense": 0,
+   "hybrid": 0,
+   "answer_schemes": [
+    "IPASLMUMTP",
+    "ASETPDNUA",
+    "CISEESDSHRHH",
+    "MTDIP"
+   ],
+   "verdict": "INSUFFICIENT_INFORMATION"
+  },
+  "q20": {
+   "gold": "FSR",
+   "keyword": 2,
+   "bm25": 3,
+   "dense": 3,
+   "hybrid": 3,
+   "answer_schemes": [
+    "MSS",
+    "AISPMIS",
+    "DSUK",
+    "FSR",
+    "PM_KISAN"
+   ],
+   "verdict": "INSUFFICIENT_INFORMATION"
+  },
+  "q21": {
+   "gold": "SBSGGVN",
+   "keyword": 6,
+   "bm25": 5,
+   "dense": null,
+   "hybrid": null,
+   "answer_schemes": [
+    "MSGGVN",
+    "LFCPT",
+    "EAPFDAP",
+    "NSSGGVN"
+   ],
+   "verdict": "INSUFFICIENT_INFORMATION"
+  },
+  "q22": {
+   "gold": "SSUCE",
+   "keyword": 0,
+   "bm25": 0,
+   "dense": 0,
+   "hybrid": 0,
+   "answer_schemes": [
+    "SSUCE",
+    "PRIC",
+    "ASYCOE",
+    "CPDS"
+   ],
+   "verdict": "INSUFFICIENT_INFORMATION"
+  },
+  "q23": {
+   "gold": "JJMHGJYUK",
+   "keyword": 1,
+   "bm25": 1,
+   "dense": 5,
+   "hybrid": 3,
+   "answer_schemes": [
+    "JAL_JEEVAN_MISSION",
+    "JJMHGJYUK",
+    "TWS",
+    "JJM"
+   ],
+   "verdict": "INSUFFICIENT_INFORMATION"
+  },
+  "q24": {
+   "gold": "IGNVPYRR",
+   "keyword": null,
+   "bm25": null,
+   "dense": null,
+   "hybrid": null,
+   "answer_schemes": [
+    "NSAP_IGNWPS",
+    "IGNWPSMP",
+    "IGNWPSCHH",
+    "WPHBOCWWB"
+   ],
+   "verdict": "INSUFFICIENT_INFORMATION"
+  },
+  "q25": {
+   "gold": "FCSCGSSSIXSSY",
+   "keyword": 0,
+   "bm25": 0,
+   "dense": 0,
+   "hybrid": 0,
+   "answer_schemes": [
+    "FCSCGSSSIXSSY",
+    "FBDS",
+    "PGCECYCLEUK",
+    "TASCS12S"
+   ],
+   "verdict": "INSUFFICIENT_INFORMATION"
+  },
+  "q26": {
+   "gold": "SEBWODAP",
+   "keyword": 0,
+   "bm25": 0,
+   "dense": 0,
+   "hybrid": 0,
+   "answer_schemes": [
+    "SEBWODAP",
+    "FTTHIP",
+    "ASYF1HVIDSSTITI",
+    "SPFHAVIP"
+   ],
+   "verdict": "INSUFFICIENT_INFORMATION"
+  },
+  "q27": {
+   "gold": "CEGSSC",
+   "keyword": 3,
+   "bm25": 1,
+   "dense": 0,
+   "hybrid": 0,
+   "answer_schemes": [
+    "BGCRS",
+    "CEGSSC",
+    "MSME_CGTMSE",
+    "CGSS"
+   ],
+   "verdict": "INSUFFICIENT_INFORMATION"
+  },
+  "q28": {
+   "gold": "ISS2008",
+   "keyword": 0,
+   "bm25": 0,
+   "dense": 1,
+   "hybrid": 0,
+   "answer_schemes": [
+    "ISS2008",
+    "BIS",
+    "PPIMSES",
+    "AGMSMECISMS"
+   ],
+   "verdict": "INSUFFICIENT_INFORMATION"
+  },
+  "q29": {
+   "gold": "DSLAS",
+   "keyword": 0,
+   "bm25": 0,
+   "dense": 0,
+   "hybrid": 0,
+   "answer_schemes": [
+    "DSLAS",
+    "GITTPWD",
+    "NAFIE",
+    "NAEPWDNAIEEPWDSBAKKBVKSMSRUTZ"
+   ],
+   "verdict": "INSUFFICIENT_INFORMATION"
+  },
+  "q30": {
+   "gold": "SSWPS",
+   "keyword": 0,
+   "bm25": 0,
+   "dense": 0,
+   "hybrid": 0,
+   "answer_schemes": [
+    "SSWPS",
+    "CSPBLISUK",
+    "PM-KUSUMUK",
+    "SWHSDS",
+    "PM_KISAN"
+   ],
+   "verdict": "INSUFFICIENT_INFORMATION"
+  },
+  "q31": {
+   "gold": "INSPIRE-F",
+   "keyword": null,
+   "bm25": 5,
+   "dense": 4,
+   "hybrid": 3,
+   "answer_schemes": [
+    "IGSTCIFPHDIEF",
+    "WISE-PHD",
+    "WISE-SCOPE-FELLOWSHIP",
+    "WISE-PDF"
+   ],
+   "verdict": "INSUFFICIENT_INFORMATION"
+  },
+  "q32": {
+   "gold": "IGNDPSM",
+   "keyword": null,
+   "bm25": 0,
+   "dense": 0,
+   "hybrid": 0,
+   "answer_schemes": [
+    "IGNDPSM",
+    "NSAP_IGNDPS",
+    "DPFTCW",
+    "DP-F"
+   ],
+   "verdict": "INSUFFICIENT_INFORMATION"
+  },
+  "q33": {
+   "gold": "EAFMAEC",
+   "keyword": 3,
+   "bm25": 0,
+   "dense": 1,
+   "hybrid": 0,
+   "answer_schemes": [
+    "EAFMAEC",
+    "EACRWS11A12S",
+    "EAFDC",
+    "FAWWRCW"
+   ],
+   "verdict": "INSUFFICIENT_INFORMATION"
+  },
+  "q34": {
+   "gold": "ANIADWS",
+   "keyword": 0,
+   "bm25": 0,
+   "dense": 0,
+   "hybrid": 0,
+   "answer_schemes": [
+    "ANIADWS",
+    "ANIDAS",
+    "ANIWPS",
+    "ANIOAAS"
+   ],
+   "verdict": "INSUFFICIENT_INFORMATION"
+  },
+  "q35": {
+   "gold": "ASYCOE",
+   "keyword": 0,
+   "bm25": 0,
+   "dense": 0,
+   "hybrid": 0,
+   "answer_schemes": [
+    "ASYCOE",
+    "NDAA",
+    "AHWC",
+    "AOGUSYPCVASMA"
+   ],
+   "verdict": "INSUFFICIENT_INFORMATION"
+  },
+  "q36": {
+   "gold": "IWES",
+   "keyword": 0,
+   "bm25": 0,
+   "dense": 0,
+   "hybrid": 0,
+   "answer_schemes": [
+    "IWES",
+    "MDSA-MESIFAI-VI",
+    "CCS-GOA",
+    "TGSIEIS"
+   ],
+   "verdict": "INSUFFICIENT_INFORMATION"
+  },
+  "q37": {
+   "gold": "SFSOMGOSB",
+   "keyword": 0,
+   "bm25": 0,
+   "dense": 0,
+   "hybrid": 0,
+   "answer_schemes": [
+    "SFSOMGOSB",
+    "MPDS",
+    "EEBDSRS",
+    "GIS"
+   ],
+   "verdict": "INSUFFICIENT_INFORMATION"
+  },
+  "q38": {
+   "gold": "CBSP-STC",
+   "keyword": 0,
+   "bm25": 0,
+   "dense": 0,
+   "hybrid": 0,
+   "answer_schemes": [
+    "CBSP-STC",
+    "CBSP-EP",
+    "UTTBRR",
+    "SRTCCST"
+   ],
+   "verdict": "INSUFFICIENT_INFORMATION"
+  },
+  "q39": {
+   "gold": "GSCIMS",
+   "keyword": 0,
+   "bm25": 0,
+   "dense": 0,
+   "hybrid": 0,
+   "answer_schemes": [
+    "GSCIMS",
+    "ATPM",
+    "GTBPSS",
+    "GSVSPS"
+   ],
+   "verdict": "INSUFFICIENT_INFORMATION"
+  },
+  "q40": {
+   "gold": "BHAUSAHEB-FUNDKAR-HORTICULTURE-P",
+   "keyword": 1,
+   "bm25": 2,
+   "dense": null,
+   "hybrid": null,
+   "answer_schemes": [
+    "ANPYAP",
+    "APFEFCC",
+    "BHAUSAHEB-FUNDKAR-HORTICULTURE-P",
+    "RRSDMSMECPU",
+    "PM_KISAN"
+   ],
+   "verdict": "INSUFFICIENT_INFORMATION"
+  },
+  "q41": {
+   "gold": "EICCCPSRTCCTD",
+   "keyword": 0,
+   "bm25": 0,
+   "dense": 0,
+   "hybrid": 0,
+   "answer_schemes": [
+    "EICCCPSRTCCTD",
+    "EICFIAYCWHI",
+    "EICFTVI",
+    "MSWCFPAWCP"
+   ],
+   "verdict": "INSUFFICIENT_INFORMATION"
+  },
+  "q42": {
+   "gold": "JRFRAFN",
+   "keyword": 0,
+   "bm25": 0,
+   "dense": 1,
+   "hybrid": 1,
+   "answer_schemes": [
+    "JRFRAFN",
+    "JRFBIO",
+    "ICMR-JRF",
+    "JRFSHSS",
+    "TS_EPASS_POSTMETRIC",
+    "NSP_CSSS"
+   ],
+   "verdict": "INSUFFICIENT_INFORMATION"
+  },
+  "q43": {
+   "gold": "APSPMSS",
+   "keyword": 0,
+   "bm25": 2,
+   "dense": 0,
+   "hybrid": 0,
+   "answer_schemes": [
+    "SVPMSS",
+    "PMATCS",
+    "APSPMSS",
+    "PMSC",
+    "TS_EPASS_POSTMETRIC",
+    "NSP_CSSS"
+   ],
+   "verdict": "INSUFFICIENT_INFORMATION"
+  },
+  "q44": {
+   "gold": "NHDPCCWMS",
+   "keyword": 0,
+   "bm25": 0,
+   "dense": 0,
+   "hybrid": 0,
+   "answer_schemes": [
+    "NHDPCCWMS",
+    "VLS-NMDFC",
+    "SCLCSS",
+    "SWCHWF"
+   ],
+   "verdict": "INSUFFICIENT_INFORMATION"
+  }
+ }
+}

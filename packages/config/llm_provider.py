@@ -176,8 +176,9 @@ class MockMultilingualEmbedding(BaseEmbeddingProvider):
     """
     Fallback deterministic vector simulator.
     """
-    def __init__(self, dimension: int = 384):
+    def __init__(self, dimension: int = 384, available: bool = True):
         self.dimension = dimension
+        self.available = available
 
     def _hash_vector(self, text: str) -> List[float]:
         import hashlib
@@ -231,5 +232,8 @@ def get_llm_provider(provider_type: Optional[str] = None) -> BaseLLMProvider:
 
 
 def get_embedding_provider(provider_type: Optional[str] = None) -> BaseEmbeddingProvider:
+    # DENSE_RETRIEVAL=off keeps retrieval on BM25 even if sentence-transformers is installed.
+    if os.getenv("DENSE_RETRIEVAL", "auto").lower() == "off":
+        return MockMultilingualEmbedding(available=False)
     model_name = provider_type or os.getenv("EMBEDDING_MODEL", "BAAI/bge-small-en-v1.5")
     return SentenceTransformersEmbeddingProvider(model_name=model_name)

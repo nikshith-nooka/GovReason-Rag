@@ -29,6 +29,8 @@ import {
   FileSpreadsheet
 } from "lucide-react";
 import { chatWithAssistant, ExplainableResponse, Citation, SchemeResult } from "@/lib/api";
+import { ErrorText } from "@/components/ErrorText";
+import { SourceLabel } from "@/components/SourceLabel";
 
 type DecisionStatus = "eligible" | "potentially_eligible" | "more_info_needed" | "ineligible";
 
@@ -69,6 +71,7 @@ interface Message {
   coveragePct?: number;
   timestamp?: string;
   clarificationChips?: string[];
+  error?: string;
 }
 
 const SUGGESTION_CHIPS = [
@@ -210,8 +213,7 @@ function AssistantContent() {
         id: `msg-${Date.now() + 1}`,
         sender: "bot",
         schemeName: "Service unavailable",
-        friendlyExplanation:
-          "The reasoning service could not be reached, so no scheme was checked. Please try again, or check the official scheme portal.",
+        error: `No scheme was checked: ${err instanceof Error ? err.message : "the API could not be reached"}. Please try again, or check the official scheme portal.`,
         timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
       };
       setMessages((prev) => [...prev, errorMsg]);
@@ -224,29 +226,29 @@ function AssistantContent() {
     switch (status) {
       case "eligible":
         return (
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-[#EBF7F2] text-[#16805A] border border-[#16805A]/30">
-            <span className="w-2 h-2 rounded-full bg-[#16805A] animate-pulse" />
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-bold bg-emerald-50 text-emerald-600 border border-emerald-600/30">
+            <span className="w-2 h-2 rounded-full bg-emerald-600 animate-pulse" />
             Meets Encoded Rules
           </span>
         );
       case "potentially_eligible":
         return (
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-[#FFF9E6] text-[#C47F0C] border border-[#C47F0C]/30">
-            <span className="w-2 h-2 rounded-full bg-[#E8A317]" />
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-bold bg-amber-50 text-amber-600 border border-amber-600/30">
+            <span className="w-2 h-2 rounded-full bg-amber-600" />
             Potentially Eligible
           </span>
         );
       case "more_info_needed":
         return (
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-[#FFF3E6] text-[#C47F0C] border border-[#C47F0C]/30">
-            <span className="w-2 h-2 rounded-full bg-[#C47F0C]" />
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-bold bg-amber-50 text-amber-600 border border-amber-600/30">
+            <span className="w-2 h-2 rounded-full bg-amber-600" />
             More Information Needed
           </span>
         );
       case "ineligible":
         return (
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-[#FDF0F0] text-[#C94A4A] border border-[#C94A4A]/30">
-            <span className="w-2 h-2 rounded-full bg-[#C94A4A]" />
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-bold bg-red-50 text-red-600 border border-red-600/30">
+            <span className="w-2 h-2 rounded-full bg-red-600" />
             Ineligible
           </span>
         );
@@ -258,22 +260,10 @@ function AssistantContent() {
   return (
     <div className="flex flex-col h-full min-h-0 space-y-3">
       {/* Page Header (Compact & Crisp) */}
-      <div className="flex items-center justify-between gap-3 pb-2.5 border-b border-[#E5E9E6] shrink-0">
+      <div className="flex items-center justify-between gap-3 pb-2.5 border-b border-slate-200 shrink-0">
         <div>
-          <div className="flex items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-[#123C35] bg-[#D8F3EA] px-2 py-0.5 rounded-full border border-[#B2E2CE]">
-              <Sparkles className="w-3 h-3 text-[#2F6B5F]" />
-              Civic AI Assistant
-            </span>
-            <span className="text-xs text-[#71807B] font-medium hidden sm:inline">
-              Understand · Verify · Decide
-            </span>
-            <span className="hidden md:inline-flex items-center gap-1 text-[10px] font-semibold text-[#16805A] bg-[#EBF7F2] px-2 py-0.5 rounded-full border border-[#16805A]/20">
-              ● Source Cited
-            </span>
-          </div>
-          <h1 className="text-lg sm:text-xl font-bold text-[#17211F] tracking-tight mt-0.5">
-            Policy & Eligibility Assistant
+          <h1 className="text-lg sm:text-xl font-bold text-slate-900 tracking-tight mt-0.5">
+            Ask about a scheme
           </h1>
         </div>
 
@@ -283,9 +273,9 @@ function AssistantContent() {
             <button
               type="button"
               onClick={() => setMobileAnalysisOpen(true)}
-              className="lg:hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#123C35] text-white text-xs font-semibold shadow-xs hover:bg-[#1B5247] transition-all"
+              className="lg:hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-600 text-white text-xs font-semibold shadow-xs hover:bg-blue-700 transition-all"
             >
-              <FileCheck className="w-3.5 h-3.5 text-[#E8A317]" />
+              <FileCheck className="w-3.5 h-3.5 text-amber-600" />
               <span>Decision Analysis</span>
             </button>
           )}
@@ -296,7 +286,7 @@ function AssistantContent() {
               setSelectedMessage(null);
               lastQuery.current = "";
             }}
-            className="px-2.5 py-1.5 rounded-lg border border-[#E5E9E6] bg-white text-[#71807B] hover:text-[#17211F] hover:border-[#2F6B5F] transition-colors text-xs flex items-center gap-1.5 shadow-xs"
+            className="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-slate-600 hover:text-slate-900 hover:border-blue-600 transition-colors text-xs flex items-center gap-1.5 shadow-xs"
             title="Reset conversation"
           >
             <RefreshCw className="w-3.5 h-3.5" />
@@ -308,22 +298,22 @@ function AssistantContent() {
       {/* Main Responsive Split Grid */}
       <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 overflow-hidden">
         {/* LEFT COLUMN: Conversational Chat Panel */}
-        <div className="lg:col-span-7 flex flex-col h-full min-h-0 bg-white border border-[#E5E9E6] rounded-2xl shadow-xs overflow-hidden">
+        <div className="lg:col-span-7 flex flex-col h-full min-h-0 bg-white border border-slate-200 rounded-lg shadow-xs overflow-hidden">
           {/* Chat Engine Strip */}
-          <div className="px-4 py-2.5 bg-[#FAFAF7] border-b border-[#E5E9E6] flex items-center justify-between shrink-0">
+          <div className="px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between shrink-0">
             <div className="flex items-center gap-2">
-              <div className="w-6 h-6 rounded-md bg-[#123C35] text-white flex items-center justify-center text-xs">
+              <div className="w-6 h-6 rounded-md bg-blue-600 text-white flex items-center justify-center text-xs">
                 🏛️
               </div>
-              <div className="text-xs font-bold text-[#17211F]">GovReason Conversational Engine</div>
+              <div className="text-xs font-bold text-slate-900">Conversation</div>
             </div>
-            <span className="text-[10px] text-[#71807B] font-mono">Deterministic AST v2.0</span>
+            <span className="text-[10px] text-slate-600">Rules + keyword search</span>
           </div>
 
           {/* Messages Scroll Area */}
           <div className="flex-1 min-h-0 overflow-y-auto p-4 sm:p-5 space-y-4">
             {messages.length === 0 && (
-              <p className="text-xs text-[#71807B] leading-relaxed">
+              <p className="text-xs text-slate-600 leading-relaxed">
                 Name a scheme and give your state, age, annual family income and any other detail that matters. Nothing is
                 assumed: if a detail is missing, the assistant asks for it.
               </p>
@@ -332,13 +322,13 @@ function AssistantContent() {
               if (msg.sender === "user") {
                 return (
                   <div key={msg.id} className="flex items-start justify-end gap-2.5">
-                    <div className="bg-[#123C35] text-white px-4 py-2.5 rounded-2xl rounded-tr-xs text-xs sm:text-sm font-medium max-w-md shadow-xs leading-relaxed">
+                    <div className="bg-blue-600 text-white px-4 py-2.5 rounded-lg rounded-tr-xs text-xs sm:text-sm font-medium max-w-md shadow-xs leading-relaxed">
                       {msg.text}
                       {msg.timestamp && (
                         <div className="text-[9px] text-white/50 text-right mt-1">{msg.timestamp}</div>
                       )}
                     </div>
-                    <div className="w-7 h-7 rounded-full bg-[#E8A317] text-[#17211F] flex items-center justify-center text-xs font-bold shrink-0 mt-0.5 shadow-xs">
+                    <div className="w-7 h-7 rounded-full bg-slate-200 text-slate-900 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5 shadow-xs">
                       U
                     </div>
                   </div>
@@ -350,37 +340,39 @@ function AssistantContent() {
 
               return (
                 <div key={msg.id} className="flex items-start gap-2.5 sm:gap-3">
-                  <div className="w-7 h-7 rounded-full bg-[#123C35] text-white flex items-center justify-center text-xs font-bold shrink-0 mt-1 shadow-xs">
-                    🏛️
+                  <div className="w-7 h-7 rounded-full bg-blue-600 text-white flex items-center justify-center text-xs font-bold shrink-0 mt-1 shadow-xs">
+                    G
                   </div>
 
                   <div
                     onClick={() => {
                       setSelectedMessage(msg);
                     }}
-                    className={`flex-1 rounded-2xl p-4 sm:p-5 border transition-all cursor-pointer ${
+                    className={`flex-1 rounded-lg p-4 sm:p-5 border transition-all cursor-pointer ${
                       isSelected
-                        ? "bg-[#FAFAF7] border-[#2F6B5F] ring-1 ring-[#2F6B5F]/20 shadow-sm"
-                        : "bg-white border-[#E5E9E6] hover:border-[#2F6B5F]/40 shadow-xs"
+                        ? "bg-slate-50 border-blue-600 ring-1 ring-blue-600/20 shadow-sm"
+                        : "bg-white border-slate-200 hover:border-blue-600/40 shadow-xs"
                     }`}
                   >
                     {/* Header: Scheme Name + Status Badge */}
-                    <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-[#E5E9E6]">
-                      <div className="font-bold text-xs sm:text-sm text-[#17211F]">
+                    <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-slate-200">
+                      <div className="font-bold text-xs sm:text-sm text-slate-900">
                         {msg.schemeName || "Government Policy Reasoning"}
                       </div>
                       <div>{renderStatusBadge(msg.status)}</div>
                     </div>
 
+                    {msg.error && <ErrorText className="mt-2.5" title="The question could not be answered">{msg.error}</ErrorText>}
+                    {!msg.error && <SourceLabel className="mt-2" />}
                     {/* Friendly conversational explanation */}
-                    <div className="text-xs sm:text-sm text-[#17211F] leading-relaxed mt-2.5 space-y-1.5">
+                    <div className="text-xs sm:text-sm text-slate-900 leading-relaxed mt-2.5 space-y-1.5">
                       {msg.friendlyExplanation?.split("\n").map((paragraph, idx) => {
                         if (!paragraph.trim()) return null;
                         return (
                           <p key={idx} className="leading-relaxed">
                             {paragraph.includes("**") ? (
                               paragraph.split("**").map((part, i) => (
-                                i % 2 === 1 ? <strong key={i} className="font-bold text-[#123C35]">{part}</strong> : part
+                                i % 2 === 1 ? <strong key={i} className="font-bold text-blue-600">{part}</strong> : part
                               ))
                             ) : (
                               paragraph
@@ -392,8 +384,8 @@ function AssistantContent() {
 
                     {/* Quick Clarification Chips */}
                     {msg.clarificationChips && msg.clarificationChips.length > 0 && (
-                      <div className="mt-3 pt-2.5 border-t border-[#E5E9E6]/60">
-                        <div className="text-[10px] uppercase font-bold text-[#71807B] tracking-wider mb-1.5">
+                      <div className="mt-3 pt-2.5 border-t border-slate-200/60">
+                        <div className="text-[10px] uppercase font-bold text-slate-600 tracking-wider mb-1.5">
                           Quick Clarification Options:
                         </div>
                         <div className="flex flex-wrap gap-1.5">
@@ -405,7 +397,7 @@ function AssistantContent() {
                                 e.stopPropagation();
                                 handleSend(chip, true);
                               }}
-                              className="text-[11px] px-2.5 py-1 rounded-lg bg-white border border-[#E5E9E6] text-[#123C35] hover:border-[#2F6B5F] hover:bg-[#D8F3EA]/30 font-medium transition-colors shadow-xs"
+                              className="text-[11px] px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-blue-600 hover:border-blue-600 hover:bg-blue-50/30 font-medium transition-colors shadow-xs"
                             >
                               + {chip}
                             </button>
@@ -415,11 +407,11 @@ function AssistantContent() {
                     )}
 
                     {/* Bottom Action strip */}
-                    <div className="flex items-center justify-between pt-3 mt-3 border-t border-[#E5E9E6] text-[11px]">
-                      <span className="text-[#71807B]">
+                    <div className="flex items-center justify-between pt-3 mt-3 border-t border-slate-200 text-[11px]">
+                      <span className="text-slate-600">
                         {msg.contractClauses?.length ?? 0} Evidence clauses · {msg.citations?.length ?? 0} Citations
                       </span>
-                      <span className="font-bold text-[#2F6B5F] flex items-center gap-1 group-hover:translate-x-0.5 transition-transform">
+                      <span className="font-bold text-blue-600 flex items-center gap-1 group-hover:translate-x-0.5 transition-transform">
                         {isSelected ? "Currently Viewing Analysis →" : "Inspect Decision Analysis →"}
                       </span>
                     </div>
@@ -429,8 +421,8 @@ function AssistantContent() {
             })}
 
             {isLoading && (
-              <div className="flex items-center gap-3 text-xs text-[#71807B] p-3.5 bg-[#FAFAF7] rounded-xl border border-[#E5E9E6] max-w-sm animate-pulse">
-                <div className="w-4 h-4 border-2 border-[#123C35] border-t-transparent rounded-full animate-spin" />
+              <div className="flex items-center gap-3 text-xs text-slate-600 p-3.5 bg-slate-50 rounded-lg border border-slate-200 max-w-sm animate-pulse">
+                <div className="w-4 h-4 border-2 border-blue-600 border-t-transparent rounded-md animate-spin" />
                 <span>Searching the catalogue and checking rules...</span>
               </div>
             )}
@@ -438,17 +430,17 @@ function AssistantContent() {
           </div>
 
           {/* Pinned Bottom Area: Suggestions + Chat Input */}
-          <div className="shrink-0 border-t border-[#E5E9E6] bg-white">
+          <div className="shrink-0 border-t border-slate-200 bg-white">
             {/* Suggestions Strip */}
-            <div className="px-4 py-2 bg-[#FAFAF7] border-b border-[#E5E9E6]/60 overflow-x-auto">
+            <div className="px-4 py-2 bg-slate-50 border-b border-slate-200/60 overflow-x-auto">
               <div className="flex items-center gap-1.5 text-xs whitespace-nowrap">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-[#71807B] mr-1">Suggestions:</span>
+                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-600 mr-1">Suggestions:</span>
                 {SUGGESTION_CHIPS.map((chip, idx) => (
                   <button
                     key={idx}
                     type="button"
                     onClick={() => handleSend(chip.query)}
-                    className="px-2.5 py-1 rounded-lg bg-white border border-[#E5E9E6] text-[11px] font-medium text-[#123C35] hover:border-[#2F6B5F] hover:bg-[#D8F3EA]/40 transition-colors shrink-0 shadow-xs"
+                    className="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-[11px] font-medium text-blue-600 hover:border-blue-600 hover:bg-blue-50/40 transition-colors shrink-0 shadow-xs"
                   >
                     [{chip.label}]
                   </button>
@@ -463,7 +455,7 @@ function AssistantContent() {
                   e.preventDefault();
                   handleSend();
                 }}
-                className="flex items-center gap-2 bg-[#FAFAF7] border border-[#E5E9E6] rounded-xl p-1.5 focus-within:border-[#2F6B5F] focus-within:ring-2 focus-within:ring-[#2F6B5F]/15 transition-all"
+                className="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-lg p-1.5 focus-within:border-blue-600 focus-within:ring-2 focus-within:ring-blue-600/15 transition-all"
               >
                 <input
                   type="text"
@@ -471,12 +463,12 @@ function AssistantContent() {
                   onChange={(e) => setInput(e.target.value)}
                   placeholder="Ask about eligibility, compare schemes, income thresholds, or required documents..."
                   maxLength={2000}
-                  className="flex-1 bg-transparent px-3 py-1.5 text-xs sm:text-sm text-[#17211F] placeholder-[#71807B] focus:outline-none"
+                  className="flex-1 bg-transparent px-3 py-1.5 text-xs sm:text-sm text-slate-900 placeholder-slate-600 focus:outline-none"
                 />
                 <button
                   type="submit"
                   disabled={isLoading || !input.trim()}
-                  className="w-8 h-8 rounded-lg bg-[#123C35] hover:bg-[#1B5247] disabled:opacity-40 text-white flex items-center justify-center transition-all shrink-0 shadow-xs"
+                  className="w-8 h-8 rounded-lg bg-blue-600 hover:bg-blue-700 disabled:opacity-40 text-white flex items-center justify-center transition-all shrink-0 shadow-xs"
                   aria-label="Send message"
                 >
                   <ArrowRight className="w-4 h-4" />
@@ -487,16 +479,16 @@ function AssistantContent() {
         </div>
 
         {/* RIGHT COLUMN: Structured Decision Analysis Panel (Internal Scroll) */}
-        <div className="hidden lg:flex lg:col-span-5 flex-col h-full min-h-0 bg-white border border-[#E5E9E6] rounded-2xl shadow-xs overflow-hidden">
+        <div className="hidden lg:flex lg:col-span-5 flex-col h-full min-h-0 bg-white border border-slate-200 rounded-lg shadow-xs overflow-hidden">
           {/* Panel Sticky Header */}
-          <div className="px-4 py-3 bg-[#FAFAF7] border-b border-[#E5E9E6] flex items-center justify-between shrink-0">
+          <div className="px-4 py-3 bg-slate-50 border-b border-slate-200 flex items-center justify-between shrink-0">
             <div className="flex items-center gap-2">
-              <div className="w-6 h-6 rounded-md bg-[#123C35] text-white flex items-center justify-center text-xs">
-                <ShieldCheck className="w-3.5 h-3.5 text-[#E8A317]" />
+              <div className="w-6 h-6 rounded-md bg-blue-600 text-white flex items-center justify-center text-xs">
+                <ShieldCheck className="w-3.5 h-3.5 text-amber-600" />
               </div>
               <div>
-                <div className="text-xs font-bold text-[#17211F]">Decision Analysis & Evidence Contract</div>
-                <div className="text-[10px] text-[#71807B]">Rule check and cited sources</div>
+                <div className="text-xs font-bold text-slate-900">Decision analysis</div>
+                <div className="text-[10px] text-slate-600">Rule check and cited sources</div>
               </div>
             </div>
             {selectedMessage && renderStatusBadge(selectedMessage.status)}
@@ -514,9 +506,9 @@ function AssistantContent() {
                 setShowSystemDetails={setShowSystemDetails}
               />
             ) : (
-              <div className="bg-[#FAFAF7] border border-[#E5E9E6] rounded-2xl p-8 text-center text-[#71807B] space-y-2">
-                <Sparkles className="w-8 h-8 text-[#2F6B5F] mx-auto opacity-50" />
-                <div className="font-bold text-sm text-[#17211F]">No Decision Selected</div>
+              <div className="bg-slate-50 border border-slate-200 rounded-lg p-8 text-center text-slate-600 space-y-2">
+                <Sparkles className="w-8 h-8 text-blue-600 mx-auto opacity-50" />
+                <div className="font-bold text-sm text-slate-900">No Decision Selected</div>
                 <p className="text-xs">Ask a question or select a response from the chat to inspect verified evidence.</p>
               </div>
             )}
@@ -531,16 +523,16 @@ function AssistantContent() {
             className="fixed inset-0 bg-black/50 backdrop-blur-xs transition-opacity"
             onClick={() => setMobileAnalysisOpen(false)}
           />
-          <div className="relative w-full max-w-lg h-full bg-[#FAFAF7] shadow-2xl z-10 overflow-y-auto p-4 sm:p-6 space-y-4 animate-fade-up">
-            <div className="flex items-center justify-between pb-3 border-b border-[#E5E9E6]">
+          <div className="relative w-full max-w-lg h-full bg-slate-50 shadow-2xl z-10 overflow-y-auto p-4 sm:p-6 space-y-4 animate-fade-up">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-200">
               <div className="flex items-center gap-2">
-                <FileCheck className="w-5 h-5 text-[#123C35]" />
-                <h2 className="font-bold text-base text-[#17211F]">Decision Analysis</h2>
+                <FileCheck className="w-5 h-5 text-blue-600" />
+                <h2 className="font-bold text-base text-slate-900">Decision Analysis</h2>
               </div>
               <button
                 type="button"
                 onClick={() => setMobileAnalysisOpen(false)}
-                className="p-1.5 rounded-lg bg-white border border-[#E5E9E6] text-[#71807B] hover:text-[#17211F]"
+                className="p-1.5 rounded-lg bg-white border border-slate-200 text-slate-600 hover:text-slate-900"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -582,33 +574,33 @@ function DecisionAnalysisView({
   return (
     <div className="space-y-4">
       {/* 1. DECISION SUMMARY CARD */}
-      <div className="bg-white border border-[#E5E9E6] rounded-2xl p-4 sm:p-5 shadow-xs space-y-3">
+      <div className="bg-white border border-slate-200 rounded-lg p-4 sm:p-5 shadow-xs space-y-3">
         <div className="flex items-center justify-between">
-          <span className="text-[10px] font-bold uppercase tracking-wider text-[#2F6B5F]">
+          <span className="text-[10px] font-bold uppercase tracking-wider text-blue-600">
             1. Rule Check Result
           </span>
           {renderStatusBadge(msg.status)}
         </div>
 
         <div>
-          <h2 className="text-base font-bold text-[#17211F] tracking-tight">
+          <h2 className="text-base font-bold text-slate-900 tracking-tight">
             {msg.schemeName}
           </h2>
-          {msg.targetGroup && <p className="text-xs text-[#71807B] mt-1">Meant for: {msg.targetGroup}</p>}
-          <div className="flex items-center gap-3 text-xs text-[#71807B] mt-1.5">
-            <span>Details provided for all matched schemes: <strong className="text-[#17211F]">{msg.coveragePct === undefined ? "—" : `${Math.round(msg.coveragePct)}%`}</strong></span>
+          {msg.targetGroup && <p className="text-xs text-slate-600 mt-1">Meant for: {msg.targetGroup}</p>}
+          <div className="flex items-center gap-3 text-xs text-slate-600 mt-1.5">
+            <span>Details provided for all matched schemes: <strong className="text-slate-900">{msg.coveragePct === undefined ? "—" : `${Math.round(msg.coveragePct)}%`}</strong></span>
           </div>
         </div>
 
         {/* 2. WHY THIS DECISION (Expandable with clean factor cards) */}
-        <div className="pt-3 border-t border-[#E5E9E6]">
+        <div className="pt-3 border-t border-slate-200">
           <button
             type="button"
             onClick={() => setShowWhyExpanded((prev) => !prev)}
-            className="w-full flex items-center justify-between text-xs font-bold text-[#17211F] hover:text-[#2F6B5F] py-1 transition-colors"
+            className="w-full flex items-center justify-between text-xs font-bold text-slate-900 hover:text-blue-600 py-1 transition-colors"
           >
             <span className="flex items-center gap-1.5">
-              <Sparkles className="w-3.5 h-3.5 text-[#2F6B5F]" />
+              <Sparkles className="w-3.5 h-3.5 text-blue-600" />
               2. Why this decision
             </span>
             {showWhyExpanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
@@ -637,17 +629,17 @@ function DecisionAnalysisView({
                   return (
                     <div
                       key={i}
-                      className={`p-2.5 rounded-xl border text-xs flex items-start gap-2.5 ${
+                      className={`p-2.5 rounded-lg border text-xs flex items-start gap-2.5 ${
                         isDisqual
-                          ? "bg-[#FDF0F0] border-[#C94A4A]/20 text-[#C94A4A]"
-                          : "bg-[#FAFAF7] border-[#E5E9E6] text-[#17211F]"
+                          ? "bg-red-50 border-red-600/20 text-red-600"
+                          : "bg-slate-50 border-slate-200 text-slate-900"
                       }`}
                     >
-                      <span className={`w-2 h-2 rounded-full mt-1.5 shrink-0 ${isDisqual ? "bg-[#C94A4A]" : "bg-[#16805A]"}`} />
+                      <span className={`w-2 h-2 rounded-full mt-1.5 shrink-0 ${isDisqual ? "bg-red-600" : "bg-emerald-600"}`} />
                       <div className="flex-1 leading-relaxed">
                         {schemeTag && (
                           <span className={`inline-block text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-md mb-1 mr-1.5 ${
-                            isDisqual ? "bg-[#C94A4A]/10 text-[#C94A4A]" : "bg-[#D8F3EA] text-[#123C35]"
+                            isDisqual ? "bg-red-600/10 text-red-600" : "bg-blue-50 text-blue-600"
                           }`}>
                             {schemeTag.replace(" Disqualification", "")}
                           </span>
@@ -658,7 +650,7 @@ function DecisionAnalysisView({
                   );
                 })
               ) : (
-                <p className="text-xs text-[#71807B] p-2.5 bg-[#FAFAF7] rounded-xl">No rule was evaluated.</p>
+                <p className="text-xs text-slate-600 p-2.5 bg-slate-50 rounded-lg">No rule was evaluated.</p>
               )}
             </div>
           )}
@@ -666,17 +658,17 @@ function DecisionAnalysisView({
       </div>
 
       {/* 3. SIGNATURE COMPONENT: EVIDENCE CONTRACT */}
-      <div className="bg-white border-2 border-[#123C35] rounded-2xl p-4 sm:p-5 shadow-xs space-y-3 relative overflow-hidden">
-        <div className="flex items-center justify-between border-b border-[#E5E9E6] pb-3">
+      <div className="bg-white border-2 border-blue-600 rounded-lg p-4 sm:p-5 shadow-xs space-y-3 relative overflow-hidden">
+        <div className="flex items-center justify-between border-b border-slate-200 pb-3">
           <div>
             <div className="flex items-center gap-1.5">
-              <ShieldCheck className="w-4 h-4 text-[#123C35]" />
-              <span className="text-xs font-bold uppercase tracking-wider text-[#123C35]">
+              <ShieldCheck className="w-4 h-4 text-blue-600" />
+              <span className="text-xs font-bold uppercase tracking-wider text-blue-600">
                 3. Evidence Contract
               </span>
             </div>
-            <div className="text-[10px] font-mono text-[#71807B] mt-0.5">
-              ID: {msg.contractId} · Source Cited
+            <div className="text-[10px] font-mono text-slate-600 mt-0.5">
+              ID: {msg.contractId}
             </div>
           </div>
         </div>
@@ -689,24 +681,24 @@ function DecisionAnalysisView({
             return (
               <div
                 key={idx}
-                className="flex items-start justify-between gap-2 p-2.5 rounded-xl bg-[#FAFAF7] border border-[#E5E9E6]/80 text-xs"
+                className="flex items-start justify-between gap-2 p-2.5 rounded-lg bg-slate-50 border border-slate-200/80 text-xs"
               >
                 <div className="flex items-start gap-2.5">
                   {isOk ? (
-                    <CheckCircle2 className="w-4 h-4 text-[#16805A] shrink-0 mt-0.5" />
+                    <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
                   ) : isFailed ? (
-                    <XCircle className="w-4 h-4 text-[#C94A4A] shrink-0 mt-0.5" />
+                    <XCircle className="w-4 h-4 text-red-600 shrink-0 mt-0.5" />
                   ) : (
-                    <AlertCircle className="w-4 h-4 text-[#C47F0C] shrink-0 mt-0.5" />
+                    <AlertCircle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
                   )}
                   <div>
-                    <div className="font-bold text-[#17211F]">{clause.name}</div>
-                    <div className="text-[11px] text-[#71807B] leading-relaxed mt-0.5">{clause.detail}</div>
+                    <div className="font-bold text-slate-900">{clause.name}</div>
+                    <div className="text-[11px] text-slate-600 leading-relaxed mt-0.5">{clause.detail}</div>
                   </div>
                 </div>
 
                 {clause.gazetteRef && (
-                  <span className="text-[9px] font-mono text-[#71807B] bg-white px-2 py-0.5 rounded-md border border-[#E5E9E6] shrink-0">
+                  <span className="text-[9px] font-mono text-slate-600 bg-white px-2 py-0.5 rounded-md border border-slate-200 shrink-0">
                     {clause.gazetteRef}
                   </span>
                 )}
@@ -717,8 +709,8 @@ function DecisionAnalysisView({
       </div>
 
       {/* 4. POLICY RULES BREAKDOWN */}
-      <div className="bg-white border border-[#E5E9E6] rounded-2xl p-4 sm:p-5 shadow-xs space-y-3">
-        <span className="text-[10px] font-bold uppercase tracking-wider text-[#2F6B5F]">
+      <div className="bg-white border border-slate-200 rounded-lg p-4 sm:p-5 shadow-xs space-y-3">
+        <span className="text-[10px] font-bold uppercase tracking-wider text-blue-600">
           4. Policy Rules Evaluation
         </span>
 
@@ -726,10 +718,10 @@ function DecisionAnalysisView({
           {/* Conditions Satisfied */}
           {msg.satisfiedConditions && msg.satisfiedConditions.length > 0 && (
             <div>
-              <div className="text-[11px] font-bold text-[#16805A] flex items-center gap-1 mb-1.5">
+              <div className="text-[11px] font-bold text-emerald-600 flex items-center gap-1 mb-1.5">
                 <Check className="w-3.5 h-3.5" /> Conditions Satisfied ({msg.satisfiedConditions.length})
               </div>
-              <ul className="space-y-1.5 pl-4 text-[#17211F] list-disc marker:text-[#16805A]">
+              <ul className="space-y-1.5 pl-4 text-slate-900 list-disc marker:text-emerald-600">
                 {msg.satisfiedConditions.map((c, i) => (
                   <li key={i} className="leading-relaxed">{c.replace(/\[.*?\]\s*/g, "")}</li>
                 ))}
@@ -739,11 +731,11 @@ function DecisionAnalysisView({
 
           {/* Conditions Failed */}
           {msg.failedConditions && msg.failedConditions.length > 0 && (
-            <div className="pt-2.5 border-t border-[#E5E9E6]">
-              <div className="text-[11px] font-bold text-[#C94A4A] flex items-center gap-1 mb-1.5">
+            <div className="pt-2.5 border-t border-slate-200">
+              <div className="text-[11px] font-bold text-red-600 flex items-center gap-1 mb-1.5">
                 <XCircle className="w-3.5 h-3.5" /> Disqualifications ({msg.failedConditions.length})
               </div>
-              <ul className="space-y-1.5 pl-4 text-[#C94A4A] list-disc marker:text-[#C94A4A]">
+              <ul className="space-y-1.5 pl-4 text-red-600 list-disc marker:text-red-600">
                 {msg.failedConditions.map((f, i) => (
                   <li key={i} className="leading-relaxed">{f.replace(/\[.*?\]\s*/g, "")}</li>
                 ))}
@@ -753,11 +745,11 @@ function DecisionAnalysisView({
 
           {/* Missing Information */}
           {msg.missingInformation && msg.missingInformation.length > 0 && (
-            <div className="pt-2.5 border-t border-[#E5E9E6]">
-              <div className="text-[11px] font-bold text-[#C47F0C] flex items-center gap-1 mb-1.5">
+            <div className="pt-2.5 border-t border-slate-200">
+              <div className="text-[11px] font-bold text-amber-600 flex items-center gap-1 mb-1.5">
                 <AlertCircle className="w-3.5 h-3.5" /> Still Needed ({msg.missingInformation.length})
               </div>
-              <ul className="space-y-1.5 pl-4 text-[#71807B] list-disc marker:text-[#C47F0C]">
+              <ul className="space-y-1.5 pl-4 text-slate-600 list-disc marker:text-amber-600">
                 {msg.missingInformation.map((m, i) => (
                   <li key={i} className="leading-relaxed">{readable(m)}</li>
                 ))}
@@ -768,24 +760,24 @@ function DecisionAnalysisView({
       </div>
 
       {/* 5. OFFICIAL SOURCES & CITATIONS */}
-      <div className="bg-white border border-[#E5E9E6] rounded-2xl p-4 sm:p-5 shadow-xs space-y-3">
-        <span className="text-[10px] font-bold uppercase tracking-wider text-[#2F6B5F]">
+      <div className="bg-white border border-slate-200 rounded-lg p-4 sm:p-5 shadow-xs space-y-3">
+        <span className="text-[10px] font-bold uppercase tracking-wider text-blue-600">
           5. Cited Sources
         </span>
 
         <div className="space-y-2.5">
           {msg.citations && msg.citations.length > 0 ? (
             msg.citations.map((cite, i) => (
-              <div key={i} className="p-3 rounded-xl bg-[#FAFAF7] border border-[#E5E9E6] text-xs space-y-1.5">
-                <div className="flex items-center justify-between font-bold text-[#123C35]">
+              <div key={i} className="p-3 rounded-lg bg-slate-50 border border-slate-200 text-xs space-y-1.5">
+                <div className="flex items-center justify-between font-bold text-blue-600">
                   <span>{cite.title}</span>
                   {cite.version_tag && (
-                    <span className="text-[9px] font-mono text-[#71807B] bg-white px-2 py-0.5 rounded-md border border-[#E5E9E6]">
+                    <span className="text-[9px] font-mono text-slate-600 bg-white px-2 py-0.5 rounded-md border border-slate-200">
                       {cite.version_tag}
                     </span>
                   )}
                 </div>
-                <p className="text-[11px] text-[#71807B] italic leading-relaxed">
+                <p className="text-[11px] text-slate-600 italic leading-relaxed">
                   &ldquo;{cite.clause_text}&rdquo;
                 </p>
                 {cite.url && (
@@ -793,7 +785,7 @@ function DecisionAnalysisView({
                     href={cite.url}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#2F6B5F] hover:underline pt-0.5"
+                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-blue-600 hover:underline pt-0.5"
                   >
                     <span>Open Cited Source</span>
                     <ExternalLink className="w-3 h-3" />
@@ -802,21 +794,21 @@ function DecisionAnalysisView({
               </div>
             ))
           ) : (
-            <p className="text-xs text-[#71807B]">No citation recorded.</p>
+            <p className="text-xs text-slate-600">No citation recorded.</p>
           )}
         </div>
       </div>
 
       {/* 6. NEXT STEP GUIDANCE */}
-      <div className="bg-[#FAFAF7] border border-[#E5E9E6] rounded-2xl p-4 sm:p-5 shadow-xs space-y-3">
-        <span className="text-[10px] font-bold uppercase tracking-wider text-[#123C35]">
+      <div className="bg-slate-50 border border-slate-200 rounded-lg p-4 sm:p-5 shadow-xs space-y-3">
+        <span className="text-[10px] font-bold uppercase tracking-wider text-blue-600">
           6. Citizen Action & Next Steps
         </span>
 
-        <div className="space-y-2 text-xs text-[#17211F]">
+        <div className="space-y-2 text-xs text-slate-900">
           {msg.nextSteps && msg.nextSteps.map((step, i) => (
             <div key={i} className="flex items-start gap-2.5 leading-relaxed">
-              <span className="w-5 h-5 rounded-full bg-[#123C35] text-white flex items-center justify-center text-[10px] font-bold shrink-0 mt-0.5">
+              <span className="w-5 h-5 rounded-md bg-blue-600 text-white flex items-center justify-center text-[10px] font-bold shrink-0 mt-0.5">
                 {i + 1}
               </span>
               <span>{step}</span>
@@ -831,7 +823,7 @@ function DecisionAnalysisView({
               href={msg.officialUrl}
               target="_blank"
               rel="noreferrer"
-              className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-[#123C35] hover:bg-[#1B5247] text-white text-xs font-bold shadow-xs transition-colors"
+              className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-xs transition-colors"
             >
               <span>Open Official Application Portal</span>
               <ExternalLink className="w-3.5 h-3.5" />
@@ -841,36 +833,36 @@ function DecisionAnalysisView({
       </div>
 
       {/* 7. TECHNICAL SYSTEM DETAILS (ACCORDION) */}
-      <div className="bg-white border border-[#E5E9E6] rounded-2xl p-4 shadow-xs">
+      <div className="bg-white border border-slate-200 rounded-lg p-4 shadow-xs">
         <button
           type="button"
           onClick={() => setShowSystemDetails((prev) => !prev)}
-          className="w-full flex items-center justify-between text-xs font-bold text-[#71807B] hover:text-[#17211F] transition-colors"
+          className="w-full flex items-center justify-between text-xs font-bold text-slate-600 hover:text-slate-900 transition-colors"
         >
           <span className="flex items-center gap-1.5">
-            <Cpu className="w-3.5 h-3.5 text-[#71807B]" />
-            System details (Model & Retrieval Specifications)
+            <Cpu className="w-3.5 h-3.5 text-slate-600" />
+            System details
           </span>
           {showSystemDetails ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
         </button>
 
         {showSystemDetails && (
-          <div className="mt-3 pt-3 border-t border-[#E5E9E6] space-y-2 text-[11px] text-[#71807B] font-mono">
-            <div className="flex justify-between py-1 border-b border-[#E5E9E6]/40">
-              <span>Verbalizer Model:</span>
-              <span className="text-[#17211F] font-semibold">{msg.modelInfo || "—"}</span>
+          <div className="mt-3 pt-3 border-t border-slate-200 space-y-2 text-[11px] text-slate-600 font-mono">
+            <div className="flex justify-between py-1 border-b border-slate-200/40">
+              <span>Wording:</span>
+              <span className="text-slate-900 font-semibold">{msg.modelInfo === "DeterministicPolicyLLM" ? "Fixed templates (no LLM)" : msg.modelInfo || "—"}</span>
             </div>
-            <div className="flex justify-between py-1 border-b border-[#E5E9E6]/40">
+            <div className="flex justify-between py-1 border-b border-slate-200/40">
               <span>Retriever Strategy:</span>
-              <span className="text-[#17211F] font-semibold">{msg.retrievalMode || "—"}</span>
+              <span className="text-slate-900 font-semibold">{msg.retrievalMode || "—"}</span>
             </div>
-            <div className="flex justify-between py-1 border-b border-[#E5E9E6]/40">
-              <span>AST Execution:</span>
-              <span className="text-[#16805A] font-semibold">Deterministic Python rules</span>
+            <div className="flex justify-between py-1 border-b border-slate-200/40">
+              <span>Verdict:</span>
+              <span className="text-emerald-600 font-semibold">Written rules</span>
             </div>
             <div className="flex justify-between py-1">
               <span>Contract ID:</span>
-              <span className="text-[#17211F]">{msg.contractId || "—"}</span>
+              <span className="text-slate-900">{msg.contractId || "—"}</span>
             </div>
           </div>
         )}
@@ -881,7 +873,7 @@ function DecisionAnalysisView({
 
 export default function AssistantPage() {
   return (
-    <Suspense fallback={<div className="p-8 text-center text-xs text-[#71807B]">Loading AI Assistant...</div>}>
+    <Suspense fallback={<div className="p-8 text-center text-xs text-slate-600">Loading…</div>}>
       <AssistantContent />
     </Suspense>
   );

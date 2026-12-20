@@ -4,6 +4,7 @@ In-Memory BM25 Sparse Keyword Retrieval Engine for Policy Chunks.
 
 import math
 import re
+from collections import Counter
 from typing import List, Dict, Any, Tuple
 
 
@@ -19,6 +20,7 @@ class BM25Retriever:
         self.b = b
         self.corpus = corpus or []
         self.doc_lengths = []
+        self.doc_counts: List[Counter] = []
         self.avg_doc_len = 0.0
         self.doc_freqs: Dict[str, int] = {}
         self.idf: Dict[str, float] = {}
@@ -35,6 +37,7 @@ class BM25Retriever:
 
         for doc in self.corpus:
             tokens = self._tokenize(doc.get("text", "") + " " + doc.get("title", ""))
+            self.doc_counts.append(Counter(tokens))
             self.doc_lengths.append(len(tokens))
             total_len += len(tokens)
             unique_tokens = set(tokens)
@@ -51,14 +54,14 @@ class BM25Retriever:
         scores = []
 
         for idx, doc in enumerate(self.corpus):
-            doc_tokens = self._tokenize(doc.get("text", "") + " " + doc.get("title", ""))
-            doc_len = self.doc_lengths[idx] if idx < len(self.doc_lengths) else len(doc_tokens)
+            counts = self.doc_counts[idx]
+            doc_len = self.doc_lengths[idx]
             score = 0.0
 
             for q_term in query_tokens:
                 if q_term not in self.idf:
                     continue
-                tf = doc_tokens.count(q_term)
+                tf = counts[q_term]
                 idf = self.idf[q_term]
                 numerator = tf * (self.k1 + 1)
                 denominator = tf + self.k1 * (1 - self.b + self.b * (doc_len / self.avg_doc_len))

@@ -1,0 +1,28 @@
+// Shared setup: waits for the page's own /api calls after goto, and fails a test on a console error or page error
+// (the 404 page's own "Failed to load resource" for its document is the only expected one).
+import { test as base, expect, type Page, type Request } from '@playwright/test';
+
+export const test = base.extend<{ problems: string[]; api: void }>({
+  api: [async ({ page }, use) => {
+    const inFlight = new Set<Request>();
+    const isApi = (r: Request) => ['fetch', 'xhr'].includes(r.resourceType()) && new URL(r.url()).pathname.startsWith('/api/');
+    page.on('request', r => { if (isApi(r)) inFlight.add(r); });
+    page.on('requestfinished', r => inFlight.delete(r));
+    page.on('requestfailed', r => inFlight.delete(r));
+    const goto = page.goto.bind(page);
+    page.goto = async (...args: Parameters<Page['goto']>) => {
+      const res = await goto(...args);
+      for (let quiet = 0; quiet < 6;) { await new Promise(r => setTimeout(r, 25)); quiet = inFlight.size ? 0 : quiet + 1; }
+      return res;
+    };
+    await use();
+  }, { auto: true }],
+  problems: [async ({ page }, use) => {
+    const problems: string[] = [];
+    page.on('pageerror', e => problems.push(`page error: ${e.message}`));
+    page.on('console', m => { if (m.type() === 'error' && !/status of 404/.test(m.text())) problems.push(`console: ${m.text()}`); });
+    await use(problems);
+    expect(problems).toEqual([]);
+  }, { auto: true }],
+});
+export { expect };

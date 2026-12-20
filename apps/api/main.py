@@ -15,17 +15,14 @@ Provides REST endpoints for Policy Reasoning, Eligibility Checking,
 Comparison, Evidence Citations and Evaluation Benchmarks.
 """
 
-from functools import lru_cache
 from typing import List, Optional
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
 from packages.shared_types.models import CitizenContext, ExplainableResponse
 from services.reasoning.decision_engine import criteria_encoded
 from services.reasoning.pipeline import GovReasonRAGPipeline
-from services.evaluation.benchmark_runner import BenchmarkRunner
-from services.evaluation.ablation_runner import AblationRunner
 from services.policy_graph.graph_engine import PolicyGraphEngine
 from services.reasoning.dead_link_recovery import DeadLinkRecoveryEngine
 
@@ -33,7 +30,6 @@ from services.reasoning.dead_link_recovery import DeadLinkRecoveryEngine
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ROOT_DIR = os.path.dirname(BASE_DIR)
 SCHEMES_FILE = os.path.join(ROOT_DIR, "data", "processed", "schemes.json")
-BENCHMARK_FILE = os.path.join(ROOT_DIR, "data", "evaluation", "benchmark_scenarios.json")
 
 app = FastAPI(
     title="GovReasonRAG API",
@@ -41,22 +37,20 @@ app = FastAPI(
     version="1.0.0"
 )
 
-# The web app reaches the API through its own /api rewrite, so CORS only matters for
-# other browser clients. List their origins in CORS_ORIGINS (comma separated).
+# Browsers may call this API only from the owner's sites. For local development set
+# CORS_ORIGINS=http://localhost:3000 (comma separated list).
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[o.strip() for o in os.getenv("CORS_ORIGINS", "http://localhost:3000").split(",") if o.strip()],
+    allow_origins=[o.strip() for o in os.getenv("CORS_ORIGINS", "https://govreason.nikshith.cv").split(",") if o.strip()],
     allow_credentials=False,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_methods=["GET", "POST"],
+    allow_headers=["Content-Type"],
 )
 
 # Pipeline Singleton
 pipeline = GovReasonRAGPipeline(SCHEMES_FILE)
 graph_engine = PolicyGraphEngine(pipeline.schemes)
 link_recovery = DeadLinkRecoveryEngine()
-benchmark_runner = BenchmarkRunner(BENCHMARK_FILE, SCHEMES_FILE, pipeline=pipeline)
-ablation_runner = AblationRunner()
 
 
 # --- Request / Response Models ---
@@ -67,12 +61,6 @@ class ChatRequest(BaseModel):
 
 class CompareRequest(BaseModel):
     policy_ids: List[str] = Field(max_length=10)
-
-
-class IngestionUrlRequest(BaseModel):
-    url: str
-    department: str
-    jurisdiction: str = "Central"
 
 
 # --- Endpoints ---
@@ -89,8 +77,9 @@ def health_check():
         "indexed_versions": sum(len(s.get("versions", [])) for s in pipeline.schemes),
         "encoded_rules": sum(len(s.get("rules", [])) for s in pipeline.schemes),
         "schemes_with_full_verdict": sum(criteria_encoded(s) for s in pipeline.schemes),
-        "dense_retrieval": bool(pipeline.retriever.doc_embeddings),
+        "dense_retrieval": pipeline.retriever.dense,
         "llm_provider": type(pipeline.llm).__name__,
+        "retrieval": "BM25 + BGE-small (RRF)" if pipeline.retriever.dense else "BM25",
         "version": "1.0.0-research"
     }
 
@@ -120,9 +109,10 @@ def check_eligibility(context: CitizenContext):
 
 
 @app.get("/api/policies")
-def get_all_policies(min_versions: int = 0):
+def get_all_policies(min_versions: int = Query(2, ge=2, le=20)):
     """
-    List indexed schemes. `?min_versions=2` keeps only schemes with a recorded version history.
+    Schemes with a recorded version history (at least `min_versions` versions). The whole
+    catalogue (13 MB) is not served: the web app ships its own summary file.
     """
     schemes = [s for s in pipeline.schemes if len(s.get("versions", [])) >= min_versions]
     return {
@@ -194,41 +184,6 @@ def get_citation_evidence(citation_id: str, live: bool = False):
         "citation": found_cit,
         "verification": url_check
     }
-
-
-@lru_cache(maxsize=1)
-def _cached_benchmark():
-    # About 100 pipeline runs: compute once per process, not once per request.
-    return benchmark_runner.run_benchmark()
-
-
-@app.get("/api/evaluation/metrics")
-def get_evaluation_metrics():
-    """
-    Live scenario runs plus the reported summary and ablation constants (see measured_status).
-    """
-    benchmarks = _cached_benchmark()
-    ablations = ablation_runner.run_ablations()
-    return {
-        "benchmarks": benchmarks,
-        "ablations": ablations
-    }
-
-
-@app.post("/api/evaluation/run")
-def trigger_evaluation_run():
-    """
-    Executes a fresh evaluation run across all benchmark scenarios.
-    """
-    return benchmark_runner.run_benchmark()
-
-
-@app.post("/api/ingestion/url")
-def ingest_policy_url(req: IngestionUrlRequest):
-    """
-    Not implemented: the catalogue is built offline by the scripts in scripts/.
-    """
-    raise HTTPException(status_code=501, detail="Policy ingestion is not implemented. Nothing was fetched or stored.")
 
 
 if __name__ == "__main__":

@@ -1,27 +1,22 @@
-import type { Metadata } from "next";
-import { Inter, Manrope } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import "@fontsource-variable/ibm-plex-sans";
+import "@fontsource/ibm-plex-mono/400.css";
 import "./globals.css";
-import { LanguageProvider } from "@/lib/i18n";
 import { AppShell } from "@/components/AppShell";
+import { SITE, meta } from "@/lib/pages";
+import { THEME_SCRIPT } from "@/lib/theme";
 
-const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
-const manrope = Manrope({ subsets: ["latin"], variable: "--font-manrope" });
+export const metadata: Metadata = { ...meta("/"), metadataBase: new URL(SITE) };
+export const viewport: Viewport = { themeColor: "#f7f7f5" };
 
-export const metadata: Metadata = {
-  title: "GovReasonRAG — Understand. Verify. Decide.",
-  description:
-    "Evidence-backed, explainable civic intelligence for Indian government policies and schemes.",
-};
-
-export default function RootLayout({
-  children,
-}: Readonly<{ children: React.ReactNode }>) {
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en">
-      <body className={`${inter.variable} ${manrope.variable} font-sans min-h-screen text-[#1B2A26] bg-[#FAFAF8] antialiased`}>
-        <LanguageProvider>
-          <AppShell>{children}</AppShell>
-        </LanguageProvider>
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
+      <body className="min-h-screen bg-slate-50 font-sans text-slate-900 antialiased">
+        <AppShell>{children}</AppShell>
       </body>
     </html>
   );

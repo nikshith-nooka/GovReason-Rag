@@ -1,54 +1,53 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Sidebar } from "@/components/Sidebar";
 import { TopHeader } from "@/components/TopHeader";
 import { MarketingNav } from "@/components/MarketingNav";
+import { PATHS } from "@/lib/pages";
+
+function Footer() {
+  return (
+    <footer className="border-t border-slate-200 bg-white py-5">
+      <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 px-4 text-xs text-slate-600 sm:flex-row sm:px-6">
+        <span>GovReason is a student research project, not an official eligibility decision. Confirm on the official portal.</span>
+        <nav className="flex gap-4" aria-label="Footer">
+          <Link href="/about" className="hover:text-blue-700">About</Link>
+          <Link href="/your-data" className="hover:text-blue-700">Your data</Link>
+          <a href="https://github.com/nikshith-nooka/GovReason-Rag" className="hover:text-blue-700">Source code</a>
+        </nav>
+      </div>
+    </footer>
+  );
+}
 
 export function AppShell({ children }: { children: React.ReactNode }) {
-  const pathname = usePathname();
+  const pathname = usePathname().replace(/\/+$/, "") || "/";
   const [mobileOpen, setMobileOpen] = useState(false);
-  const isMarketing = pathname === "/";
+  // The home page and the not-found page use the simple top bar.
+  const known = (PATHS as readonly string[]).includes(pathname);
 
-  if (isMarketing) {
+  if (pathname === "/" || !known) {
     return (
-      <div className="min-h-screen flex flex-col bg-[#FAFAF7]">
+      <div className="flex min-h-screen flex-col bg-slate-50">
         <MarketingNav />
         <main className="flex-1">{children}</main>
-        <footer className="border-t border-[#E5E9E6] bg-white py-6">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#71807B]">
-            <div className="flex items-center gap-2">
-              <span className="font-bold text-[#123C35] font-serif tracking-tight text-sm">GovReasonRAG</span>
-              <span>•</span>
-              <span className="font-medium text-[#17211F]">Understand. Verify. Decide.</span>
-            </div>
-            <div className="flex items-center gap-4">
-              <span>Grounding: Official Gazettes & Operational Guidelines</span>
-              <span>•</span>
-              <span>© {new Date().getFullYear()} GovReasonRAG</span>
-            </div>
-          </div>
-        </footer>
+        <Footer />
       </div>
     );
   }
 
   const isAssistant = pathname === "/assistant";
-
   return (
-    <div className="h-screen flex bg-[#FAFAF7] overflow-hidden">
-      {/* Persistent Left Sidebar on Desktop & Slide-out Drawer on Mobile */}
+    <div className="flex h-screen overflow-hidden bg-slate-50">
       <Sidebar mobileOpen={mobileOpen} onClose={() => setMobileOpen(false)} />
-
-      {/* Main Right Area */}
-      <div className="flex-1 flex flex-col min-w-0 h-full overflow-hidden">
+      <div className="flex h-full min-w-0 flex-1 flex-col overflow-hidden">
         <TopHeader onOpenMobileMenu={() => setMobileOpen(true)} />
-        <main className={
-          isAssistant
-            ? "flex-1 min-h-0 w-full mx-auto p-3 sm:p-4 lg:p-5 flex flex-col overflow-hidden max-w-[1700px]"
-            : "flex-1 min-h-0 w-full mx-auto p-3.5 sm:p-5 lg:p-7 overflow-y-auto max-w-[1600px]"
-        }>
+        <main className={isAssistant
+          ? "mx-auto flex min-h-0 w-full max-w-[1700px] flex-1 flex-col overflow-hidden p-3 sm:p-4 lg:p-5"
+          : "mx-auto min-h-0 w-full max-w-[1600px] flex-1 overflow-y-auto p-3.5 sm:p-5 lg:p-7"}>
           {children}
         </main>
       </div>

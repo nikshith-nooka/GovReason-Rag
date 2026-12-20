@@ -59,7 +59,7 @@ export default function LandingPage() {
 
   const popularQueries = [
     "Am I eligible for PMAY-Urban?",
-    "PM Scholarship Scheme eligibility for CAPF",
+    "I am a farmer in Rajasthan and want a sprinkler subsidy",
     "Ayushman Bharat PM-JAY income limit",
     "National Social Assistance Programme (NSAP)"
   ];
@@ -71,52 +71,53 @@ export default function LandingPage() {
         {/* Left Column: Headline, Search, Feature pills */}
         <div className="lg:col-span-7 space-y-6">
           {/* Tagline Badge */}
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#D8F3EA] border border-[#B2E2CE] text-[#123C35] text-xs font-semibold">
-            <Sparkles className="w-3.5 h-3.5 text-[#2F6B5F]" />
-            <span>Civic AI Intelligence Platform · Understand. Verify. Decide.</span>
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-blue-50 border border-blue-200 text-blue-700 text-xs font-semibold">
+            <span>Keyword search + written rules · no language model</span>
           </div>
 
-          <h1 className="text-3xl sm:text-5xl font-extrabold text-[#17211F] tracking-tight leading-[1.15] font-serif">
-            Clear, verifiable answers to your <span className="text-[#123C35]">civic policy questions</span>.
+          <h1 className="text-3xl sm:text-5xl font-semibold text-slate-900 tracking-tight leading-[1.15]">
+            Clear, verifiable answers to your <span className="text-blue-600">civic policy questions</span>.
           </h1>
 
-          <p className="text-sm sm:text-base text-[#71807B] leading-relaxed max-w-xl">
-            Empowering citizens and researchers with deterministic reasoning over Indian welfare schemes, gazette amendments, and statutory criteria.
+          <p className="text-sm sm:text-base text-slate-600 leading-relaxed max-w-xl">
+            Search <span className="num">4,986</span> Central and State scheme records (mostly from myScheme). Written rules check the details you give; a missing detail leads to a question, not a guess. Not an official decision.
           </p>
 
           {/* Search Box */}
           <form
             onSubmit={handleSearch}
-            className="bg-white border border-[#E5E9E6] rounded-2xl p-2 shadow-sm flex flex-col sm:flex-row items-stretch sm:items-center gap-2 focus-within:border-[#2F6B5F] focus-within:ring-2 focus-within:ring-[#2F6B5F]/15 transition-all"
+            className="bg-white border border-slate-200 rounded-lg p-2 shadow-sm flex flex-col sm:flex-row items-stretch sm:items-center gap-2 focus-within:border-blue-600 focus-within:ring-2 focus-within:ring-blue-600/15 transition-all"
           >
             <div className="flex items-center gap-2 px-3 flex-1 py-1 sm:py-0">
-              <Search className="w-5 h-5 text-[#71807B] shrink-0" />
+              <Search className="w-5 h-5 text-slate-600 shrink-0" />
               <input
                 type="text"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
+                maxLength={2000}
+                aria-label="Ask a question"
                 placeholder="Ask about any scheme, income limit, or required documents..."
-                className="w-full bg-transparent text-xs sm:text-sm text-[#17211F] placeholder-[#71807B] focus:outline-none"
+                className="w-full bg-transparent text-xs sm:text-sm text-slate-900 placeholder-slate-500 focus:outline-none"
               />
             </div>
             <button
               type="submit"
-              className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#123C35] hover:bg-[#1B5247] text-white text-xs sm:text-sm font-semibold transition-all shadow-sm"
+              className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-semibold transition-all shadow-sm"
             >
               <span>Ask Assistant</span>
-              <ArrowRight className="w-4 h-4 text-[#E8A317]" />
+              <ArrowRight className="w-4 h-4" />
             </button>
           </form>
 
           {/* Popular Search Suggestions */}
-          <div className="flex flex-wrap items-center gap-2 text-xs text-[#71807B]">
-            <span className="font-bold text-[#17211F]">Try asking:</span>
+          <div className="flex flex-wrap items-center gap-2 text-xs text-slate-600">
+            <span className="font-bold text-slate-900">Try asking:</span>
             {popularQueries.map((item, idx) => (
               <button
                 key={idx}
                 type="button"
                 onClick={() => router.push(`/assistant?q=${encodeURIComponent(item)}`)}
-                className="px-2.5 py-1 rounded-lg bg-white border border-[#E5E9E6] hover:border-[#2F6B5F] hover:bg-[#D8F3EA]/30 text-[#123C35] font-medium transition-colors"
+                className="px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:border-blue-600 hover:bg-blue-50/30 text-blue-600 font-medium transition-colors"
               >
                 {item}
               </button>
@@ -126,40 +127,29 @@ export default function LandingPage() {
 
         {/* Right Column: Illustration & Artistic Accent */}
         <div className="lg:col-span-5 relative flex flex-col items-center justify-center">
-          <div className="relative w-full max-w-md aspect-square rounded-3xl overflow-hidden shadow-md border-2 border-[#123C35]/15 bg-white p-4 flex flex-col items-center justify-center group hover:shadow-xl transition-all">
-            {/* Top Source Cited Badge */}
-            <div className="absolute top-4 left-4 z-10 bg-white/95 backdrop-blur-md px-3.5 py-1.5 rounded-full border border-[#D8F3EA] shadow-sm flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-[#16805A] animate-pulse" />
-              <span className="text-[11px] font-bold text-[#123C35] tracking-wide">Source Cited · Active</span>
-            </div>
+          <div className="relative w-full max-w-md aspect-square rounded-lg overflow-hidden shadow-md border-2 border-blue-600/15 bg-white p-4 flex flex-col items-center justify-center group ">
 
             {/* Indian Parliament Illustration */}
             <Image
               src="/parliament.jpg"
-              alt="Indian Parliament Illustration"
+              alt="Drawing of the Parliament of India"
               width={420}
               height={420}
-              className="object-contain rounded-2xl group-hover:scale-[1.02] transition-transform duration-300"
+              className="object-contain rounded-lg group-hover:scale-[1.02] transition-transform duration-300"
               priority
             />
 
-            {/* Overlay Cursive Tag */}
-            <div className="absolute bottom-5 right-6 text-right bg-white/90 backdrop-blur-sm px-3.5 py-1.5 rounded-xl border border-[#E5E9E6]/80 shadow-sm">
-              <span className="font-serif italic text-xs sm:text-sm text-[#8A5A20] tracking-wide block font-medium">
-                Policies • People • Possibilities
-              </span>
-            </div>
           </div>
         </div>
       </div>
 
       {/* Feature Grid */}
-      <div className="space-y-6 pt-6 border-t border-[#E5E9E6]">
+      <div className="space-y-6 pt-6 border-t border-slate-200">
         <div className="text-center max-w-2xl mx-auto space-y-2">
-          <h2 className="text-2xl font-bold text-[#17211F] tracking-tight">
+          <h2 className="text-2xl font-bold text-slate-900 tracking-tight">
             Built for transparency, accountability, and citizen trust.
           </h2>
-          <p className="text-xs sm:text-sm text-[#71807B]">
+          <p className="text-xs sm:text-sm text-slate-600">
             Retrieval finds the scheme. Deterministic rules give the verdict. Missing details lead to a question, not a guess.
           </p>
         </div>
@@ -170,13 +160,13 @@ export default function LandingPage() {
             return (
               <div
                 key={i}
-                className="bg-white border border-[#E5E9E6] rounded-2xl p-5 shadow-sm hover:shadow transition-all space-y-3"
+                className="bg-white border border-slate-200 rounded-lg p-5 shadow-sm hover:shadow transition-all space-y-3"
               >
-                <div className="w-9 h-9 rounded-xl bg-[#D8F3EA] text-[#123C35] flex items-center justify-center font-bold">
-                  <Icon className="w-5 h-5 text-[#2F6B5F]" />
+                <div className="w-9 h-9 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center font-bold">
+                  <Icon className="w-5 h-5 text-blue-600" />
                 </div>
-                <h3 className="font-bold text-sm text-[#17211F]">{feat.title}</h3>
-                <p className="text-xs text-[#71807B] leading-relaxed">{feat.desc}</p>
+                <h3 className="font-bold text-sm text-slate-900">{feat.title}</h3>
+                <p className="text-xs text-slate-600 leading-relaxed">{feat.desc}</p>
               </div>
             );
           })}

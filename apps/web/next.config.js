@@ -1,17 +1,19 @@
 /** @type {import('next').NextConfig} */
+const path = require("path");
+
 const nextConfig = {
-  // The only image is a local JPEG. This turns off /_next/image, the route behind several
-  // Next.js 14 advisories that are only fixed in later major versions.
+  // Static pages only: Cloudflare serves them, and the Worker (cloudflare/) answers /api/*.
+  output: "export",
   images: { unoptimized: true },
-  async rewrites() {
-    return [
-      {
-        source: "/api/:path*",
-        // Read at build time for `next start`, at startup for `next dev`.
-        destination: `${process.env.API_URL || "http://127.0.0.1:8080"}/api/:path*`,
-      },
-    ];
-  },
+  // The About page reads ../../eval/metrics.json, so the repository root is the project root for the bundler.
+  turbopack: { root: path.join(__dirname, "../..") },
+  outputFileTracingRoot: path.join(__dirname, "../.."),
+  // `next dev` only: send /api to `npx wrangler@4 dev` (the Worker with the API), see README.
+  ...(process.env.NODE_ENV === "development" && {
+    async rewrites() {
+      return [{ source: "/api/:path*", destination: `${process.env.API_URL || "http://127.0.0.1:8787"}/api/:path*` }];
+    },
+  }),
 };
 
 module.exports = nextConfig;

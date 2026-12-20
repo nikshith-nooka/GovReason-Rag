@@ -36,6 +36,14 @@ class GovReasonRAGPipeline:
             with open(schemes_data_path, "r", encoding="utf-8") as f:
                 raw = json.load(f)
                 self.schemes = raw.get("schemes", [])
+            # Most citations link to a myScheme summary page but were titled "Government Gazette".
+            # Say what they are.
+            for s in self.schemes:
+                for c in s.get("citations", []):
+                    if "myscheme.gov.in" in c.get("url", ""):
+                        c["title"] = f"myScheme summary page: {s['name']}"
+                    elif c.get("url", "").rstrip("/") == "https://www.india.gov.in":
+                        c["title"] = f"National Portal home page (not a scheme document): {s['name']}"
         else:
             self.schemes = []
 
@@ -326,7 +334,7 @@ class GovReasonRAGPipeline:
                 "resolution_strategy": conflict_state.resolution_strategy,
                 "overall_confidence": decision_state.overall_confidence,
                 "llm_provider": type(self.llm).__name__,
-                "dense_retrieval": bool(self.retriever.doc_embeddings),
+                "dense_retrieval": self.retriever.dense,
                 "llm_verbalization": verbalization
             }
         )

@@ -44,3 +44,9 @@ htmlcov/
 .env
 .env.local
 .env.*.local
+
+# Cloudflare build output and test reports
+.cloudflare/
+.wrangler/
+test-results/
+playwright-report/
