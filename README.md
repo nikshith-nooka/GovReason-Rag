@@ -1,6 +1,36 @@
+<p align="center"><img src="docs/banner.svg" alt="GovReason: find an Indian welfare scheme, written rules check your details" width="100%"></p>
+
 # GovReason: find the right Indian welfare scheme
 
+[![CI](https://github.com/nikshith-nooka/GovReason-Rag/actions/workflows/ci.yml/badge.svg)](https://github.com/nikshith-nooka/GovReason-Rag/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-3a4aa8.svg)](LICENSE)
+[![Live](https://img.shields.io/website?url=https%3A%2F%2Fgovreason.nikshith.cv&label=live)](https://govreason.nikshith.cv)
+
+**Ask about an Indian welfare scheme; keyword search finds it and written rules check your details, with the source shown.**
+
 **Live:** https://govreason.nikshith.cv
+
+| Desktop, light | Desktop, dark | Mobile, light | Mobile, dark |
+|---|---|---|---|
+| ![Ask screen, desktop, light](docs/screenshots/desktop-light.png) | ![Ask screen, desktop, dark](docs/screenshots/desktop-dark.png) | ![Ask screen, mobile, light](docs/screenshots/mobile-light.png) | ![Ask screen, mobile, dark](docs/screenshots/mobile-dark.png) |
+
+## What it does
+
+- Finds schemes for a question in a catalogue of 4,986 Central and State schemes (BM25 keyword search; schemes of
+  other states are left out when your state is known).
+- Checks the details you give against the rules stored for each scheme and says which rule passed, failed or needs a
+  detail you have not given.
+- Shows the stored source for every answer and labels which part (retrieval, rules, templates) produced it.
+
+| Feature | Where | Notes |
+|---|---|---|
+| Ask a question | `/assistant` | Answer with verdict, rules checked, missing details, documents, sources |
+| Eligibility check | `/eligibility` | Three steps; up to 8 schemes whose rules your answers meet |
+| Popular schemes | `/schemes` | 23 hand-written schemes, checked in the browser |
+| Versions, Compare, Sources | `/timeline`, `/compare`, `/evidence` | Recorded versions (mostly placeholder dates), side by side, citation link checks |
+| Help | Header button | Questions about this site, answered offline from its own text |
+| Your data | `/your-data` | Shows, exports (JSON) and deletes what the browser keeps |
+| Offline | Everywhere | Pages work offline after a visit; asking needs the internet (Retry button) |
 
 GovReason is a final-year B.Tech (CSE, AI/ML) research project. You ask about an Indian welfare scheme and give a few
 details about yourself. Keyword search finds the scheme in a catalogue of 4,986 Central and State
@@ -71,14 +101,47 @@ They are not shown on the site.
 
 ## Architecture
 
+```mermaid
+flowchart LR
+  B[Browser: Next.js static pages<br/>service worker, Help] -->|GET pages| W[Cloudflare Worker<br/>nikshith-govreason]
+  B -->|POST /api/chat, /api/eligibility/check| W
+  W --> A[api.js: JS port of the Python API]
+  A --> X[Detail extraction<br/>regular expressions]
+  A --> R[BM25 top 50<br/>state filter, top 4]
+  R --> C[(4,986 schemes<br/>bundled JSON)]
+  A --> E[Rule engine + decision engine]
+  E --> T[Template summary + citations]
+  P[Python reference<br/>apps/api, services] -. parity test, 68 inputs .- A
+```
+
+### AI map
+
+| Part | Kind | Runs where |
+|---|---|---|
+| Scheme retrieval | Ours: BM25 + state filter (no training) | Worker |
+| Detail extraction, verdicts, conflict notes | Rules (written) | Worker |
+| Summary wording | Rules (templates) | Worker |
+| Help assistant | Rules: keyword match over fixed help text | Browser, offline |
+| BGE-small dense retrieval | Pretrained encoder, measured, **not shipped** | Python only |
+| LLM wording (Gemini / OpenAI / Ollama) | Optional in Python, **not deployed**; no key exists | - |
+
+### Model card (summary)
+
+Retrieval only; no model is trained here. Numbers from [`eval/metrics.json`](eval/metrics.json) (written by
+[`eval/score.py`](eval/score.py)) on [`eval/questions.json`](eval/questions.json):
+hit@1 [75.0%](eval/metrics.json), recall@4 [90.9%](eval/metrics.json) (BM25 alone: [65.9%](eval/metrics.json) /
+[88.6%](eval/metrics.json)), citation correct [91.9%](eval/metrics.json) of 186. Intended use: pointing a citizen to
+schemes worth checking. Not for: deciding eligibility. Known limits: 44 questions written by an AI assistant and not
+reviewed by the owner; verdict correctness not measured; English keyword matching.
+
 - `apps/web`: Next.js 16 (static export), Tailwind, the Ledger theme (IBM Plex, light/dark/auto).
 - `apps/web/cloudflare`: the Cloudflare Worker `nikshith-govreason`. It serves the static pages and answers `/api/*`
   with `api.js`, a JavaScript port of the Python API. The catalogue is bundled with the Worker and parsed once when
   an instance starts. `tests/parity.test.ts` runs the port and the Python pipeline (`eval/parity.json`, written by
-  `eval/parity_dump.py`) on 64 fixed inputs and fails if any answer differs.
+  `eval/parity_dump.py`) on 68 fixed inputs and fails if any answer differs.
 - `apps/api`, `services`, `packages`: the Python reference (FastAPI). Used for the evaluation and tests; not deployed.
   Free Docker hosting was tried: Hugging Face now needs a paid plan for Docker Spaces, so the API was ported instead.
-- Nothing is stored about you. There are no accounts. The browser keeps only your theme choice (`/your-data` deletes it).
+- Nothing is stored about you. There are no accounts. The browser keeps your theme choice and offline copies of pages (`/your-data` exports and deletes them).
 
 API (same origin, no CORS for other sites): `GET /api/health`, `POST /api/chat` (`query` up to 2,000 characters,
 optional `citizen_context`), `POST /api/eligibility/check`, `GET /api/policies` (schemes with 2+ versions),
@@ -107,14 +170,45 @@ python eval/parity_dump.py                      # after changing the Python pipe
 CORS_ORIGINS=http://localhost:3000 python apps/api/main.py   # FastAPI on http://127.0.0.1:8080
 ```
 
+## Environment variables
+
+None are needed for the live site. For the Python reference, see [`.env.example`](.env.example): `HOST`, `PORT`,
+`CORS_ORIGINS`, `API_URL`, `LLM_PROVIDER` (`auto`/`gemini`/`openai`/`ollama`), `GEMINI_API_KEY`, `OPENAI_API_KEY`,
+`OLLAMA_HOST`, `OLLAMA_MODEL`, `EMBEDDING_MODEL`, `DATA_GOV_IN_KEY`.
+
 ## Tests
 
 ```bash
 cd apps/web
-npm run typecheck && npm test                     # parity, routes/sitemap sync, contrast, About numbers
-npm run build && npm run cf:prepare && npx playwright test   # e2e on the real Worker, desktop + Pixel 7, no retries
+npm run typecheck && npm test -- --coverage       # parity, routes/sitemap, contrast, About numbers, help, API client
+npm run build && npm run cf:prepare
+npx playwright test                               # 9 devices + Firefox, API integration, axe, visual; no retries
+PW_BROWSER=webkit npx playwright test             # one engine only (CI runs chromium, webkit, firefox jobs)
 python3 scripts/ledger_contrast.py                # Ledger colour checks (from the repo root)
+pytest --cov=services --cov=apps/api              # Python (from the repo root)
+docker run --rm -i grafana/k6 run - < tests/load/k6-smoke.js   # live API smoke test, capped at 2,000 requests
 ```
+
+CI uploads JUnit XML (Python, unit, e2e per engine) and coverage as artifacts.
+
+## Security
+
+- Per-page Content-Security-Policy with script hashes (no `'unsafe-inline'`), HSTS, nosniff, Referrer-Policy,
+  Permissions-Policy, `frame-ancestors 'none'`.
+- API input checks (types, ranges, 2,000-character question, 20 KB body); CORS only for the site itself.
+- `npm audit`, `pip-audit`, Dependabot, CodeQL. Report problems privately: [SECURITY.md](SECURITY.md).
+
+## Offline
+
+A service worker keeps the pages you visit. Offline, those pages and Help still work; asking, eligibility and scheme
+data need the internet, and those screens say so with a Retry button. A banner shows when you are offline.
+
+## Roadmap
+
+- Owner review of the 44 evaluation questions, then a second set written by someone else.
+- Measure verdict correctness on hand-checked cases.
+- Read occupation words ("farmer", "street vendor") into the rules.
+- Replace National Portal home-page citations with scheme documents.
 
 ## Deploy
 
@@ -136,6 +230,7 @@ Free tier only: Cloudflare Workers (static assets + one Worker). No secrets are 
 - The scripts in `scripts/` overwrite files in `data/` and `docs/paper/`. Run them on a copy.
 - `docs/AUDIT.md` lists what changed in December 2026 and what is still not verified.
 
-## License
+## License and citation
 
-The repository has no `LICENSE` file yet.
+Code: [MIT](LICENSE). Cite with [`CITATION.cff`](CITATION.cff) (Nikshith Nooka, Malla Reddy University).
+`apps/web/public/parliament.jpg`: origin and licence unknown.

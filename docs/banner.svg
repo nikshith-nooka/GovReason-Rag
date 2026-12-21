@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="300" viewBox="0 0 1200 300" role="img" aria-label="GovReason: find an Indian welfare scheme, check your details against its written rules">
+  <rect width="1200" height="300" fill="#f7f7f5"/>
+  <rect x="0" y="0" width="12" height="300" fill="#3a4aa8"/>
+  <g transform="translate(80 86)">
+    <rect width="128" height="128" rx="24" fill="#3a4aa8"/>
+    <g fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" transform="translate(16 16) scale(4)">
+      <path d="M12 3v18"/><path d="m19 8 3 8a5 5 0 0 1-6 0zV7"/><path d="M3 7h1a17 17 0 0 0 8-2 17 17 0 0 0 8 2h1"/><path d="m5 8 3 8a5 5 0 0 1-6 0zV7"/><path d="M7 21h10"/>
+    </g>
+  </g>
+  <text x="250" y="138" font-family="IBM Plex Sans, Helvetica, Arial, sans-serif" font-size="64" font-weight="600" fill="#111317">GovReason</text>
+  <text x="252" y="188" font-family="IBM Plex Sans, Helvetica, Arial, sans-serif" font-size="26" fill="#3b3f47">Find an Indian welfare scheme. Written rules check your details.</text>
+  <text x="252" y="226" font-family="IBM Plex Mono, Menlo, monospace" font-size="18" fill="#3a4aa8">4,986 schemes · BM25 + rules · no LLM · not an official decision</text>
+</svg>
