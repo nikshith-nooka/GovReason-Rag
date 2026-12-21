@@ -742,5 +742,55 @@
    ],
    "verdict": "INSUFFICIENT_INFORMATION"
   }
+ },
+ "life_event": {
+  "details": "eval/life_event_metrics.json",
+  "test_examples": 132,
+  "shipped": "tfidf_logreg",
+  "majority": {
+   "accuracy": 0.091,
+   "macro_f1": 0.015,
+   "accuracy_by_language": {
+    "en": 0.091,
+    "hi": 0.091,
+    "te": 0.091
+   }
+  },
+  "keyword": {
+   "accuracy": 0.765,
+   "macro_f1": 0.79,
+   "accuracy_by_language": {
+    "en": 0.773,
+    "hi": 0.795,
+    "te": 0.727
+   }
+  },
+  "tfidf_logreg": {
+   "accuracy": 0.826,
+   "macro_f1": 0.82,
+   "accuracy_by_language": {
+    "en": 0.886,
+    "hi": 0.795,
+    "te": 0.795
+   }
+  },
+  "all-MiniLM-L6-v2": {
+   "accuracy": 0.606,
+   "macro_f1": 0.611,
+   "accuracy_by_language": {
+    "en": 0.977,
+    "hi": 0.5,
+    "te": 0.341
+   }
+  },
+  "paraphrase-multilingual-MiniLM-L12-v2": {
+   "accuracy": 0.848,
+   "macro_f1": 0.849,
+   "accuracy_by_language": {
+    "en": 0.955,
+    "hi": 0.818,
+    "te": 0.773
+   }
+  }
  }
 }

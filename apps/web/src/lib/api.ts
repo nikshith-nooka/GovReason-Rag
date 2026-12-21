@@ -206,3 +206,25 @@ export async function checkStructuredEligibility(
   if (!res.ok) throw new Error(await errorText(res));
   return res.json();
 }
+
+export interface LifeEventAnswer {
+  event: string;
+  event_label: string;
+  assumed: { detail: string; value: unknown }[];
+  total: number;
+  offset: number;
+  page_size: number;
+  answer: ExplainableResponse | null;
+  how: string;
+}
+
+/** Schemes a life event opens (written rules over catalogue fields), each checked by the stored rules. */
+export async function checkLifeEvent(event: string, profile: CitizenProfile, offset = 0): Promise<LifeEventAnswer> {
+  const res = await apiFetch("/api/life-event", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ event, citizen_context: profile, offset }),
+  });
+  if (!res.ok) throw new Error(await errorText(res));
+  return res.json();
+}

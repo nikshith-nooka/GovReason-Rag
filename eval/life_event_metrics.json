@@ -1,0 +1,145 @@
+{
+ "task": "life-event classification (11 labels)",
+ "train": {
+  "file": "ml/life_events/train.json",
+  "examples": 308,
+  "by_language": {
+   "en": 154,
+   "hi": 77,
+   "te": 77
+  }
+ },
+ "test": {
+  "file": "ml/life_events/test.json",
+  "examples": 132,
+  "by_language": {
+   "en": 44,
+   "hi": 44,
+   "te": 44
+  },
+  "note": "Held-out, written and committed (f4a80ab) before training. Train and test are AI-written and not reviewed by Nikshith; the same author wrote both, so phrasing overlaps more than real users' text would."
+ },
+ "seed": 20261221,
+ "models": {
+  "majority": {
+   "what": "Always the most common training label (job_loss; all labels tie at 28)",
+   "accuracy": 0.091,
+   "macro_f1": 0.015,
+   "accuracy_by_language": {
+    "en": 0.091,
+    "hi": 0.091,
+    "te": 0.091
+   },
+   "f1_by_label": {
+    "job_loss": 0.167,
+    "new_baby": 0.0,
+    "farming": 0.0,
+    "senior": 0.0,
+    "disability": 0.0,
+    "student": 0.0,
+    "widow": 0.0,
+    "housing": 0.0,
+    "business": 0.0,
+    "illness": 0.0,
+    "marriage": 0.0
+   }
+  },
+  "keyword": {
+   "what": "Written keyword list per label (from the training examples); most matches wins",
+   "accuracy": 0.765,
+   "macro_f1": 0.79,
+   "accuracy_by_language": {
+    "en": 0.773,
+    "hi": 0.795,
+    "te": 0.727
+   },
+   "f1_by_label": {
+    "job_loss": 0.49,
+    "new_baby": 0.727,
+    "farming": 0.857,
+    "senior": 0.7,
+    "disability": 0.737,
+    "student": 0.857,
+    "widow": 1.0,
+    "housing": 0.917,
+    "business": 0.632,
+    "illness": 0.818,
+    "marriage": 0.957
+   }
+  },
+  "tfidf_logreg": {
+   "what": "Ours: TF-IDF of character 2-4-grams + logistic regression (C=30), shipped",
+   "cv_accuracy_train": 0.5,
+   "accuracy": 0.826,
+   "macro_f1": 0.82,
+   "accuracy_by_language": {
+    "en": 0.886,
+    "hi": 0.795,
+    "te": 0.795
+   },
+   "f1_by_label": {
+    "job_loss": 0.889,
+    "new_baby": 0.87,
+    "farming": 0.632,
+    "senior": 0.909,
+    "disability": 0.7,
+    "student": 0.783,
+    "widow": 0.96,
+    "housing": 0.741,
+    "business": 0.846,
+    "illness": 0.833,
+    "marriage": 0.857
+   },
+   "download_bytes": 627668
+  },
+  "all-MiniLM-L6-v2": {
+   "what": "Pretrained encoder sentence-transformers/all-MiniLM-L6-v2 + logistic regression (C=10), not shipped",
+   "download": "about 23 MB as 8-bit ONNX",
+   "accuracy": 0.606,
+   "macro_f1": 0.611,
+   "accuracy_by_language": {
+    "en": 0.977,
+    "hi": 0.5,
+    "te": 0.341
+   },
+   "f1_by_label": {
+    "job_loss": 0.488,
+    "new_baby": 0.667,
+    "farming": 0.571,
+    "senior": 0.857,
+    "disability": 0.667,
+    "student": 0.7,
+    "widow": 0.762,
+    "housing": 0.471,
+    "business": 0.364,
+    "illness": 0.455,
+    "marriage": 0.72
+   }
+  },
+  "paraphrase-multilingual-MiniLM-L12-v2": {
+   "what": "Pretrained encoder sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2 + logistic regression (C=3), not shipped",
+   "download": "about 118 MB as 8-bit ONNX",
+   "accuracy": 0.848,
+   "macro_f1": 0.849,
+   "accuracy_by_language": {
+    "en": 0.955,
+    "hi": 0.818,
+    "te": 0.773
+   },
+   "f1_by_label": {
+    "job_loss": 0.815,
+    "new_baby": 0.833,
+    "farming": 0.75,
+    "senior": 0.818,
+    "disability": 0.88,
+    "student": 0.88,
+    "widow": 0.87,
+    "housing": 0.87,
+    "business": 0.833,
+    "illness": 0.88,
+    "marriage": 0.909
+   }
+  }
+ },
+ "shipped": "tfidf_logreg"
+}

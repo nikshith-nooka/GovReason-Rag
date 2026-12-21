@@ -4,9 +4,11 @@ import SCHEMES from './schemes.txt';
 import HEADERS from './headers.json';
 import { isAppPath } from './routes.js';
 import { createApi, HttpError } from './api.js';
+import { createExtras } from './extras.js';
 
 // Parsed once per Worker instance, at start-up (not per request).
 const api = createApi(JSON.parse(SCHEMES));
+const extras = createExtras(api);
 const ORIGINS = new Set(['https://govreason.nikshith.cv']);
 
 function json(status, body, request) {
@@ -28,7 +30,7 @@ export default {
       // A browser on another site may not post to the API.
       if (request.method === 'POST' && origin && !ORIGINS.has(origin) && origin !== url.origin) return json(403, { detail: 'Origin not allowed.' }, request);
       try {
-        const [status, body] = await api.handle(request);
+        const [status, body] = (await extras.handle(request)) ?? await api.handle(request);
         return json(status, body, request);
       } catch (e) {
         if (e instanceof HttpError) return json(e.status, { detail: e.detail }, request);

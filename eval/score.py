@@ -157,7 +157,12 @@ def main():
         },
         "per_question": per_question,
     }
-    json.dump(out, open(os.path.join(ROOT, "eval", "metrics.json"), "w"), indent=1)
+    # Sections written by other scripts (life_event: ml/life_events/train.py, indic: eval/indic_eval.mjs) are kept.
+    path = os.path.join(ROOT, "eval", "metrics.json")
+    if os.path.exists(path):
+        for k, v in json.load(open(path)).items():
+            out.setdefault(k, v) if k in ("life_event", "indic", "speech") else None
+    json.dump(out, open(path, "w"), indent=1)
     print(json.dumps({k: out[k] for k in ("retrievers", "shipped_retriever", "pipeline", "load_seconds")}, indent=1))
 
 
