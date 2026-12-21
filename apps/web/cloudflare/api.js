@@ -512,5 +512,5 @@ export function createApi(raw) {
   // catalogue (null when not a single state), and the rule check of one scheme.
   const stateOf = name => (name ? stateNames.get(name.trim().toLowerCase()) ?? null : null);
   const ruleCheck = (s, ctx) => evaluateSchemeRules(s.id, schemeRules(s), ctx);
-  return { handle, run, eligibility, bm25, retrieve, extract, health, schemes, stateOf, ruleCheck };
+  return { handle, run, eligibility, bm25, retrieve, extract, health, schemes, stateOf, ruleCheck, rulesOf: schemeRules };
 }

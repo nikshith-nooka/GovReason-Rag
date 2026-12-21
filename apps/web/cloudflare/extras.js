@@ -1,5 +1,5 @@
-// Features built on top of the ported API (api.js) that have no Python reference: the life-event finder.
-// They reuse the same rule engine (api.ruleCheck / api.run), so verdicts match the rest of the site.
+// Features built on top of the ported API (api.js) that have no Python reference: the life-event finder and the
+// what-if check. They reuse the same rule engine (api.ruleCheck / api.run), so verdicts match the rest of the site.
 // Everything here is written rules; the life-event *classifier* runs in the browser (src/lib/lifeEvent.ts).
 import { HttpError, parseContext } from './api.js';
 
@@ -71,6 +71,34 @@ export function createExtras(api) {
       how: 'Schemes are picked by written rules over catalogue fields (a rule on the detail, the name, the target group, the benefits), then each is checked by the same rules as the rest of the site.' };
   }
 
+  /** Eligible = every stored rule met and nothing missing (as on /eligibility). Ids of all eligible schemes. */
+  const eligibleIds = ctx => new Set(schemes.filter(s => ruleCheck(s, ctx).is_eligible).map(s => s.id));
+  const byId = new Map(schemes.map(s => [s.id, s]));
+  const brief = id => { const s = byId.get(id); return { policy_id: id, scheme_name: s.name, jurisdiction: s.jurisdiction }; };
+
+  // What-if: the same person with one detail changed. Which schemes open (now meet every rule) and which close.
+  // Only schemes with a rule on that detail can change (income too for age and category: the PM-JAY age-70 and
+  // PMAY EWS exceptions read both), so after = before - closed + opened, with one full scan.
+  const { rulesOf } = api;
+  const params = new Map(schemes.map(s => [s.id, new Set(rulesOf(s).map(r => r.parameter))]));
+  function whatIf(base, key, value) {
+    const changed = structuredClone(base);
+    if (key in changed && key !== 'custom_attributes') changed[key] = value; else changed.custom_attributes[key] = value;
+    const keys = key === 'state' ? ['state', 'residence_in_scheme_area'] : ['age', 'social_category'].includes(key) ? [key, 'annual_family_income'] : [key];
+    const before = eligibleIds(base);
+    const opened = [], closed = [];
+    for (const s of schemes) {
+      if (!keys.some(k => params.get(s.id).has(k))) continue;
+      const now = ruleCheck(s, changed).is_eligible;
+      if (now && !before.has(s.id)) opened.push(s.id);
+      if (!now && before.has(s.id)) closed.push(s.id);
+    }
+    return { changed: key, value, before: before.size, after: before.size - closed.length + opened.length, opened_total: opened.length, closed_total: closed.length,
+      opened: opened.slice(0, 30).map(brief), closed: closed.slice(0, 30).map(brief) };
+  }
+  // Details a what-if may change: the form's fields, plus the custom details most rules use.
+  const WHAT_IF = { age: 'int', annual_family_income: 'float', state: 'str', gender: 'str', social_category: 'str', location_type: 'str', pucca_house_owned: 'bool', land_holding_acres: 'float', indian_citizen_status: 'bool', enrolled_student_status: 'bool', engaged_in_farming_or_cultivation: 'bool', disability_percentage: 'float' };
+
   async function readBody(request) {
     const text = await request.text();
     if (text.length > 20000) throw new HttpError(413, 'Request body is too large.');
@@ -83,14 +111,24 @@ export function createExtras(api) {
   /** [status, body] for this module's paths, or null for any other path. */
   async function handle(request) {
     const path = new URL(request.url).pathname.replace(/\/+$/, '');
-    if (path !== '/api/life-event') return null;
+    if (path !== '/api/life-event' && path !== '/api/what-if') return null;
     if (request.method !== 'POST') throw new HttpError(405, 'Method Not Allowed');
     const body = await readBody(request);
+    if (path === '/api/what-if') {
+      const base = parseContext(body.citizen_context ?? {}, 'citizen_context');
+      const { detail, value } = body;
+      if (!Object.hasOwn(WHAT_IF, detail)) throw new HttpError(422, [{ loc: ['body', 'detail'], msg: `Input should be one of: ${Object.keys(WHAT_IF).join(', ')}` }]);
+      const type = WHAT_IF[detail];
+      const ok = type === 'bool' ? typeof value === 'boolean' : type === 'str' ? typeof value === 'string' && value.length <= 100
+        : typeof value === 'number' && Number.isFinite(value) && value >= 0 && (type === 'float' || (Number.isInteger(value) && value <= 125));
+      if (!ok) throw new HttpError(422, [{ loc: ['body', 'value'], msg: `Input should be a valid ${type === 'bool' ? 'boolean' : type === 'str' ? 'short string' : 'number'} for ${detail}` }]);
+      return [200, whatIf(base, detail, value)];
+    }
     if (!Object.hasOwn(EVENTS, body.event)) throw new HttpError(422, [{ loc: ['body', 'event'], msg: `Input should be one of: ${Object.keys(EVENTS).join(', ')}` }]);
     const offset = body.offset ?? 0;
     if (!Number.isInteger(offset) || offset < 0 || offset > 5000) throw new HttpError(422, [{ loc: ['body', 'offset'], msg: 'Input should be a whole number from 0 to 5000' }]);
     return [200, lifeEvent(body.event, parseContext(body.citizen_context ?? {}, 'citizen_context'), offset)];
   }
 
-  return { handle, lifeEvent, eventSchemes, EVENTS };
+  return { handle, lifeEvent, eventSchemes, whatIf, EVENTS };
 }

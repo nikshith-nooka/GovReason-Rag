@@ -31,6 +31,7 @@ import {
 import { chatWithAssistant, ExplainableResponse, Citation, SchemeResult } from "@/lib/api";
 import { ErrorText } from "@/components/ErrorText";
 import { SourceLabel } from "@/components/SourceLabel";
+import { WhenNo } from "@/components/WhenNo";
 
 type DecisionStatus = "eligible" | "potentially_eligible" | "more_info_needed" | "ineligible";
 
@@ -73,6 +74,7 @@ interface Message {
   clarificationChips?: string[];
   error?: string;
   retryQuery?: string;
+  result?: SchemeResult;
 }
 
 const SUGGESTION_CHIPS = [
@@ -204,7 +206,8 @@ function AssistantContent() {
         retrievalMode: res.research_trace?.dense_retrieval ? "BM25 + dense embeddings (RRF)" : "BM25 keywords only",
         coveragePct: res.research_trace?.critical_coverage_pct,
         timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
-        clarificationChips
+        clarificationChips,
+        result: topResult
       };
 
       setMessages((prev) => [...prev, botMsg]);
@@ -327,7 +330,7 @@ function AssistantContent() {
                     <div className="bg-blue-600 text-white px-4 py-2.5 rounded-lg rounded-tr-xs text-xs sm:text-sm font-medium max-w-md shadow-xs leading-relaxed">
                       {msg.text}
                       {msg.timestamp && (
-                        <div className="text-[9px] text-white/50 text-right mt-1">{msg.timestamp}</div>
+                        <div className="text-[10px] text-white/90 text-right mt-1">{msg.timestamp}</div>
                       )}
                     </div>
                     <div className="w-7 h-7 rounded-full bg-slate-200 text-slate-900 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5 shadow-xs">
@@ -366,6 +369,7 @@ function AssistantContent() {
 
                     {msg.error && <ErrorText className="mt-2.5" title="The question could not be answered" onRetry={msg.retryQuery ? () => handleSend(msg.retryQuery) : undefined}>{msg.error}</ErrorText>}
                     {!msg.error && <SourceLabel className="mt-2" />}
+                    {(msg.result?.failed_conditions.length ?? 0) > 0 && <div onClick={(e) => e.stopPropagation()}><WhenNo result={msg.result!} /></div>}
                     {/* Friendly conversational explanation */}
                     <div className="text-xs sm:text-sm text-slate-900 leading-relaxed mt-2.5 space-y-1.5">
                       {msg.friendlyExplanation?.split("\n").map((paragraph, idx) => {

@@ -2,11 +2,11 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LayoutDashboard, MessageSquare, Layers, CheckSquare, GitCommit, Columns, ShieldCheck, Info, Database, X, Scale, Sparkle } from "lucide-react";
+import { LayoutDashboard, MessageSquare, Layers, CheckSquare, GitCommit, Columns, ShieldCheck, Info, Database, X, Scale, Sparkle, SlidersHorizontal } from "lucide-react";
 import { PAGES, type PagePath } from "@/lib/pages";
 
 const ICONS: Partial<Record<PagePath, typeof Info>> = {
-  "/assistant": MessageSquare, "/life-events": Sparkle, "/eligibility": CheckSquare, "/schemes": Layers, "/timeline": GitCommit, "/compare": Columns,
+  "/assistant": MessageSquare, "/life-events": Sparkle, "/what-if": SlidersHorizontal, "/eligibility": CheckSquare, "/schemes": Layers, "/timeline": GitCommit, "/compare": Columns,
   "/evidence": ShieldCheck, "/dashboard": LayoutDashboard, "/about": Info, "/your-data": Database,
 };
 export const NAV_ITEMS = (Object.keys(ICONS) as PagePath[]).map((href) => ({ href, label: PAGES[href].nav, icon: ICONS[href]! }));
