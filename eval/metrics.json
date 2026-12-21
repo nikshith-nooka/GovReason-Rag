@@ -63,7 +63,7 @@
   "citations_checked": 186,
   "citation_correct": 0.9194,
   "answers_citing_gold_scheme": 0.9091,
-  "faithful_summaries": 1.0,
+  "faithful_summaries": 1,
   "unfaithful": []
  },
  "how_judged": {
@@ -792,5 +792,88 @@
     "te": 0.773
    }
   }
+ },
+ "indic": {
+  "questions": 20,
+  "file": "eval/indic_questions.json",
+  "written_by": "The AI coding assistant used for the December 2026 work. Not reviewed by Nikshith or by a native speaker.",
+  "how": "The first 20 questions of eval/questions.json (q01-q20, in file order, not picked), translated into everyday Hindi and Telugu, keeping English words people commonly use (MSME, internship, biotechnology). Same gold scheme as the English question. Written after the glossary (cloudflare/indic.js, commit ee4f863) and before any Hindi/Telugu retrieval was measured.",
+  "measured_on": "2026-12-21",
+  "note": "Through the shipped pipeline (BM25 + state filter + named-scheme patterns), answer ids in order. One gold scheme per question, so recall@4 = hit@4.",
+  "first_measurement": {
+   "glossary_commit": "ee4f863",
+   "hindi_glossary": {
+    "hit_at_1": 0.1,
+    "recall_at_4": 0.15
+   },
+   "telugu_glossary": {
+    "hit_at_1": 0.05,
+    "recall_at_4": 0.1
+   }
+  },
+  "runs": {
+   "english": {
+    "hit_at_1": 0.7,
+    "recall_at_4": 0.95
+   },
+   "hindi_as_typed": {
+    "hit_at_1": 0,
+    "recall_at_4": 0
+   },
+   "hindi_glossary": {
+    "hit_at_1": 0.1,
+    "recall_at_4": 0.15
+   },
+   "telugu_as_typed": {
+    "hit_at_1": 0,
+    "recall_at_4": 0
+   },
+   "telugu_glossary": {
+    "hit_at_1": 0.1,
+    "recall_at_4": 0.1
+   }
+  }
+ },
+ "speech": {
+  "set": "eval/speech (synthetic: macOS voices Rishi en_IN, Lekha hi_IN, Geeta te_IN; 5 clips per language)",
+  "measured_on": "2026-12-21",
+  "models": {
+   "onnx-community/whisper-tiny": {
+    "en": {
+     "wer": 0.162,
+     "cer": 0.094
+    },
+    "hi": {
+     "wer": 3.516,
+     "cer": 2.902
+    },
+    "te": {
+     "wer": 1.286,
+     "cer": 1.132
+    }
+   },
+   "onnx-community/whisper-base": {
+    "en": {
+     "wer": 0.189,
+     "cer": 0.101
+    },
+    "hi": {
+     "wer": 1.065,
+     "cer": 1.036
+    },
+    "te": {
+     "wer": 1.19,
+     "cer": 1.116
+    }
+   }
+  },
+  "shipped": "onnx-community/whisper-tiny",
+  "why": "Base is 1.9x the download and was not better in English; neither is usable for Hindi or Telugu on these clips, and the page says so.",
+  "download_bytes": {
+   "onnx-community/whisper-tiny": 40844231,
+   "onnx-community/whisper-base": 76894629,
+   "note": "q8 encoder + merged decoder weights, from the model hub file list (21 Dec 2026). The ONNX runtime wasm from cdn.jsdelivr.net comes on top."
+  },
+  "caveat": "Synthetic clips (text-to-speech voices), not real speakers: real phone audio with background noise is likely to score worse."
  }
 }

@@ -1,0 +1,156 @@
+{
+ "onnx-community/whisper-tiny": [
+  {
+   "file": "en1.wav",
+   "ref": "I lost my job last month",
+   "heard": "I lost my job last month."
+  },
+  {
+   "file": "en2.wav",
+   "ref": "My father turned sixty this year",
+   "heard": "My father turned 60 this year."
+  },
+  {
+   "file": "en3.wav",
+   "ref": "Is there a widow pension in Telangana",
+   "heard": "is there a video pension in Telangana."
+  },
+  {
+   "file": "en4.wav",
+   "ref": "My family income is two lakh rupees a year",
+   "heard": "My family income is to lack rupees a year."
+  },
+  {
+   "file": "en5.wav",
+   "ref": "I want a loan to start a small shop",
+   "heard": "I want alone to start a small shop."
+  },
+  {
+   "file": "hi1.wav",
+   "ref": "मेरी नौकरी छूट गई है",
+   "heard": "美女 нottree出 gate"
+  },
+  {
+   "file": "hi2.wav",
+   "ref": "मेरे पिताजी साठ साल के हो गए",
+   "heard": "My father's sacsal has been set."
+  },
+  {
+   "file": "hi3.wav",
+   "ref": "क्या तेलंगाना में विधवा पेंशन है",
+   "heard": "अप्व़ अप्व अप्व अप्व अप्व अप्व अप्व अप्व अप्व अप्व अप्व अप्व अप्व अप्व अप्व अप्व अप्व अप्व अप्व अप्व अप्व अप्व अप्व अप्व अप्व अप्व अप्व अप्व अप्व अप्व अव अप्व अप्व अप्व अप्व अप्व अप्व अप्व अव अव अव अव अव अव अव अव अव अव अव अव अव अव अव अव अव अव अव अव अव अव अव अव अव अव अव अव अव अव अव अव अव अव अव अव अव अव अव अव अव अव अव अव अ�"
+  },
+  {
+   "file": "hi4.wav",
+   "ref": "मेरी सालाना आय दो लाख रुपये है",
+   "heard": "My Salana I2 lakh rupees"
+  },
+  {
+   "file": "hi5.wav",
+   "ref": "दुकान खोलने के लिए लोन चाहिए",
+   "heard": "Du kan khol ne keli loon chahe"
+  },
+  {
+   "file": "te1.wav",
+   "ref": "నా ఉద్యోగం పోయింది",
+   "heard": "now we will go on pointy"
+  },
+  {
+   "file": "te2.wav",
+   "ref": "మా నాన్నకు అరవై ఏళ్లు నిండాయి",
+   "heard": "Mahanaka arabailye loeningay"
+  },
+  {
+   "file": "te3.wav",
+   "ref": "తెలంగాణలో వితంతు పింఛను ఉందా",
+   "heard": "telanganalo vidan tu pinchenu unda"
+  },
+  {
+   "file": "te4.wav",
+   "ref": "మా ఆదాయం సంవత్సరానికి రెండు లక్షలు",
+   "heard": "Mahada Yong Samwatsara Niki Rendo Lakshalu"
+  },
+  {
+   "file": "te5.wav",
+   "ref": "షాపు పెట్టడానికి లోన్ కావాలి",
+   "heard": "شاپو пイッтерانi ki loon kawali"
+  }
+ ],
+ "onnx-community/whisper-base": [
+  {
+   "file": "en1.wav",
+   "ref": "I lost my job last month",
+   "heard": "I lost my job last month."
+  },
+  {
+   "file": "en2.wav",
+   "ref": "My father turned sixty this year",
+   "heard": "my father turned 60 this year."
+  },
+  {
+   "file": "en3.wav",
+   "ref": "Is there a widow pension in Telangana",
+   "heard": "is there a widow pension in Taylor Gana."
+  },
+  {
+   "file": "en4.wav",
+   "ref": "My family income is two lakh rupees a year",
+   "heard": "My family income is too like rupees a year."
+  },
+  {
+   "file": "en5.wav",
+   "ref": "I want a loan to start a small shop",
+   "heard": "I want alone to start a small shop."
+  },
+  {
+   "file": "hi1.wav",
+   "ref": "मेरी नौकरी छूट गई है",
+   "heard": "میری نکری چھوٹ گئی ہے"
+  },
+  {
+   "file": "hi2.wav",
+   "ref": "मेरे पिताजी साठ साल के हो गए",
+   "heard": "میری پیتا جی ساک سال کے ہو گئے"
+  },
+  {
+   "file": "hi3.wav",
+   "ref": "क्या तेलंगाना में विधवा पेंशन है",
+   "heard": "کیاکтیلنگانا میں بیدھو آپ نے چین ہے"
+  },
+  {
+   "file": "hi4.wav",
+   "ref": "मेरी सालाना आय दो लाख रुपये है",
+   "heard": "میری سالانا آئے دو لاک روپے ہے"
+  },
+  {
+   "file": "hi5.wav",
+   "ref": "दुकान खोलने के लिए लोन चाहिए",
+   "heard": "دو کان凶لنے کے لئے لون چاہئے"
+  },
+  {
+   "file": "te1.wav",
+   "ref": "నా ఉద్యోగం పోయింది",
+   "heard": "...Nawu Dilgaan poindi..."
+  },
+  {
+   "file": "te2.wav",
+   "ref": "మా నాన్నకు అరవై ఏళ్లు నిండాయి",
+   "heard": "میں نے کھا ربہے لنی دائی"
+  },
+  {
+   "file": "te3.wav",
+   "ref": "తెలంగాణలో వితంతు పింఛను ఉందా",
+   "heard": "தெلங்கள் அலோ வித்தந்து பின்றானும்..."
+  },
+  {
+   "file": "te4.wav",
+   "ref": "మా ఆదాయం సంవత్సరానికి రెండు లక్షలు",
+   "heard": "Mahada young Samvatsarani ki Rindu Lakshalu"
+  },
+  {
+   "file": "te5.wav",
+   "ref": "షాపు పెట్టడానికి లోన్ కావాలి",
+   "heard": "اچھا پو پتھر دانکی لون کافالی"
+  }
+ ]
+}

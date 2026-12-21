@@ -105,6 +105,10 @@ const WORDS = {
   'కళ్యాణ లక్ష్మి': 'kalyana lakshmi', 'రైతు బంధు': 'rythu bandhu', 'ఆసరా': 'aasara', 'షాదీ ముబారక్': 'shaadi mubarak',
 };
 for (const [k, v] of Object.entries(STATES)) WORDS[k] = `in ${v}`;
+// Hindi postpositions and helper verbs carry no meaning for the rules or BM25: dropped.
+for (const w of 'में से का की के है हैं हूँ हूं था थी थे और को पर लिए भी तो हो क्या कोई चाहिए मिलेगा मिलेगी मिल सकता सकती'.split(' ')) WORDS[w] = '';
+// Zero-width joiners (common in Telugu typing, e.g. "ప్రదేశ్‌లో") are ignored in the glossary and in the text.
+for (const k of Object.keys(WORDS)) if (/[\u200c\u200d]/.test(k)) { WORDS[k.replace(/[\u200c\u200d]/g, '')] = WORDS[k]; delete WORDS[k]; }
 
 // Telugu adds case endings to the word ("తెలంగాణలో" = in Telangana); these are tried off the end when a word is not found.
 const TE_SUFFIXES = ['లోని', 'నుండి', 'లో', 'కు', 'కి', 'ని', 'ను', 'తో', 'గా', 'లు', 'ల'];
@@ -132,7 +136,7 @@ const fmt = n => String(Math.round(n * 100) / 100);
  * English input with no Hindi or Telugu word.
  */
 export function normalizeIndic(input) {
-  let text = input.replace(/[०-९]/g, d => HI_DIGITS.indexOf(d)).replace(/[౦-౯]/g, d => TE_DIGITS.indexOf(d));
+  let text = input.replace(/[\u200c\u200d]/g, '').replace(/[०-९]/g, d => HI_DIGITS.indexOf(d)).replace(/[౦-౯]/g, d => TE_DIGITS.indexOf(d));
   const toks = text.match(/\d[\d,]*(?:\.\d+)?|[^\s\d,.;:!?()"'“”‘’।॥|/]+/g) || [];
   if (!INDIC.test(text) && !toks.some(t => ROMAN.has(t.toLowerCase()) || (MULT.has(t.toLowerCase()) && /^[a-z]/.test(t) && !/^(lakh|lakhs|lac|crore|thousand)$/i.test(t)))) return { text: input, changed: false };
   const out = [];
@@ -162,5 +166,5 @@ export function normalizeIndic(input) {
     out.push(w ?? toks[i]);
     i++;
   }
-  return { text: out.join(' '), changed: true };
+  return { text: out.filter(Boolean).join(' '), changed: true };
 }
