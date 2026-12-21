@@ -52,3 +52,17 @@ test('life events with results has no serious axe issue', async ({ page }) => {
   const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   expect(violations.filter(v => v.impact === 'serious' || v.impact === 'critical').map(v => v.id)).toEqual([]);
 });
+
+test('results come with one document checklist and a combine table that says "Not verified" when unsure', async ({ page }) => {
+  await page.goto('/life-events');
+  await page.getByRole('button', { name: 'A marriage in the family' }).click();
+  await page.getByLabel('State').selectOption('Telangana');
+  await page.getByRole('button', { name: /Show schemes for/ }).click();
+  const plan = page.getByTestId('document-plan');
+  await expect(plan).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByTestId('most-useful')).toContainText(/Most useful: .+, needed by \d+ of \d+ schemes/);
+  await expect(plan.getByRole('listitem').first()).toBeVisible();
+  const table = page.getByTestId('combine-table');
+  await expect(table.getByRole('table')).toBeVisible();
+  await expect(table.getByText('Not verified').first()).toBeVisible();
+});
