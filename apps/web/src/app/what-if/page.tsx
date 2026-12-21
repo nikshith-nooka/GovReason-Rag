@@ -6,6 +6,7 @@ import { STATES, whatIf, type CitizenProfile, type WhatIfAnswer } from "@/lib/ap
 import { detailLabel } from "@/lib/plain";
 import { ErrorText } from "@/components/ErrorText";
 import { SourceLabel } from "@/components/SourceLabel";
+import { TranslationNotice, useT } from "@/lib/i18n";
 
 // The details a what-if can change, how to ask for each, and quick examples.
 const CHANGES = [
@@ -26,6 +27,7 @@ const QUICK: { label: string; detail: ChangeId; value: string }[] = [
 const num = (v: string) => (v.trim() === "" ? undefined : Number(v));
 
 export default function WhatIfPage() {
+  const t = useT();
   const [form, setForm] = useState({ state: "", age: "", income: "", gender: "", citizen: "" });
   const [detail, setDetail] = useState<ChangeId>("annual_family_income");
   const [value, setValue] = useState("");
@@ -61,13 +63,14 @@ export default function WhatIfPage() {
   return (
     <div className="mx-auto max-w-3xl space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold">What if something changes?</h1>
-        <p className="mt-1 text-[15px] text-slate-700">Give your details as they are now. Then change one thing, and see which schemes open or close. The same rules as the rest of the site decide.</p>
+        <TranslationNotice />
+        <h1 className="text-2xl font-semibold">{t.wiTitle}</h1>
+        <p className="mt-1 text-[15px] text-slate-700">{t.wiIntro}</p>
       </div>
 
       <form onSubmit={run} className="space-y-5">
         <fieldset className="card space-y-3 p-4 sm:p-5">
-          <legend className="px-1 text-lg font-semibold">1. You now (skip what you like)</legend>
+          <legend className="px-1 text-lg font-semibold">{t.wiNow}</legend>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div><label htmlFor="wi-state" className="field-label">State</label>
               <select id="wi-state" value={form.state} onChange={set("state")} className="field-input min-h-11"><option value="">Not saying</option>{STATES.map((s) => <option key={s}>{s}</option>)}</select></div>
@@ -83,18 +86,18 @@ export default function WhatIfPage() {
         </fieldset>
 
         <fieldset className="card space-y-3 p-4 sm:p-5">
-          <legend className="px-1 text-lg font-semibold">2. Change one thing</legend>
+          <legend className="px-1 text-lg font-semibold">{t.wiChange}</legend>
           <div className="flex flex-wrap gap-2">
             {QUICK.map((q) => (
               <button key={q.label} type="button" onClick={() => { setDetail(q.detail); setValue(q.value); setAnswer(null); }} className="btn-ghost min-h-11">{q.label}</button>
             ))}
           </div>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <div><label htmlFor="wi-detail" className="field-label">What changes</label>
+            <div><label htmlFor="wi-detail" className="field-label">{t.wiWhat}</label>
               <select id="wi-detail" value={detail} onChange={(e) => { setDetail(e.target.value as ChangeId); setValue(""); setAnswer(null); }} className="field-input min-h-11">
                 {CHANGES.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}
               </select></div>
-            <div><label htmlFor="wi-value" className="field-label">New value</label>
+            <div><label htmlFor="wi-value" className="field-label">{t.wiNew}</label>
               {kind === "number" ? <input id="wi-value" type="number" inputMode="numeric" min={0} value={value} onChange={(e) => setValue(e.target.value)} className="field-input min-h-11" />
                 : kind === "state" ? <select id="wi-value" value={value} onChange={(e) => setValue(e.target.value)} className="field-input min-h-11"><option value="">Choose</option>{STATES.map((s) => <option key={s}>{s}</option>)}</select>
                 : kind === "gender" ? <select id="wi-value" value={value} onChange={(e) => setValue(e.target.value)} className="field-input min-h-11"><option value="">Choose</option><option value="female">Woman</option><option value="male">Man</option><option value="other">Other</option></select>
@@ -102,7 +105,7 @@ export default function WhatIfPage() {
             </div>
           </div>
           <button type="submit" disabled={busy} className="btn-primary min-h-11 w-full justify-center text-[15px] sm:w-auto">
-            {busy ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <ArrowRight className="h-4 w-4" aria-hidden="true" />} See what changes
+            {busy ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <ArrowRight className="h-4 w-4" aria-hidden="true" />} {t.wiSee}
           </button>
         </fieldset>
       </form>

@@ -1,0 +1,163 @@
+"use client";
+
+// Interface language for the main flows (Life events, What if, Ask): English, Hindi, Telugu. The Hindi and Telugu text
+// is a machine-written translation (by the AI coding assistant, 21 Dec 2026), not reviewed by Nikshith or a native
+// speaker, and the page says so. The choice is kept in this browser only (Your data shows and deletes it).
+import { useEffect, useSyncExternalStore } from "react";
+
+export const LANG_KEY = "govreasonrag_lang";
+export type Lang = "en" | "hi" | "te";
+export const LANGS: { id: Lang; name: string }[] = [{ id: "en", name: "English" }, { id: "hi", name: "हिन्दी" }, { id: "te", name: "తెలుగు" }];
+
+const listeners = new Set<() => void>();
+const read = (): Lang => {
+  const v = typeof localStorage === "undefined" ? null : localStorage.getItem(LANG_KEY);
+  return v === "hi" || v === "te" ? v : "en";
+};
+export function setLang(l: Lang) {
+  if (l === "en") localStorage.removeItem(LANG_KEY); else localStorage.setItem(LANG_KEY, l);
+  document.documentElement.lang = l;
+  listeners.forEach((f) => f());
+}
+const subscribe = (f: () => void) => { listeners.add(f); return () => listeners.delete(f); };
+export const useLang = () => useSyncExternalStore(subscribe, read, () => "en" as Lang);
+
+const EN = {
+  notice: "",
+  langLabel: "Language",
+  // Life events
+  leTitle: "What happened in your life?",
+  leIntro: "Tell us in your own words, or pick one below. We show the schemes that can help, and check your details against their rules.",
+  leSay: "Say it in your words",
+  lePlaceholder: "For example: I lost my job last month",
+  leFind: "Find my event",
+  leLocal: "English, Hindi or Telugu. This runs on your phone or computer; the words are not sent anywhere.",
+  leThink: "We think this is about:",
+  leNotRight: "Not right? Pick another one below.",
+  leUnsure: "We are not sure what this is about. Please pick one below.",
+  lePick: "Or pick one",
+  leDetails: "A few details (you can skip any)",
+  leDetailsWhy: "Each detail you give lets the rules decide more schemes. Nothing is saved.",
+  leShow: "Show schemes for:",
+  leMatch: "schemes match:",
+  state: "State", age: "Age (years)", income: "Family income in a year (₹)", gender: "Gender", citizen: "Indian citizen?",
+  notSaying: "Not saying", woman: "Woman", man: "Man", other: "Other", yes: "Yes", no: "No",
+  disclaimer: "Not an official eligibility decision. Rules in this catalogue were mostly extracted by scripts; confirm on the official portal.",
+  ev_job_loss: "I lost my job", ev_new_baby: "We are having a baby", ev_farming: "I started farming", ev_senior: "I or my parent turned 60",
+  ev_disability: "I have a disability", ev_student: "I am going to college", ev_widow: "My husband died", ev_housing: "We need a house",
+  ev_business: "I want to start a business", ev_illness: "Someone is very ill", ev_marriage: "A marriage in the family",
+  // What if
+  wiTitle: "What if something changes?",
+  wiIntro: "Give your details as they are now. Then change one thing, and see which schemes open or close. The same rules as the rest of the site decide.",
+  wiNow: "1. You now (skip what you like)", wiChange: "2. Change one thing", wiWhat: "What changes", wiNew: "New value", wiSee: "See what changes",
+  // Ask
+  askTitle: "Ask about a scheme",
+  askIntro: "Name a scheme and give your state, age, annual family income and any other detail that matters. Nothing is assumed: if a detail is missing, the assistant asks for it.",
+  askPlaceholder: "Ask about eligibility, compare schemes, income thresholds, or required documents...",
+  understood: "We read your question as:",
+  indicWeak: "Questions in Hindi or Telugu find the right scheme much less often than English ones (measured on 20 questions). Naming the scheme, or using Life events, works better.",
+  // Voice
+  mic: "Speak", micStop: "Stop and use the text", micLoading: "Downloading the voice model (about 41 MB, once)", micWorking: "Turning speech into text on this device",
+  micNote: "Your voice stays on this device. Check the text before you send it.",
+  micPoor: "Voice in Hindi and Telugu was poor in our tests: most words came out wrong. Please check the text, or type.",
+  micError: "The microphone could not be used. Allow it in the browser, or type instead.",
+};
+type Strings = typeof EN;
+
+const HI: Strings = {
+  notice: "यह अनुवाद मशीन से लिखा गया है, अभी जाँचा नहीं गया।",
+  langLabel: "भाषा",
+  leTitle: "आपके जीवन में क्या हुआ?",
+  leIntro: "अपने शब्दों में बताइए, या नीचे से एक चुनिए। हम वे योजनाएँ दिखाते हैं जो मदद कर सकती हैं, और आपकी जानकारी को उनके नियमों से जाँचते हैं।",
+  leSay: "अपने शब्दों में बताइए",
+  lePlaceholder: "जैसे: पिछले महीने मेरी नौकरी चली गई",
+  leFind: "मेरी घटना खोजें",
+  leLocal: "अंग्रेज़ी, हिन्दी या तेलुगु। यह आपके फ़ोन या कंप्यूटर पर ही चलता है; शब्द कहीं नहीं भेजे जाते।",
+  leThink: "हमें लगता है यह इसके बारे में है:",
+  leNotRight: "सही नहीं? नीचे से दूसरा चुनिए।",
+  leUnsure: "हमें पक्का नहीं पता यह किस बारे में है। कृपया नीचे से एक चुनिए।",
+  lePick: "या एक चुनिए",
+  leDetails: "कुछ जानकारी (कोई भी छोड़ सकते हैं)",
+  leDetailsWhy: "हर जानकारी से नियम ज़्यादा योजनाओं पर फ़ैसला कर पाते हैं। कुछ भी सेव नहीं होता।",
+  leShow: "इसके लिए योजनाएँ दिखाएँ:",
+  leMatch: "योजनाएँ मिलीं:",
+  state: "राज्य", age: "उम्र (साल)", income: "परिवार की सालाना आय (₹)", gender: "लिंग", citizen: "भारतीय नागरिक?",
+  notSaying: "नहीं बताना", woman: "महिला", man: "पुरुष", other: "अन्य", yes: "हाँ", no: "नहीं",
+  disclaimer: "यह सरकारी पात्रता फ़ैसला नहीं है। इस सूची के ज़्यादातर नियम स्क्रिप्ट से निकाले गए हैं; आधिकारिक पोर्टल पर पक्का करें।",
+  ev_job_loss: "मेरी नौकरी चली गई", ev_new_baby: "हमारे घर बच्चा आने वाला है / हुआ है", ev_farming: "मैंने खेती शुरू की", ev_senior: "मैं या मेरे माता-पिता 60 के हुए",
+  ev_disability: "मुझे विकलांगता है", ev_student: "मैं कॉलेज जा रहा/रही हूँ", ev_widow: "मेरे पति नहीं रहे", ev_housing: "हमें घर चाहिए",
+  ev_business: "मैं व्यापार शुरू करना चाहता/चाहती हूँ", ev_illness: "कोई बहुत बीमार है", ev_marriage: "परिवार में शादी",
+  wiTitle: "अगर कुछ बदल जाए तो?",
+  wiIntro: "अपनी अभी की जानकारी दीजिए। फिर एक चीज़ बदलिए, और देखिए कौन-सी योजनाएँ खुलती या बंद होती हैं। वही नियम फ़ैसला करते हैं।",
+  wiNow: "1. आप अभी (जो चाहें छोड़ दें)", wiChange: "2. एक चीज़ बदलिए", wiWhat: "क्या बदलेगा", wiNew: "नया मान", wiSee: "देखिए क्या बदलता है",
+  askTitle: "किसी योजना के बारे में पूछिए",
+  askIntro: "योजना का नाम लिखिए और अपना राज्य, उम्र, परिवार की सालाना आय और ज़रूरी जानकारी दीजिए। कुछ भी मान नहीं लिया जाता: जानकारी कम हो तो हम पूछते हैं।",
+  askPlaceholder: "पात्रता, आय सीमा या ज़रूरी कागज़ों के बारे में पूछिए...",
+  understood: "हमने आपका सवाल ऐसे समझा:",
+  indicWeak: "हिन्दी या तेलुगु के सवालों में सही योजना अंग्रेज़ी से बहुत कम बार मिलती है (20 सवालों पर मापा)। योजना का नाम लिखना, या 'जीवन की घटनाएँ' पेज, बेहतर काम करता है।",
+  mic: "बोलिए", micStop: "रोकें और लिखा हुआ लें", micLoading: "आवाज़ का मॉडल डाउनलोड हो रहा है (लगभग 41 MB, एक बार)", micWorking: "इसी डिवाइस पर आवाज़ को लिखे शब्दों में बदल रहे हैं",
+  micNote: "आपकी आवाज़ इसी डिवाइस पर रहती है। भेजने से पहले लिखा हुआ जाँच लें।",
+  micPoor: "हमारी जाँच में हिन्दी और तेलुगु की आवाज़ ठीक से नहीं पहचानी गई: ज़्यादातर शब्द गलत आए। कृपया लिखा हुआ जाँचें, या टाइप करें।",
+  micError: "माइक्रोफ़ोन इस्तेमाल नहीं हो सका। ब्राउज़र में अनुमति दें, या टाइप करें।",
+};
+
+const TE: Strings = {
+  notice: "ఈ అనువాదం యంత్రం రాసింది, ఇంకా తనిఖీ చేయలేదు.",
+  langLabel: "భాష",
+  leTitle: "మీ జీవితంలో ఏం జరిగింది?",
+  leIntro: "మీ మాటల్లో చెప్పండి, లేదా కింద ఒకటి ఎంచుకోండి. సహాయం చేసే పథకాలను చూపిస్తాం, మీ వివరాలను వాటి నియమాలతో సరిచూస్తాం.",
+  leSay: "మీ మాటల్లో చెప్పండి",
+  lePlaceholder: "ఉదాహరణ: గత నెల నా ఉద్యోగం పోయింది",
+  leFind: "నా సంఘటనను కనుగొను",
+  leLocal: "ఇంగ్లీష్, హిందీ లేదా తెలుగు. ఇది మీ ఫోన్ లేదా కంప్యూటర్‌లోనే నడుస్తుంది; మాటలు ఎక్కడికీ పంపబడవు.",
+  leThink: "ఇది దీని గురించి అనుకుంటున్నాం:",
+  leNotRight: "సరి కాదా? కింద మరొకటి ఎంచుకోండి.",
+  leUnsure: "ఇది దేని గురించో మాకు ఖచ్చితంగా తెలియదు. దయచేసి కింద ఒకటి ఎంచుకోండి.",
+  lePick: "లేదా ఒకటి ఎంచుకోండి",
+  leDetails: "కొన్ని వివరాలు (ఏదైనా వదిలేయవచ్చు)",
+  leDetailsWhy: "మీరు ఇచ్చే ప్రతి వివరంతో నియమాలు ఎక్కువ పథకాలపై నిర్ణయం చెప్పగలవు. ఏదీ సేవ్ కాదు.",
+  leShow: "వీటికి పథకాలు చూపించు:",
+  leMatch: "పథకాలు సరిపోయాయి:",
+  state: "రాష్ట్రం", age: "వయసు (సంవత్సరాలు)", income: "కుటుంబ వార్షిక ఆదాయం (₹)", gender: "లింగం", citizen: "భారత పౌరులా?",
+  notSaying: "చెప్పను", woman: "స్త్రీ", man: "పురుషుడు", other: "ఇతర", yes: "అవును", no: "కాదు",
+  disclaimer: "ఇది అధికారిక అర్హత నిర్ణయం కాదు. ఈ జాబితాలోని చాలా నియమాలు స్క్రిప్ట్‌లతో తీసినవి; అధికారిక పోర్టల్‌లో నిర్ధారించుకోండి.",
+  ev_job_loss: "నా ఉద్యోగం పోయింది", ev_new_baby: "మాకు బిడ్డ పుట్టబోతోంది / పుట్టింది", ev_farming: "నేను వ్యవసాయం మొదలుపెట్టాను", ev_senior: "నాకు లేదా తల్లిదండ్రులకు 60 నిండాయి",
+  ev_disability: "నాకు వైకల్యం ఉంది", ev_student: "నేను కాలేజీకి వెళ్తున్నాను", ev_widow: "నా భర్త చనిపోయారు", ev_housing: "మాకు ఇల్లు కావాలి",
+  ev_business: "నేను వ్యాపారం మొదలుపెట్టాలి", ev_illness: "ఎవరికో తీవ్ర అనారోగ్యం", ev_marriage: "కుటుంబంలో పెళ్లి",
+  wiTitle: "ఏదైనా మారితే ఏమవుతుంది?",
+  wiIntro: "మీ ప్రస్తుత వివరాలు ఇవ్వండి. తర్వాత ఒకటి మార్చి, ఏ పథకాలు తెరుచుకుంటాయో లేదా మూసుకుంటాయో చూడండి. అవే నియమాలు నిర్ణయిస్తాయి.",
+  wiNow: "1. ఇప్పుడు మీరు (కావాలంటే వదిలేయండి)", wiChange: "2. ఒకటి మార్చండి", wiWhat: "ఏది మారుతుంది", wiNew: "కొత్త విలువ", wiSee: "ఏం మారుతుందో చూడండి",
+  askTitle: "ఒక పథకం గురించి అడగండి",
+  askIntro: "పథకం పేరు, మీ రాష్ట్రం, వయసు, కుటుంబ వార్షిక ఆదాయం, అవసరమైన ఇతర వివరాలు చెప్పండి. ఏదీ ఊహించం: వివరం లేకపోతే అడుగుతాం.",
+  askPlaceholder: "అర్హత, ఆదాయ పరిమితి, లేదా కావలసిన పత్రాల గురించి అడగండి...",
+  understood: "మీ ప్రశ్నను ఇలా అర్థం చేసుకున్నాం:",
+  indicWeak: "హిందీ లేదా తెలుగు ప్రశ్నలకు సరైన పథకం ఇంగ్లీష్ కంటే చాలా తక్కువసార్లు దొరుకుతుంది (20 ప్రశ్నలపై కొలిచాం). పథకం పేరు చెప్పడం, లేదా 'జీవిత సంఘటనలు' పేజీ, బాగా పనిచేస్తుంది.",
+  mic: "మాట్లాడండి", micStop: "ఆపి, రాసినది తీసుకో", micLoading: "వాయిస్ మోడల్ డౌన్‌లోడ్ అవుతోంది (సుమారు 41 MB, ఒక్కసారే)", micWorking: "ఈ పరికరంలోనే మాటను అక్షరాలుగా మారుస్తున్నాం",
+  micNote: "మీ గొంతు ఈ పరికరంలోనే ఉంటుంది. పంపే ముందు రాసినది చూసుకోండి.",
+  micPoor: "మా పరీక్షల్లో హిందీ, తెలుగు గొంతు సరిగా గుర్తించబడలేదు: చాలా పదాలు తప్పుగా వచ్చాయి. దయచేసి రాసినది చూసుకోండి, లేదా టైప్ చేయండి.",
+  micError: "మైక్రోఫోన్ వాడలేకపోయాం. బ్రౌజర్‌లో అనుమతి ఇవ్వండి, లేదా టైప్ చేయండి.",
+};
+
+export const STRINGS: Record<Lang, Strings> = { en: EN, hi: HI, te: TE };
+export const useT = () => STRINGS[useLang()];
+
+/** The language menu for the header. */
+export function LanguagePicker() {
+  const lang = useLang();
+  useEffect(() => { document.documentElement.lang = lang; }, [lang]);
+  return (
+    <label className="flex items-center gap-1 text-xs text-slate-700">
+      <span className="sr-only">Language / भाषा / భాష</span>
+      <select value={lang} onChange={(e) => setLang(e.target.value as Lang)} className="min-h-9 rounded-md border border-slate-300 bg-white px-1.5 py-1 text-xs text-slate-900" data-testid="lang-picker">
+        {LANGS.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}
+      </select>
+    </label>
+  );
+}
+
+/** Shown at the top of a translated page until Nikshith reviews the translation. */
+export function TranslationNotice() {
+  const t = useT();
+  if (!t.notice) return null;
+  return <p className="rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900" data-testid="translation-notice">{t.notice} (Machine-written translation, not reviewed.)</p>;
+}
