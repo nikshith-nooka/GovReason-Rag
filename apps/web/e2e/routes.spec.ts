@@ -27,6 +27,24 @@ test('/api/x and a missing file are plain 404s', async ({ request }) => {
   expect((await request.get('/missing.js')).status()).toBe(404);
 });
 
+// Issue #33: the app's scripts are requested only after the first paint (cloudflare/prepare.mjs), so they are not on the
+// LCP path. The app still starts (it sets fonts-ready), and each script and font is fetched once.
+for (const path of ['/', '/assistant']) {
+  test(`${path} paints before the app runs, and each script loads once`, async ({ page, request }) => {
+    const html = await (await request.get(path)).text();
+    expect(html).not.toMatch(/<script src="\/_next\/static\/chunks\/[^"]+" async/);
+    expect(html).not.toMatch(/<link rel="preload" as="script"[^>]*href="\/_next\/static\/chunks\//);
+    expect(html).toContain('first-contentful-paint');
+    const fetched: string[] = [];
+    page.on('request', r => { if (/\/_next\/static\/(chunks\/[^/]+\.js|media\/.+\.woff2)$/.test(r.url())) fetched.push(new URL(r.url()).pathname); });
+    await page.goto(path);
+    await expect(page.locator('html')).toHaveClass(/fonts-ready/);
+    await page.evaluate(() => document.fonts.ready);
+    expect(fetched.length).toBeGreaterThan(0);
+    expect(fetched).toEqual([...new Set(fetched)]);
+  });
+}
+
 test('menu links change the address', async ({ page }) => {
   await page.goto('/dashboard');
   const menu = page.getByRole('button', { name: 'Open navigation menu' });

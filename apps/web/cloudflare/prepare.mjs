@@ -51,6 +51,24 @@ cpSync(dist, site, { recursive: true });
 const media = join(site, '_next/static/media');
 if (existsSync(media)) for (const f of readdirSync(media)) if (/^ort-wasm.*\.wasm$/.test(f)) rmSync(join(media, f));
 
+// Paint first, then load the app (issue #33). Next puts its chunks in <head> as async scripts (one also preloaded). On a
+// fast connection they finish before the first paint, and Lighthouse then counts all of them (about 175 KB) as needed for
+// the LCP, the hero heading: 2.3 s simulated locally, 3.2 s live, against about 1.0 s when the paint comes first. So the
+// chunks are requested just after the first contentful paint (at once in a hidden tab, which does not paint, or without
+// paint timing). Pages are static HTML, so links and text work before the app starts. Done before the CSP hashes below.
+const CHUNK = /<script src="(\/_next\/static\/chunks\/[^"]+\.js)" async=""><\/script>/g;
+const CHUNK_PRELOAD = /<link rel="preload" as="script" fetchPriority="low" href="\/_next\/static\/chunks\/[^"]+\.js"\/>/g;
+function paintFirst(html, file) {
+  const srcs = [...html.matchAll(CHUNK)].map(m => m[1]);
+  if (!srcs.length) throw new Error(`${file}: no async Next chunk <script>s to load after the paint; did Next change its markup? (issue #33)`);
+  const loader = `<script>(function(){var d;function l(){if(d)return;d=1;${JSON.stringify(srcs)}.forEach(function(s){var e=document.createElement("script");e.src=s;e.async=true;document.head.appendChild(e)})}var P=self.PerformanceObserver;if(document.hidden||!P||!P.supportedEntryTypes||P.supportedEntryTypes.indexOf("paint")<0)return l();new P(function(e){if(e.getEntriesByName("first-contentful-paint").length)setTimeout(l)}).observe({type:"paint",buffered:true})})()</script>`;
+  let first = true;
+  return html.replace(CHUNK_PRELOAD, '').replace(CHUNK, () => first ? (first = false, loader) : '');
+}
+for (const f of readdirSync(site, { recursive: true }).filter(f => f.endsWith('.html'))) {
+  writeFileSync(join(site, f), paintFirst(readFileSync(join(site, f), 'utf8'), f));
+}
+
 // no-transform on pages: stops Cloudflare adding its analytics script to them.
 const dirs = readdirSync(site, { withFileTypes: true }).filter(d => d.isDirectory() && d.name !== '_next').map(d => d.name);
 writeFileSync(join(site, '_headers'), `/*\n  Cache-Control: ${REVALIDATE}, no-transform\n`

@@ -1,4 +1,4 @@
-// Shared setup: waits for the page's own /api calls after goto, and fails a test on a console error or page error
+// Shared setup: after goto, waits for the app to start and for the page's own /api calls, and fails a test on a console error or page error
 // (the 404 page's own "Failed to load resource" for its document is the only expected one).
 import { test as base, expect, type Page, type Request } from '@playwright/test';
 
@@ -14,6 +14,8 @@ export const test = base.extend<{ problems: string[]; api: void; allowErrors: Re
     const goto = page.goto.bind(page);
     page.goto = async (...args: Parameters<Page['goto']>) => {
       const res = await goto(...args);
+      // The app loads after the first paint (issue #33), so wait until it runs (it sets fonts-ready) before using the page.
+      await page.waitForFunction(() => document.documentElement.classList.contains('fonts-ready'));
       for (let quiet = 0; quiet < 6;) { await new Promise(r => setTimeout(r, 25)); quiet = inFlight.size ? 0 : quiet + 1; }
       return res;
     };
