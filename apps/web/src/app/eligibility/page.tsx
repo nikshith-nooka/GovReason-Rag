@@ -148,11 +148,14 @@ export default function EligibilityWizardPage() {
               {/* Age & State Row */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-900 mb-1.5">
+                  <label htmlFor="elig-1" className="block text-xs font-semibold text-slate-900 mb-1.5">
                     Age
                   </label>
                   <input
+                    id="elig-1"
                     type="number"
+                    min={0}
+                    max={125}
                     value={formData.age}
                     onChange={(e) => setFormData({ ...formData, age: e.target.value })}
                     placeholder="21"
@@ -161,10 +164,11 @@ export default function EligibilityWizardPage() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-900 mb-1.5">
+                  <label htmlFor="elig-2" className="block text-xs font-semibold text-slate-900 mb-1.5">
                     State
                   </label>
                   <select
+                    id="elig-2"
                     value={formData.state}
                     onChange={(e) => setFormData({ ...formData, state: e.target.value })}
                     className="w-full bg-white border border-slate-200 rounded-lg px-3.5 py-2 text-sm text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-600/10 cursor-pointer"
@@ -179,11 +183,13 @@ export default function EligibilityWizardPage() {
 
               {/* Occupation */}
               <div>
-                <label className="block text-xs font-semibold text-slate-900 mb-1.5">
+                <label htmlFor="elig-3" className="block text-xs font-semibold text-slate-900 mb-1.5">
                   Occupation
                 </label>
                 <input
+                    id="elig-3"
                   type="text"
+                  maxLength={100}
                   value={formData.occupation}
                   onChange={(e) => setFormData({ ...formData, occupation: e.target.value })}
                   placeholder="Student"
@@ -193,10 +199,11 @@ export default function EligibilityWizardPage() {
 
               {/* Gender (Optional) */}
               <div>
-                <label className="block text-xs font-semibold text-slate-900 mb-1.5">
+                <label htmlFor="elig-4" className="block text-xs font-semibold text-slate-900 mb-1.5">
                   Gender (Optional)
                 </label>
                 <select
+                    id="elig-4"
                   value={formData.gender}
                   onChange={(e) => setFormData({ ...formData, gender: e.target.value })}
                   className="w-full bg-white border border-slate-200 rounded-lg px-3.5 py-2 text-sm text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-600/10 cursor-pointer"
@@ -210,10 +217,11 @@ export default function EligibilityWizardPage() {
 
               {/* Category (Optional) */}
               <div>
-                <label className="block text-xs font-semibold text-slate-900 mb-1.5">
+                <label htmlFor="elig-5" className="block text-xs font-semibold text-slate-900 mb-1.5">
                   Category (Optional)
                 </label>
                 <select
+                    id="elig-5"
                   value={formData.category}
                   onChange={(e) => setFormData({ ...formData, category: e.target.value })}
                   className="w-full bg-white border border-slate-200 rounded-lg px-3.5 py-2 text-sm text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-600/10 cursor-pointer"
@@ -239,10 +247,11 @@ export default function EligibilityWizardPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-900 mb-1.5">
+                <label htmlFor="elig-6" className="block text-xs font-semibold text-slate-900 mb-1.5">
                   Annual Household Income (₹)
                 </label>
                 <input
+                    id="elig-6"
                   type="number"
                   value={formData.annualIncome}
                   onChange={(e) => setFormData({ ...formData, annualIncome: e.target.value })}
@@ -257,10 +266,11 @@ export default function EligibilityWizardPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-900 mb-1.5">
+                <label htmlFor="elig-7" className="block text-xs font-semibold text-slate-900 mb-1.5">
                   Ration Card Status
                 </label>
                 <select
+                    id="elig-7"
                   value={formData.rationCard}
                   onChange={(e) => setFormData({ ...formData, rationCard: e.target.value })}
                   className="w-full bg-white border border-slate-200 rounded-lg px-3.5 py-2 text-sm text-slate-900 focus:outline-none focus:border-blue-600"
@@ -285,10 +295,11 @@ export default function EligibilityWizardPage() {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-900 mb-1.5">
+                  <label htmlFor="elig-8" className="block text-xs font-semibold text-slate-900 mb-1.5">
                     Do you or family own a pucca house?
                   </label>
                   <select
+                    id="elig-8"
                     value={formData.puccaHouse}
                     onChange={(e) => setFormData({ ...formData, puccaHouse: e.target.value })}
                     className="w-full bg-white border border-slate-200 rounded-lg px-3.5 py-2 text-sm text-slate-900 focus:outline-none focus:border-blue-600"
@@ -300,10 +311,11 @@ export default function EligibilityWizardPage() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-900 mb-1.5">
+                  <label htmlFor="elig-9" className="block text-xs font-semibold text-slate-900 mb-1.5">
                     Area of Residence
                   </label>
                   <select
+                    id="elig-9"
                     value={formData.residentialType}
                     onChange={(e) => setFormData({ ...formData, residentialType: e.target.value })}
                     className="w-full bg-white border border-slate-200 rounded-lg px-3.5 py-2 text-sm text-slate-900 focus:outline-none focus:border-blue-600"
@@ -335,11 +347,8 @@ export default function EligibilityWizardPage() {
                   </div>
                 </div>
               ) : evalError ? (
-                <ErrorText title="The check could not be completed">
+                <ErrorText title="The check could not be completed" onRetry={runEvaluation}>
                   <p>{evalError}</p>
-                  <button type="button" onClick={runEvaluation} className="mt-2 rounded-md border border-red-300 px-3 py-1 text-xs font-semibold text-red-700 hover:bg-red-100">
-                    Try again
-                  </button>
                 </ErrorText>
               ) : evalResponse ? (
                 <div className="space-y-4">

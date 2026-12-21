@@ -72,6 +72,7 @@ interface Message {
   timestamp?: string;
   clarificationChips?: string[];
   error?: string;
+  retryQuery?: string;
 }
 
 const SUGGESTION_CHIPS = [
@@ -213,7 +214,8 @@ function AssistantContent() {
         id: `msg-${Date.now() + 1}`,
         sender: "bot",
         schemeName: "Service unavailable",
-        error: `No scheme was checked: ${err instanceof Error ? err.message : "the API could not be reached"}. Please try again, or check the official scheme portal.`,
+        error: `No scheme was checked. ${err instanceof Error ? err.message : "The API could not be reached."}`,
+        retryQuery: fullQuery,
         timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
       };
       setMessages((prev) => [...prev, errorMsg]);
@@ -362,7 +364,7 @@ function AssistantContent() {
                       <div>{renderStatusBadge(msg.status)}</div>
                     </div>
 
-                    {msg.error && <ErrorText className="mt-2.5" title="The question could not be answered">{msg.error}</ErrorText>}
+                    {msg.error && <ErrorText className="mt-2.5" title="The question could not be answered" onRetry={msg.retryQuery ? () => handleSend(msg.retryQuery) : undefined}>{msg.error}</ErrorText>}
                     {!msg.error && <SourceLabel className="mt-2" />}
                     {/* Friendly conversational explanation */}
                     <div className="text-xs sm:text-sm text-slate-900 leading-relaxed mt-2.5 space-y-1.5">
@@ -461,6 +463,7 @@ function AssistantContent() {
                   type="text"
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
+                  aria-label="Your question"
                   placeholder="Ask about eligibility, compare schemes, income thresholds, or required documents..."
                   maxLength={2000}
                   className="flex-1 bg-transparent px-3 py-1.5 text-xs sm:text-sm text-slate-900 placeholder-slate-600 focus:outline-none"

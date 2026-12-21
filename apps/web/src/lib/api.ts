@@ -71,22 +71,34 @@ export function isPlaceholderVersion(v: PolicyVersionRecord): boolean {
   return v.version_tag === "v1.0_2023" && v.published_date === "2023-01-01";
 }
 
-/** GET JSON from the API. Pass null to skip the request. */
-export function useApi<T>(path: string | null): { data: T | null; error: string | null } {
+export const OFFLINE = "You are offline. This part needs the internet: reconnect, then press Retry. Pages you already opened still work.";
+
+/** fetch, with a network failure turned into words. The pages work offline; the API needs the internet. */
+export async function apiFetch(path: string, init?: RequestInit): Promise<Response> {
+  try {
+    return await fetch(path, init);
+  } catch {
+    throw new Error(typeof navigator !== "undefined" && navigator.onLine === false ? OFFLINE : "The API could not be reached. Check your connection, then press Retry.");
+  }
+}
+
+/** GET JSON from the API. Pass null to skip the request. retry() asks again. */
+export function useApi<T>(path: string | null): { data: T | null; error: string | null; retry: () => void } {
   const [state, setState] = useState<{ data: T | null; error: string | null }>({ data: null, error: null });
+  const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     if (!path) return;
     let active = true;
     setState({ data: null, error: null });
-    fetch(path)
-      .then((res) => (res.ok ? res.json() : Promise.reject(new Error(`HTTP ${res.status}`))))
+    apiFetch(path)
+      .then((res) => (res.ok ? res.json() : Promise.reject(new Error(`The API answered with status ${res.status}.`))))
       .then((data) => active && setState({ data, error: null }))
       .catch((err) => active && setState({ data: null, error: err.message }));
     return () => {
       active = false;
     };
-  }, [path]);
-  return state;
+  }, [path, attempt]);
+  return { ...state, retry: () => setAttempt((n) => n + 1) };
 }
 
 /** State and union territory names as spelled in the catalogue. */
@@ -164,7 +176,7 @@ export async function chatWithAssistant(
   query: string,
   profile: CitizenProfile = {}
 ): Promise<ExplainableResponse> {
-  const res = await fetch("/api/chat", {
+  const res = await apiFetch("/api/chat", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
@@ -183,7 +195,7 @@ export async function checkStructuredEligibility(
   profile: CitizenProfile
 ): Promise<ExplainableResponse> {
   const query = `Evaluate overall scheme eligibility for citizen in ${profile.state || 'India'}, age ${profile.age || 'unspecified'}, income ₹${profile.annual_family_income || 'unspecified'}, occupation ${profile.occupation || 'unspecified'}.`;
-  const res = await fetch("/api/eligibility/check", {
+  const res = await apiFetch("/api/eligibility/check", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({

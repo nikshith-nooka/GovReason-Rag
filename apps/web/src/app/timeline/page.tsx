@@ -128,7 +128,7 @@ export default function PolicyTimelinePage() {
     return found || schemesInCurrentCategory[0];
   }, [schemesInCurrentCategory, selectedSchemeId]);
 
-  const { data: history, error: historyError } = useApi<{ timeline: PolicyVersionRecord[] }>(
+  const { data: history, error: historyError, retry } = useApi<{ timeline: PolicyVersionRecord[] }>(
     currentScheme ? `/api/policies/${encodeURIComponent(currentScheme.id)}/versions` : null
   );
   const currentEvents = toEvents(history?.timeline ?? []);
@@ -203,7 +203,7 @@ export default function PolicyTimelinePage() {
                 <span>{cat.label}</span>
                 <span
                   className={`text-[10px] px-1.5 py-0.5 rounded-md font-bold ${
-                    isSelected ? "bg-white/20 text-white" : "bg-gray-100 text-slate-600"
+                    isSelected ? "border border-current text-white" : "bg-gray-100 text-slate-600"
                   }`}
                 >
                   {actualCount}
@@ -245,7 +245,7 @@ export default function PolicyTimelinePage() {
 
         {/* The Scheme Dropdown populated with ALL policies under this category */}
         <div className="space-y-1 pt-1 border-t border-gray-100">
-          <label className="block text-[11px] font-semibold text-slate-600">
+          <label htmlFor="policy-scheme-dropdown" className="block text-[11px] font-semibold text-slate-600">
             Active Scheme in Timeline:
           </label>
           <select
@@ -371,7 +371,7 @@ export default function PolicyTimelinePage() {
             })
           ) : (
             <div className="bg-white border border-slate-200 rounded-lg p-8 text-center text-slate-600">
-              {historyError ? <ErrorText>The API is not reachable: {historyError}</ErrorText> : history ? "No versions recorded for this scheme." : "Loading…"}
+              {historyError ? <ErrorText onRetry={retry}>The API is not reachable: {historyError}</ErrorText> : history ? "No versions recorded for this scheme." : "Loading…"}
             </div>
           )}
         </div>

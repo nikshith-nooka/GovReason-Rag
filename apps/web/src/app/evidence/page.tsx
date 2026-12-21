@@ -4,11 +4,11 @@ import { ErrorText } from "@/components/ErrorText";
 
 import { useState } from "react";
 import { ShieldCheck, FileText, ExternalLink, CheckCircle2 } from "lucide-react";
-import { ApiHealth, PolicyRecord, useApi } from "@/lib/api";
+import { apiFetch, ApiHealth, PolicyRecord, useApi } from "@/lib/api";
 
 export default function EvidenceLedgerPage() {
   const { data: health } = useApi<ApiHealth>("/api/health");
-  const { data, error } = useApi<{ schemes: PolicyRecord[] }>("/api/policies?min_versions=2");
+  const { data, error, retry } = useApi<{ schemes: PolicyRecord[] }>("/api/policies?min_versions=2");
   const [linkStatus, setLinkStatus] = useState<Record<string, string>>({});
   const show = (value?: number) => (value === undefined ? "—" : value.toLocaleString("en-IN"));
 
@@ -17,7 +17,7 @@ export default function EvidenceLedgerPage() {
   const checkLink = async (id: string) => {
     setLinkStatus((prev) => ({ ...prev, [id]: "checking" }));
     try {
-      const res = await fetch(`/api/evidence/${encodeURIComponent(id)}?live=true`);
+      const res = await apiFetch(`/api/evidence/${encodeURIComponent(id)}?live=true`);
       if (!res.ok) throw new Error();
       const { verification } = await res.json();
       setLinkStatus((prev) => ({ ...prev, [id]: verification.is_active ? "ok" : "down" }));
@@ -76,7 +76,7 @@ export default function EvidenceLedgerPage() {
           <h2 className="font-bold text-xs text-slate-900 uppercase tracking-wider">
             Stored Citations
           </h2>
-          {error ? <ErrorText>The API is not reachable: {error}</ErrorText> : <span className="text-xs text-slate-600">{data ? `${citations.length} citations` : "Loading…"}</span>}
+          {error ? <ErrorText onRetry={retry}>The API is not reachable: {error}</ErrorText> : <span className="text-xs text-slate-600">{data ? `${citations.length} citations` : "Loading…"}</span>}
         </div>
 
         <div className="divide-y divide-slate-200">

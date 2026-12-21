@@ -19,7 +19,7 @@ const FIELDS: { label: string; value: (v: PolicyVersionRecord) => string }[] = [
 ];
 
 export default function ComparePolicyVersionsPage() {
-  const { data, error } = useApi<{ schemes: PolicyRecord[] }>("/api/policies?min_versions=2");
+  const { data, error, retry } = useApi<{ schemes: PolicyRecord[] }>("/api/policies?min_versions=2");
   const [schemeId, setSchemeId] = useState("PMAY_U");
   const schemes = data?.schemes ?? [];
   const scheme = schemes.find((s) => s.id === schemeId) ?? schemes[0];
@@ -71,13 +71,13 @@ export default function ComparePolicyVersionsPage() {
               <option key={s.id} value={s.id}>{s.name}</option>
             ))}
           </select>
-          {error && <ErrorText className="mt-2">The API is not reachable: {error}</ErrorText>}
+          {error && <ErrorText className="mt-2" onRetry={retry}>The API is not reachable: {error}</ErrorText>}
         </div>
       </div>
 
       {/* Comparison Table with overflow protection */}
       <div className="bg-white border border-slate-200 rounded-lg shadow-xs overflow-hidden">
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Comparison table, scrolls sideways">
           <table className="w-full text-left border-collapse min-w-[580px]">
             <thead>
               <tr className="bg-slate-50 border-b border-slate-200 text-xs font-bold text-slate-900">

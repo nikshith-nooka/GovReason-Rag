@@ -25,7 +25,7 @@ import {
 import { ApiHealth, PolicyRecord, useApi } from "@/lib/api";
 
 export default function DashboardPage() {
-  const { data: health, error } = useApi<ApiHealth>("/api/health");
+  const { data: health, error, retry } = useApi<ApiHealth>("/api/health");
   const { data: history } = useApi<{ schemes: PolicyRecord[] }>("/api/policies?min_versions=2");
   const show = (value?: number) => (value === undefined ? (error ? "—" : "…") : value.toLocaleString("en-IN"));
 
@@ -239,7 +239,7 @@ export default function DashboardPage() {
           </div>
 
           <div className="bg-white border border-slate-200 rounded-lg p-4 shadow-xs divide-y divide-slate-200">
-            {recentUpdates.length === 0 && (error ? <ErrorText>The API is not reachable: {error}</ErrorText> : <p className="text-xs text-slate-600 p-2">Loading…</p>)}
+            {recentUpdates.length === 0 && (error ? <ErrorText onRetry={retry}>The API is not reachable: {error}</ErrorText> : <p className="text-xs text-slate-600 p-2">Loading…</p>)}
             {recentUpdates.map((item, i) => {
               const Icon = item.icon;
               return (
