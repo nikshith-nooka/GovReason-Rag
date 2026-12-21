@@ -112,13 +112,7 @@ export const STATES = [
   "West Bengal",
 ];
 
-/** Label for each API verdict. ELIGIBLE only means that the rules stored here are met. */
-export const DECISION_LABEL: Record<SchemeResult["decision"], string> = {
-  ELIGIBLE: "Meets encoded rules",
-  CONDITIONALLY_ELIGIBLE: "May be eligible",
-  INELIGIBLE: "Not eligible",
-  INSUFFICIENT_INFORMATION: "More information needed",
-};
+export { DECISION_LABEL } from "./plain";
 
 export interface SchemeResult {
   policy_id: string;

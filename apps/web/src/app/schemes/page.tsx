@@ -900,7 +900,7 @@ export default function ExploreSchemesPage() {
             </div>
 
             {/* Eligibility Filter Select */}
-            <div className="flex items-center bg-white border border-slate-200 rounded-lg p-1 shrink-0">
+            <div className="flex flex-wrap items-center bg-white border border-slate-200 rounded-lg p-1">
             <button
               type="button"
               onClick={() => setEligibilityFilter("all")}
@@ -1048,14 +1048,14 @@ export default function ExploreSchemesPage() {
               >
                 <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-4">
                   {/* Left Column: Icon + Scheme Information */}
-                  <div className="flex items-start gap-4 flex-1">
+                  <div className="flex min-w-0 items-start gap-4 flex-1">
                     <div
                       className={`w-11 h-11 rounded-md ${scheme.iconBg} ${scheme.iconColor} flex items-center justify-center shrink-0 mt-0.5`}
                     >
                       <Icon className="w-5 h-5" />
                     </div>
 
-                    <div className="space-y-2 flex-1">
+                    <div className="min-w-0 space-y-2 flex-1">
                       {/* Field Tag & Title + Quick Portal Link */}
                       <div>
                         <div className="flex items-center justify-between gap-2 mb-1">

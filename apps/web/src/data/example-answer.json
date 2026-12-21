@@ -1,0 +1,312 @@
+{
+ "_note": "A real answer from POST /api/chat, captured on 2026-12-21 from the Worker API at commit ab94de5 (wrangler dev, same code as the live API). The question is the first suggested question on Ask plus its 'No Pucca House' follow-up chip, exactly as the app sends it. Shown on the home page as an example; not edited.",
+ "captured_on": "2026-12-21",
+ "question": "Am I eligible for PMAY if my income is 2.5 lakh and I live in urban Delhi?. No Pucca House",
+ "response": {
+  "query": "Am I eligible for PMAY if my income is 2.5 lakh and I live in urban Delhi?. No Pucca House",
+  "intent": "eligibility_check",
+  "decision_summary": "The details you gave meet every rule encoded for: Pradhan Mantri Awas Yojana - Urban 2.0. The administering department makes the final decision.",
+  "results": [
+   {
+    "policy_id": "PMAY_U",
+    "scheme_name": "Pradhan Mantri Awas Yojana - Urban 2.0",
+    "decision": "ELIGIBLE",
+    "confidence_score": 0.95,
+    "satisfied_conditions": [
+     "Section 3.1 - Income Eligibility Criteria: annual_family_income (250000.0) <= threshold (900000)",
+     "Section 2.4 - Beneficiary Definition (Must not own pucca house anywhere in India): pucca_house_owned matches 'False'",
+     "Section 1.2 - Statutory Towns Coverage: location_type matches 'urban'"
+    ],
+    "failed_conditions": [],
+    "missing_information": [],
+    "required_documents": [
+     "Aadhaar Card of all family members",
+     "Valid Income Certificate issued by Tahsildar/Revenue Officer",
+     "Affidavit stating no pucca house is owned in India",
+     "Bank Account details (Aadhaar linked)",
+     "Land/Property title deeds (for Beneficiary-led Construction component)"
+    ],
+    "target_group": "Urban EWS, LIG, and MIG families without a pucca house",
+    "benefits_summary": "Interest subsidy up to ₹1.80 lakh on home loans + financial assistance for pucca house construction.",
+    "citations": [
+     {
+      "citation_id": "CIT_PMAY_01",
+      "source_id": "DOC_PMAY_GUIDELINE_2024",
+      "title": "National Portal home page (not a scheme document): Pradhan Mantri Awas Yojana - Urban 2.0",
+      "authority": "MoHUA, Government of India",
+      "authority_tier": "TIER_1_MINISTRY_PORTAL",
+      "url": "https://www.india.gov.in",
+      "is_url_active": null,
+      "recovered_mirror_url": null,
+      "version_tag": "v2.0_2024",
+      "page_number": 14,
+      "section": "3.1",
+      "clause_text": "An eligible beneficiary family under PMAY-U 2.0 must not own a pucca house in any part of India and shall fall within the defined annual income brackets: EWS (up to ₹3 Lakh), LIG (₹3-6 Lakh), and MIG (₹6-9 Lakh).",
+      "publication_date": null,
+      "effective_date": "2024-09-01"
+     }
+    ],
+    "official_application_url": "https://pmay-urban.gov.in"
+   },
+   {
+    "policy_id": "PMAY_G",
+    "scheme_name": "Pradhan Mantri Awaas Yojana - Gramin (PMAY-G)",
+    "decision": "INELIGIBLE",
+    "confidence_score": 0.95,
+    "satisfied_conditions": [
+     "Section 3 - Family must not own any pucca/semi-pucca house: pucca_house_owned matches 'False'"
+    ],
+    "failed_conditions": [
+     "PMAY-G Section 2 - Exclusively for rural areas (non-urban): location_type ('urban') does not match required 'rural'",
+     "Section 4 - Household income must not exceed ₹1.8 Lakh (rural BPL proxy): annual_family_income (250000.0) exceeds threshold (180000)"
+    ],
+    "missing_information": [],
+    "required_documents": [
+     "Awaas+ Survey inclusion certificate or SECC eligibility proof",
+     "Aadhaar Card of all adult family members",
+     "Land Records (for house construction)",
+     "Bank account for installment-based disbursement",
+     "Job Card (MGNREGA for wage component)"
+    ],
+    "target_group": "Homeless and kutcha/semi-pucca house dwelling rural households as per SECC data / Awaas+ survey",
+    "benefits_summary": "Financial assistance of ₹1,20,000 (plain areas) or ₹1,30,000 (hilly/difficult areas) per household for construction of 25 sq m pucca house.",
+    "citations": [
+     {
+      "citation_id": "CIT_PMAYG_01",
+      "source_id": "DOC_PMAYG_2024",
+      "title": "National Portal home page (not a scheme document): Pradhan Mantri Awaas Yojana - Gramin (PMAY-G)",
+      "authority": "Ministry of Rural Development, GOI",
+      "authority_tier": "TIER_1_CENTRAL_GAZETTE",
+      "url": "https://www.india.gov.in",
+      "is_url_active": null,
+      "recovered_mirror_url": null,
+      "version_tag": "v2.0_2024",
+      "page_number": 7,
+      "section": "4",
+      "clause_text": "Eligible rural beneficiaries identified under Awaas+ shall receive ₹1,20,000 (plain areas) or ₹1,30,000 (hilly/NE/IAP districts) in three installments for construction of pucca house with toilet, drinking water connection, and electricity.",
+      "publication_date": null,
+      "effective_date": "2024-02-01"
+     }
+    ],
+    "official_application_url": "https://www.myscheme.gov.in/schemes/pmay-g"
+   },
+   {
+    "policy_id": "PCHCW",
+    "scheme_name": "Purchase/Construction of House for the Construction Workers",
+    "decision": "INSUFFICIENT_INFORMATION",
+    "confidence_score": 0.5,
+    "satisfied_conditions": [
+     "Scheme jurisdiction: Delhi: state matches 'Delhi'"
+    ],
+    "failed_conditions": [],
+    "missing_information": [
+     "indian_citizen_status"
+    ],
+    "required_documents": [
+     "Aadhaar Card (UIDAI)",
+     "Bank Account Passbook / DBT Enabled Account",
+     "Proof of Residence / Domicile Certificate"
+    ],
+    "target_group": "Eligible citizens qualifying under Purchase/Construction of House for the Construction Workers operational guidelines",
+    "benefits_summary": "The \"Purchase/Construction of House for the Construction Workers\" by the Delhi Building and Other Construction Workers Welfare Board is a welfare scheme for its registered workers. An advance amount of ₹3,00,000/- to ₹5,00,000/- is provided for the purchase/construction of a house.",
+    "citations": [
+     {
+      "citation_id": "CIT_PCHCW_1",
+      "source_id": "DOC_PCHCW",
+      "title": "myScheme summary page: Purchase/Construction of House for the Construction Workers",
+      "authority": "Government of Delhi",
+      "authority_tier": "TIER_1_STATE_GAZETTE",
+      "url": "https://www.myscheme.gov.in/schemes/pchcw",
+      "is_url_active": null,
+      "recovered_mirror_url": null,
+      "version_tag": "v1.0_2023",
+      "page_number": 1,
+      "section": "Eligibility Criteria & Operational Modalities",
+      "clause_text": "The \"Purchase/Construction of House for the Construction Workers\" by the Delhi Building and Other Construction Workers Welfare Board is a welfare scheme for its registered workers. An advance amount of ₹3,00,000/- to ₹5,00,000/- is provided for the purchase/construction of a house.",
+      "publication_date": null,
+      "effective_date": "2023-01-01"
+     }
+    ],
+    "official_application_url": "https://www.myscheme.gov.in/schemes/pchcw"
+   },
+   {
+    "policy_id": "NULM_URBAN_LIVELIHOOD",
+    "scheme_name": "Deendayal Antyodaya Yojana — NULM (SHG Credit)",
+    "decision": "INELIGIBLE",
+    "confidence_score": 0.95,
+    "satisfied_conditions": [
+     "DAY-NULM Section 2 - Urban ULB jurisdiction: location_type matches 'urban'"
+    ],
+    "failed_conditions": [
+     "Section 3 - Urban poor with family income ≤ ₹2L: annual_family_income (250000.0) exceeds threshold (200000)"
+    ],
+    "missing_information": [],
+    "required_documents": [
+     "SHG registration certificate with ULB/NULM",
+     "Aadhaar of all SHG members",
+     "Income Certificate (BPL/urban poor)",
+     "Bank account of SHG (joint signatories)"
+    ],
+    "target_group": "Urban poor women forming Self-Help Groups (SHGs) for micro-enterprise credit in statutory towns",
+    "benefits_summary": "SHG revolving fund up to ₹10,000 per group + bank linkage up to ₹2 Lakh per SHG; individual micro-enterprise loan up to ₹2 Lakh at subsidized rate.",
+    "citations": [
+     {
+      "citation_id": "CIT_NULM_01",
+      "source_id": "DOC_NULM_2014",
+      "title": "National Portal home page (not a scheme document): Deendayal Antyodaya Yojana — NULM (SHG Credit)",
+      "authority": "MoHUA, Government of India",
+      "authority_tier": "TIER_1_CENTRAL_GAZETTE",
+      "url": "https://www.india.gov.in",
+      "is_url_active": null,
+      "recovered_mirror_url": null,
+      "version_tag": "v2014_LAUNCH",
+      "page_number": 18,
+      "section": "5",
+      "clause_text": "Urban poor women SHGs shall receive revolving fund of ₹10,000 and bank credit linkage up to ₹2 Lakh for micro-enterprise development.",
+      "publication_date": null,
+      "effective_date": "2014-09-24"
+     }
+    ],
+    "official_application_url": "https://nulm.gov.in"
+   }
+  ],
+  "why_factors": [
+   "[Pradhan Mantri Awas Yojana - Urban 2.0] Section 3.1 - Income Eligibility Criteria: annual_family_income (250000.0) <= threshold (900000)",
+   "[Pradhan Mantri Awas Yojana - Urban 2.0] Section 2.4 - Beneficiary Definition (Must not own pucca house anywhere in India): pucca_house_owned matches 'False'",
+   "[Pradhan Mantri Awas Yojana - Urban 2.0] Section 1.2 - Statutory Towns Coverage: location_type matches 'urban'",
+   "[Pradhan Mantri Awaas Yojana - Gramin (PMAY-G)] Section 3 - Family must not own any pucca/semi-pucca house: pucca_house_owned matches 'False'",
+   "[Pradhan Mantri Awaas Yojana - Gramin (PMAY-G) Disqualification] PMAY-G Section 2 - Exclusively for rural areas (non-urban): location_type ('urban') does not match required 'rural'",
+   "[Pradhan Mantri Awaas Yojana - Gramin (PMAY-G) Disqualification] Section 4 - Household income must not exceed ₹1.8 Lakh (rural BPL proxy): annual_family_income (250000.0) exceeds threshold (180000)",
+   "[Purchase/Construction of House for the Construction Workers] Scheme jurisdiction: Delhi: state matches 'Delhi'",
+   "[Deendayal Antyodaya Yojana — NULM (SHG Credit)] DAY-NULM Section 2 - Urban ULB jurisdiction: location_type matches 'urban'",
+   "[Deendayal Antyodaya Yojana — NULM (SHG Credit) Disqualification] Section 3 - Urban poor with family income ≤ ₹2L: annual_family_income (250000.0) exceeds threshold (200000)"
+  ],
+  "missing_factors": [
+   "[Purchase/Construction of House for the Construction Workers] indian_citizen_status"
+  ],
+  "policy_versions_used": [
+   {
+    "policy_id": "PMAY_U",
+    "version": "v2.0_2024"
+   },
+   {
+    "policy_id": "PMAY_G",
+    "version": "v2.0_2024"
+   },
+   {
+    "policy_id": "PCHCW",
+    "version": "v1.0_2023"
+   },
+   {
+    "policy_id": "NULM_URBAN_LIVELIHOOD",
+    "version": "v2014_LAUNCH"
+   }
+  ],
+  "citations": [
+   {
+    "citation_id": "CIT_PMAY_01",
+    "source_id": "DOC_PMAY_GUIDELINE_2024",
+    "title": "National Portal home page (not a scheme document): Pradhan Mantri Awas Yojana - Urban 2.0",
+    "authority": "MoHUA, Government of India",
+    "authority_tier": "TIER_1_MINISTRY_PORTAL",
+    "url": "https://www.india.gov.in",
+    "is_url_active": null,
+    "recovered_mirror_url": null,
+    "version_tag": "v2.0_2024",
+    "page_number": 14,
+    "section": "3.1",
+    "clause_text": "An eligible beneficiary family under PMAY-U 2.0 must not own a pucca house in any part of India and shall fall within the defined annual income brackets: EWS (up to ₹3 Lakh), LIG (₹3-6 Lakh), and MIG (₹6-9 Lakh).",
+    "publication_date": null,
+    "effective_date": "2024-09-01"
+   },
+   {
+    "citation_id": "CIT_PMAYG_01",
+    "source_id": "DOC_PMAYG_2024",
+    "title": "National Portal home page (not a scheme document): Pradhan Mantri Awaas Yojana - Gramin (PMAY-G)",
+    "authority": "Ministry of Rural Development, GOI",
+    "authority_tier": "TIER_1_CENTRAL_GAZETTE",
+    "url": "https://www.india.gov.in",
+    "is_url_active": null,
+    "recovered_mirror_url": null,
+    "version_tag": "v2.0_2024",
+    "page_number": 7,
+    "section": "4",
+    "clause_text": "Eligible rural beneficiaries identified under Awaas+ shall receive ₹1,20,000 (plain areas) or ₹1,30,000 (hilly/NE/IAP districts) in three installments for construction of pucca house with toilet, drinking water connection, and electricity.",
+    "publication_date": null,
+    "effective_date": "2024-02-01"
+   },
+   {
+    "citation_id": "CIT_PCHCW_1",
+    "source_id": "DOC_PCHCW",
+    "title": "myScheme summary page: Purchase/Construction of House for the Construction Workers",
+    "authority": "Government of Delhi",
+    "authority_tier": "TIER_1_STATE_GAZETTE",
+    "url": "https://www.myscheme.gov.in/schemes/pchcw",
+    "is_url_active": null,
+    "recovered_mirror_url": null,
+    "version_tag": "v1.0_2023",
+    "page_number": 1,
+    "section": "Eligibility Criteria & Operational Modalities",
+    "clause_text": "The \"Purchase/Construction of House for the Construction Workers\" by the Delhi Building and Other Construction Workers Welfare Board is a welfare scheme for its registered workers. An advance amount of ₹3,00,000/- to ₹5,00,000/- is provided for the purchase/construction of a house.",
+    "publication_date": null,
+    "effective_date": "2023-01-01"
+   },
+   {
+    "citation_id": "CIT_NULM_01",
+    "source_id": "DOC_NULM_2014",
+    "title": "National Portal home page (not a scheme document): Deendayal Antyodaya Yojana — NULM (SHG Credit)",
+    "authority": "MoHUA, Government of India",
+    "authority_tier": "TIER_1_CENTRAL_GAZETTE",
+    "url": "https://www.india.gov.in",
+    "is_url_active": null,
+    "recovered_mirror_url": null,
+    "version_tag": "v2014_LAUNCH",
+    "page_number": 18,
+    "section": "5",
+    "clause_text": "Urban poor women SHGs shall receive revolving fund of ₹10,000 and bank credit linkage up to ₹2 Lakh for micro-enterprise development.",
+    "publication_date": null,
+    "effective_date": "2014-09-24"
+   }
+  ],
+  "next_steps": [
+   "Apply directly on official portal: https://pmay-urban.gov.in",
+   "Apply directly on official portal: https://www.myscheme.gov.in/schemes/pmay-g",
+   "Apply directly on official portal: https://www.myscheme.gov.in/schemes/pchcw",
+   "Apply directly on official portal: https://nulm.gov.in"
+  ],
+  "required_documents": [
+   "Aadhaar Card of all family members",
+   "Valid Income Certificate issued by Tahsildar/Revenue Officer",
+   "Affidavit stating no pucca house is owned in India",
+   "Bank Account details (Aadhaar linked)",
+   "Land/Property title deeds (for Beneficiary-led Construction component)",
+   "Awaas+ Survey inclusion certificate or SECC eligibility proof",
+   "Aadhaar Card of all adult family members",
+   "Land Records (for house construction)",
+   "Bank account for installment-based disbursement",
+   "Job Card (MGNREGA for wage component)",
+   "Aadhaar Card (UIDAI)",
+   "Bank Account Passbook / DBT Enabled Account",
+   "Proof of Residence / Domicile Certificate",
+   "SHG registration certificate with ULB/NULM",
+   "Aadhaar of all SHG members",
+   "Income Certificate (BPL/urban poor)",
+   "Bank account of SHG (joint signatories)"
+  ],
+  "research_trace": {
+   "contract_id": "EC_04f8407a",
+   "total_obligations": 14,
+   "covered_obligations": 13,
+   "critical_coverage_pct": 92.9,
+   "decision_authorized": true,
+   "conflict_detected": false,
+   "resolution_strategy": null,
+   "overall_confidence": 0.84,
+   "llm_provider": "DeterministicPolicyLLM",
+   "dense_retrieval": false,
+   "retrieval": "BM25",
+   "llm_verbalization": "Official Eligibility Confirmation is issued only by the administering department. The details you gave satisfy every rule encoded here for this scheme."
+  },
+  "generated_at": "2026-12-21T15:58:32.789Z"
+ }
+}

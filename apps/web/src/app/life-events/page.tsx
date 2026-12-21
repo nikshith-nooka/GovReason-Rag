@@ -106,16 +106,16 @@ export default function LifeEventsPage() {
     <div className="mx-auto max-w-3xl space-y-6">
       <div>
         <TranslationNotice />
-        <h1 className="text-2xl font-semibold">{t.leTitle}</h1>
-        <p className="mt-1 text-[15px] text-slate-700">{t.leIntro}</p>
+        <h1 className="mt-2 text-[clamp(1.9rem,4.5vw,2.75rem)] font-semibold leading-tight tracking-[-0.03em]">{t.leTitle}</h1>
+        <p className="mt-2 text-[15px] leading-relaxed text-slate-700">{t.leIntro}</p>
       </div>
 
-      <form onSubmit={understand} className="card space-y-3 p-4 sm:p-5">
+      <form onSubmit={understand} className="wash-blush space-y-3 rounded-[28px] border border-slate-200 p-5 sm:p-6">
         <label htmlFor="event-text" className="block text-[15px] font-semibold">{t.leSay}</label>
         <div className="flex flex-col gap-2 sm:flex-row">
           <input id="event-text" value={text} onChange={(e) => setText(e.target.value)} maxLength={300}
-            placeholder={t.lePlaceholder} className="field-input min-h-11 flex-1 text-[15px]" />
-          <button type="submit" className="btn-primary min-h-11 justify-center text-[15px]" disabled={!text.trim()}>
+            placeholder={t.lePlaceholder} className="field-input min-h-12 flex-1 rounded-full px-5 text-[15px]" />
+          <button type="submit" className="btn-primary min-h-12 justify-center text-[15px]" disabled={!text.trim()}>
             {t.leFind} <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
@@ -123,14 +123,14 @@ export default function LifeEventsPage() {
         <MicButton onText={(x) => setText(x)} />
         <div aria-live="polite">
           {guess && !unsure && (
-            <div className="rounded-md border border-blue-200 bg-blue-50 p-3 text-sm" data-testid="event-guess">
+            <div className="rounded-2xl border border-blue-200 bg-white/80 p-3.5 text-sm" data-testid="event-guess">
               {t.leThink} <strong>{labelOf(guess.event)}</strong>.{" "}
               <span className="text-slate-700">{t.leNotRight}</span>
               <SourceLabel className="mt-2" retrieval={false} model={{ name: "life-event classifier (ours)", confidence: guess.confidence }} />
             </div>
           )}
           {unsure && guess && (
-            <div className="rounded-md border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900" data-testid="event-unsure">
+            <div className="rounded-2xl border border-amber-200 bg-amber-50 p-3.5 text-sm text-amber-900" data-testid="event-unsure">
               {t.leUnsure} ({labelOf(guess.event)}: <span className="num">{Math.round(guess.confidence * 100)}%</span>)
             </div>
           )}
@@ -139,18 +139,18 @@ export default function LifeEventsPage() {
 
       <fieldset className="space-y-2">
         <legend className="mb-2 text-[15px] font-semibold">{t.lePick}</legend>
-        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-          {EVENTS.map(({ id, icon: Icon }) => (
+        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+          {EVENTS.map(({ id, icon: Icon }, i) => (
             <button key={id} type="button" onClick={() => pick(id)} aria-pressed={event === id}
-              className={`flex min-h-12 items-center gap-3 rounded-md border px-4 py-2.5 text-left text-[15px] font-medium ${event === id ? "border-blue-600 bg-blue-50 text-blue-800" : "border-slate-300 bg-white text-slate-900 hover:border-blue-600"}`}>
-              <Icon className="h-5 w-5 shrink-0" aria-hidden="true" />{labelOf(id)}
+              className={`flex min-h-14 items-center gap-3 rounded-2xl border px-3 py-2.5 text-left text-[15px] font-medium transition-colors ${event === id ? "border-blue-600 bg-blue-50 text-blue-800" : "border-slate-200 bg-white text-slate-900 hover:border-blue-300"}`}>
+              <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-blue-700 ${["bg-lavender", "bg-blush", "bg-peach", "bg-lilac"][i % 4]}`}><Icon className="h-[18px] w-[18px]" aria-hidden="true" /></span>{labelOf(id)}
             </button>
           ))}
         </div>
       </fieldset>
 
       {event && (
-        <section className="card space-y-4 p-4 sm:p-5" aria-labelledby="details-h">
+        <section className="card space-y-4 p-5 sm:p-6" aria-labelledby="details-h">
           <h2 id="details-h" ref={detailsRef} tabIndex={-1} className="text-lg">{t.leDetails}</h2>
           <p className="text-sm text-slate-700">{t.leDetailsWhy}</p>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -193,7 +193,7 @@ export default function LifeEventsPage() {
           {answer.total === 0 && <p className="text-sm">No scheme in the catalogue matches this event{form.state ? " in your state" : ""}. Try another event, or ask in your own words on the Ask page.</p>}
           <ul className="space-y-2">
             {sorted.map((r) => (
-              <li key={r.policy_id} className="card p-4" data-testid="event-scheme">
+              <li key={r.policy_id} className="card p-5" data-testid="event-scheme">
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <h3 className="text-[15px] font-semibold">{r.scheme_name}</h3>
                   <span className={`badge ${BADGE[r.decision]}`}>{DECISION_LABEL[r.decision]}</span>

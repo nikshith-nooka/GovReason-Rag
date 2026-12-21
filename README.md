@@ -187,7 +187,7 @@ hit@1 [75.0%](eval/metrics.json), recall@4 [90.9%](eval/metrics.json) (BM25 alon
 schemes worth checking. Not for: deciding eligibility. Known limits: 44 questions written by an AI assistant and not
 reviewed by the owner; verdict correctness not measured; English keyword matching (Hindi/Telugu questions: hit@1 [10.0%](eval/metrics.json)).
 
-- `apps/web`: Next.js 16 (static export), Tailwind, the Ledger theme (IBM Plex, light/dark/auto).
+- `apps/web`: Next.js 16 (static export), Tailwind, a pastel bento design (Geist, light/dark/auto; issue #31).
 - `apps/web/cloudflare`: the Cloudflare Worker `nikshith-govreason`. It serves the static pages and answers `/api/*`
   with `api.js`, a JavaScript port of the Python API. The catalogue is bundled with the Worker and parsed once when
   an instance starts. `tests/parity.test.ts` runs the port and the Python pipeline (`eval/parity.json`, written by
@@ -330,4 +330,4 @@ Free tier only: Cloudflare Workers (static assets + one Worker). No secrets are 
 ## License and citation
 
 Code: [MIT](LICENSE). Cite with [`CITATION.cff`](CITATION.cff) (Nikshith Nooka, Malla Reddy University).
-`apps/web/public/parliament.jpg`: origin and licence unknown.
+`apps/web/public/parliament.jpg`: origin and licence unknown (no longer shown since the redesign, #31).
