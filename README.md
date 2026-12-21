@@ -24,7 +24,7 @@
 
 | Feature | Where | Notes |
 |---|---|---|
-| Ask a question | `/assistant` | Answer with verdict, rules checked, missing details, documents, sources; type or speak, in English, Hindi or Telugu |
+| Ask a question | `/assistant` | Answer with verdict, rules checked, missing details, documents, sources; type in English, Hindi or Telugu, or speak in English |
 | Life events | `/life-events` | Say what happened ("I lost my job"); our classifier guesses the event in the browser, rules pick the schemes and check your details; one document checklist and a can-these-be-combined table |
 | What if | `/what-if` | Change one detail (income, age, state...) and see which schemes open or close |
 | When the answer is no | Ask, Life events | The failed rule in plain words, a grievance and an RTI draft from fixed templates, links to CPGRAMS and RTI Online (checked by fetching them) |
@@ -58,7 +58,7 @@ pretrained speech model (Whisper tiny, only when you tap Speak) run in your brow
 | Conflict notes, combine table | **Rules (hand-written)** | Five hand-written notes (four about scheme pairs; clause numbers not checked against source documents), plus pairs whose own catalogue text says "not receiving any other..." (may not combine) or "in addition to other schemes" (can combine). Everything else: "Not verified". |
 | Life event from your words | **Model** (ours), with its confidence | TF-IDF character n-grams + logistic regression, trained on 308 AI-written examples, runs in the browser (0.63 MB). Below 40% sure it asks you to pick. Written rules map the event to scheme filters. |
 | Hindi/Telugu questions | **Rules** (word list) | Numbers, digits and key words turned into English before the keyword search; Ask shows how the question was read. |
-| Speech to text | **Model** (pretrained Whisper tiny) | Runs in the browser; text goes into the box for you to check, never sent on its own. |
+| Speech to text | **Model** (pretrained Whisper tiny) | English only; runs in the browser; text goes into the box for you to check, never sent on its own. |
 | `/schemes` page | **Rules in the browser** | 23 well-known schemes with simplified, hand-written criteria; separate from the API catalogue. |
 
 Life-event classifier, scored once on 132 held-out sentences (44 each English, Hindi, Telugu) written before training.
@@ -94,7 +94,7 @@ Speech to text, word error rate on 5 **synthetic** clips per language (macOS tex
 | Whisper tiny (q8), **shipped** | 40.8 MB | 16.2% | 351.6% | 128.6% |
 | Whisper base (q8) | 76.9 MB | 18.9% | 106.5% | 119.0% |
 
-Over 100% means more wrong words than words said: Hindi and Telugu voice is not usable yet, and the page warns.
+Over 100% means more wrong words than words said: Hindi and Telugu voice is not usable yet, so voice input is offered in English only.
 
 The Python code can add wording from an LLM (Ollama, or a Gemini/OpenAI key) and dense retrieval with the pretrained
 `BAAI/bge-small-en-v1.5` encoder. **Neither is deployed**: the live API runs rules + BM25 only, which is the
@@ -278,7 +278,7 @@ are marked (new).
 - (new) **When the answer is no**: the failed rule in plain words, grievance and RTI drafts from fixed templates, and
   links to CPGRAMS and RTI Online (State schemes may need the state's own RTI portal; the page says so).
 - (new) **Hindi and Telugu**: menus and main screens in Hindi and Telugu (machine-written, not reviewed), typed questions
-  through a word list, and voice typing in the browser (good in English, poor in Hindi and Telugu, and the page says so).
+  through a word list, and voice typing in the browser in English only (Hindi and Telugu speech failed our test).
 
 ### Phase 2: next (fits the current free setup)
 
