@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import "@fontsource-variable/ibm-plex-sans";
-import "@fontsource/ibm-plex-mono/400.css";
+import "@fontsource-variable/geist/wght.css";
 import "./globals.css";
 import { AppShell } from "@/components/AppShell";
 import { OnlineStatus } from "@/components/OnlineStatus";
@@ -8,7 +7,7 @@ import { SITE, meta } from "@/lib/pages";
 import { THEME_SCRIPT } from "@/lib/theme";
 
 export const metadata: Metadata = { ...meta("/"), metadataBase: new URL(SITE), manifest: "/manifest.webmanifest", icons: { icon: "/icon.svg" } };
-export const viewport: Viewport = { themeColor: "#f7f7f5" };
+export const viewport: Viewport = { themeColor: "#fbfaf8" };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (

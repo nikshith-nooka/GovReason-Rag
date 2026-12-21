@@ -2,48 +2,62 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Ledger theme. Colours come from tailwind.config.mjs (CSS variables for light and dark). */
+/* Pastel theme (issue #31). Colours come from tailwind.config.mjs (CSS variables for light and dark). */
+
+/* Arial resized to Geist's metrics (@capsizecss/metrics: Geist xWidthAvg 467/1000, ascent 1005, descent -295;
+   Arial 913/2048), so text keeps its size and line breaks when Geist arrives: no layout shift from the font swap. */
+@font-face {
+  font-family: "Geist Fallback";
+  src: local("Arial"), local("ArialMT"), local("Liberation Sans");
+  size-adjust: 104.75%;
+  ascent-override: 95.94%;
+  descent-override: 28.16%;
+  line-gap-override: 0%;
+}
 
 @layer base {
   html {
-    font-family: "IBM Plex Sans Variable", "IBM Plex Sans", system-ui, sans-serif;
+    font-family: "Geist Variable", "Geist Fallback", system-ui, sans-serif;
     -webkit-font-smoothing: antialiased;
     color-scheme: light;
   }
   html.dark { color-scheme: dark; }
   body { @apply bg-slate-50 text-slate-900; line-height: 1.6; font-size: 15px; overflow-x: hidden; }
-  h1, h2, h3, h4, h5, h6 { @apply text-slate-900; font-weight: 650; line-height: 1.2; }
-  ::selection { @apply bg-blue-100 text-slate-900; }
+  h1, h2, h3, h4, h5, h6 { @apply text-slate-900; font-weight: 600; line-height: 1.2; letter-spacing: -0.01em; }
+  ::selection { @apply bg-blue-200 text-slate-900; }
   :focus-visible { @apply outline outline-2 outline-offset-2 outline-blue-600; }
-  /* Numbers in Plex Mono (Ledger rule: mono for numbers only). */
-  .num { font-family: "IBM Plex Mono", ui-monospace, monospace; }
+  /* Numbers line up (tabular figures). */
+  .num { font-variant-numeric: tabular-nums; }
 }
 
 @layer components {
-  .card { @apply bg-white border border-slate-200 rounded-md; }
-  .card-interactive:hover { @apply border-blue-600; }
-  .btn-primary, .btn-jade { @apply inline-flex items-center gap-1.5 rounded-md bg-blue-600 px-4 py-2 text-[13px] font-semibold text-white hover:bg-blue-700; }
-  .btn-ghost { @apply inline-flex items-center gap-1.5 rounded-md border border-slate-300 bg-white px-4 py-2 text-[13px] font-semibold text-slate-900 hover:border-blue-600; }
-  .btn-saffron { @apply inline-flex items-center gap-1.5 rounded-md bg-amber-100 px-4 py-2 text-[13px] font-semibold text-amber-800 hover:bg-amber-200; }
-  .badge { @apply inline-flex items-center gap-1 rounded px-2 py-0.5 text-[11px] font-semibold; }
+  .card { @apply rounded-3xl border border-slate-200 bg-white; }
+  .card-interactive:hover { @apply border-blue-300; }
+  .glass { @apply border border-white/60 bg-white/70 backdrop-blur-xl dark:border-slate-200/60; }
+  /* The gradient pill: same colours in both modes, white text (contrast checked in tests/contrast.test.ts). */
+  .btn-primary, .btn-jade, .btn-grad { @apply inline-flex items-center gap-1.5 rounded-full bg-grad px-5 py-2.5 text-sm font-semibold text-snow shadow-glow transition-[filter,transform] duration-200 hover:brightness-110 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:brightness-100; }
+  .btn-ghost { @apply inline-flex items-center gap-1.5 rounded-full border border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold text-slate-900 transition-colors hover:border-blue-400 hover:bg-blue-50; }
+  .btn-saffron { @apply inline-flex items-center gap-1.5 rounded-full bg-amber-100 px-4 py-2 text-[13px] font-semibold text-amber-800 hover:bg-amber-200; }
+  .chip { @apply inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-[13px] font-medium text-slate-700 transition-colors hover:border-blue-300 hover:bg-blue-50 hover:text-slate-900; }
+  .badge { @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[12px] font-semibold; }
   .badge-forest { @apply bg-blue-600 text-white; }
-  .badge-jade { @apply bg-blue-50 text-blue-700 border border-blue-200; }
-  .badge-saffron { @apply bg-amber-50 text-amber-800 border border-amber-200; }
-  .badge-success { @apply bg-emerald-50 text-emerald-700 border border-emerald-200; }
-  .badge-error { @apply bg-red-50 text-red-700 border border-red-200; }
-  .badge-neutral { @apply bg-slate-100 text-slate-700 border border-slate-200; }
-  .evidence-panel { @apply bg-blue-50 border border-blue-200 rounded-md p-4; }
-  .forest-bar { @apply mb-2 h-[3px] w-8 bg-blue-600; }
-  .result-eligible { @apply bg-emerald-50 border border-emerald-200; }
-  .result-ineligible { @apply bg-red-50 border border-red-200; }
-  .result-conditional { @apply bg-amber-50 border border-amber-200; }
-  .result-unknown { @apply bg-slate-100 border border-slate-200; }
-  .field-label { @apply mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-600; }
-  .field-input { @apply w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-500 focus:border-blue-600 focus:outline-none; }
-  .section-eyebrow { @apply mb-1.5 text-[11px] font-bold uppercase tracking-widest text-blue-700; }
+  .badge-jade { @apply border border-blue-200 bg-blue-50 text-blue-700; }
+  .badge-saffron { @apply border border-amber-200 bg-amber-50 text-amber-800; }
+  .badge-success { @apply border border-emerald-200 bg-emerald-50 text-emerald-700; }
+  .badge-error { @apply border border-red-200 bg-red-50 text-red-700; }
+  .badge-neutral { @apply border border-slate-200 bg-slate-100 text-slate-700; }
+  .evidence-panel { @apply rounded-2xl border border-blue-200 bg-blue-50 p-4; }
+  .forest-bar { @apply mb-2 h-[3px] w-8 rounded-full bg-grad; }
+  .result-eligible { @apply border border-emerald-200 bg-emerald-50; }
+  .result-ineligible { @apply border border-red-200 bg-red-50; }
+  .result-conditional { @apply border border-amber-200 bg-amber-50; }
+  .result-unknown { @apply border border-slate-200 bg-slate-100; }
+  .field-label { @apply mb-1.5 block text-[13px] font-medium text-slate-700; }
+  .field-input { @apply w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 transition-shadow placeholder:text-slate-500 focus:border-blue-600 focus:outline-none focus:ring-4 focus:ring-blue-200/70; }
+  .section-eyebrow { @apply mb-1.5 text-[13px] font-semibold text-blue-700; }
   .divider { @apply m-0 border-0 border-t border-slate-200; }
   .data-table { @apply w-full border-collapse text-[13px]; }
-  .data-table thead th { @apply border-b border-slate-200 bg-slate-100 px-3.5 py-2.5 text-left text-[11px] font-bold uppercase tracking-wide text-slate-600; }
+  .data-table thead th { @apply border-b border-slate-200 bg-slate-100 px-3.5 py-2.5 text-left text-[12px] font-semibold text-slate-600; }
   .data-table tbody td { @apply border-b border-slate-200 px-3.5 py-3 text-slate-900; }
   .data-table tbody tr:last-child td { @apply border-b-0; }
   .timeline-node-active { @apply h-3.5 w-3.5 rounded-full border-2 border-white bg-emerald-600; }
@@ -51,18 +65,74 @@
   .thinking-dot { @apply h-1.5 w-1.5 rounded-full bg-blue-600; animation: thinking-bounce 1.4s ease-in-out infinite; }
   .thinking-dot:nth-child(2) { animation-delay: 0.2s; }
   .thinking-dot:nth-child(3) { animation-delay: 0.4s; }
-  .shadow-xs { box-shadow: 0 1px 2px rgb(0 0 0 / 0.05); }
+  /* A bento card: big radius, thin low-contrast border, pastel wash set by the page. */
+  .bento { @apply relative isolate overflow-hidden rounded-[28px] border border-slate-200/80 bg-white p-6 transition-[transform,box-shadow,border-color] duration-300 ease-out; }
+  .bento:hover { @apply -translate-y-0.5 border-blue-200 shadow-md; }
+  /* The whole card is one link: the title's link stretches over it. Controls inside sit above it (.lift). */
+  .stretch::after { content: ""; position: absolute; inset: 0; border-radius: inherit; z-index: 1; }
+  .lift { position: relative; z-index: 2; }
 }
+
+/* Pastel washes for the bento cards (light and dark versions come from the palette). */
+.wash-peach { background: radial-gradient(120% 85% at 0% 0%, rgb(var(--peach)) 0%, transparent 62%), radial-gradient(90% 70% at 100% 100%, rgb(var(--lavender)) 0%, transparent 60%), rgb(var(--surface)); }
+.wash-lilac { background: radial-gradient(110% 80% at 100% 0%, rgb(var(--lilac)) 0%, transparent 60%), radial-gradient(80% 70% at 0% 100%, rgb(var(--blush)) 0%, transparent 60%), rgb(var(--surface)); }
+.wash-blush { background: radial-gradient(120% 90% at 0% 100%, rgb(var(--blush)) 0%, transparent 62%), radial-gradient(80% 60% at 100% 0%, rgb(var(--peach)) 0%, transparent 60%), rgb(var(--surface)); }
+.wash-lavender { background: radial-gradient(120% 90% at 0% 0%, rgb(var(--lavender)) 0%, transparent 60%), radial-gradient(90% 70% at 100% 100%, rgb(var(--lilac)) 0%, transparent 65%), rgb(var(--surface)); }
+
+/* Ambient light behind the hero: two soft colour fields that drift slowly. Static when motion is reduced. */
+.ambient { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: -1; }
+.ambient::before, .ambient::after {
+  content: ""; position: absolute; width: 75vmax; height: 75vmax; border-radius: 9999px; opacity: 1;
+  will-change: transform;
+}
+.ambient::before {
+  left: -18vmax; top: 22vmax;
+  background: radial-gradient(closest-side, rgb(var(--lilac)), rgb(var(--lavender) / 0.7) 55%, transparent);
+  animation: drift-a 26s ease-in-out infinite alternate;
+}
+.ambient::after {
+  right: -20vmax; top: 12vmax;
+  background: radial-gradient(closest-side, rgb(var(--blush)), rgb(var(--peach) / 0.75) 55%, transparent);
+  animation: drift-b 32s ease-in-out infinite alternate;
+}
+/* Fine grain over the colour fields (an SVG noise tile, about 300 bytes). */
+.grain::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 0; opacity: 0.22; mix-blend-mode: soft-light;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+@keyframes drift-a { to { transform: translate3d(8vmax, -4vmax, 0) scale(1.08); } }
+@keyframes drift-b { to { transform: translate3d(-6vmax, 6vmax, 0) scale(0.94); } }
+
+/* The knowledge visual (home): layered pages over a glowing sphere, joined by thin lines. */
+.orb { background: radial-gradient(circle at 35% 30%, #fff 0%, rgb(var(--lilac)) 22%, #A77FE8 52%, #6A3FCF 78%, #3B2A8A 100%); box-shadow: 0 0 60px 10px rgb(167 127 232 / 0.45), inset -10px -14px 30px rgb(40 20 100 / 0.35); }
+.float-a { animation: float 9s ease-in-out infinite alternate; }
+.float-b { animation: float 11s ease-in-out -3s infinite alternate; }
+.float-c { animation: float 13s ease-in-out -6s infinite alternate; }
+.pulse-soft { animation: pulse-soft 6s ease-in-out infinite; }
+.dash-flow { stroke-dasharray: 4 6; animation: dash 6s linear infinite; }
+@keyframes float { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(0, -8px, 0); } }
+@keyframes pulse-soft { 50% { transform: scale(1.04); filter: brightness(1.08); } }
+@keyframes dash { to { stroke-dashoffset: -60; } }
 
 @keyframes thinking-bounce {
   0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; }
   40% { transform: scale(1); opacity: 1; }
 }
 @keyframes fade-up {
-  from { opacity: 0; transform: translateY(6px); }
+  from { opacity: 0; transform: translateY(8px); }
   to { opacity: 1; transform: translateY(0); }
 }
-.animate-fade-up { animation: fade-up 0.25s ease forwards; }
+.animate-fade-up { animation: fade-up 0.35s cubic-bezier(0.22, 1, 0.36, 1) both; }
+/* One page-load moment on the home page: the bento cards rise in reading order. */
+.rise > * { animation: fade-up 0.7s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.rise > :nth-child(2) { animation-delay: 60ms; } .rise > :nth-child(3) { animation-delay: 120ms; }
+.rise > :nth-child(4) { animation-delay: 180ms; } .rise > :nth-child(5) { animation-delay: 240ms; }
+.rise > :nth-child(6) { animation-delay: 300ms; } .rise > :nth-child(7) { animation-delay: 360ms; }
+.rise > :nth-child(8) { animation-delay: 420ms; }
+@keyframes shimmer { to { background-position: -200% 0; } }
+.skeleton { background: linear-gradient(90deg, rgb(var(--neutral-100)) 0%, rgb(var(--accent-100)) 50%, rgb(var(--neutral-100)) 100%); background-size: 200% 100%; animation: shimmer 1.6s linear infinite; }
+
 @media (prefers-reduced-motion: reduce) {
-  .animate-fade-up, .thinking-dot { animation: none; }
+  .animate-fade-up, .rise > *, .thinking-dot, .ambient::before, .ambient::after, .float-a, .float-b, .float-c, .pulse-soft, .dash-flow, .skeleton { animation: none !important; }
+  .bento, .bento:hover { transform: none; transition: none; }
 }

@@ -10,7 +10,7 @@ const media = () => window.matchMedia("(prefers-color-scheme: dark)");
 export function applyTheme(choice: Choice) {
   const dark = choice === "dark" || (choice === "system" && media().matches);
   document.documentElement.classList.toggle("dark", dark);
-  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", dark ? "#111317" : "#f7f7f5");
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", dark ? "#121016" : "#fbfaf8");
 }
 
 /** Runs before the page paints (inline in <head>), so there is no flash of the wrong theme. */
@@ -32,11 +32,11 @@ export function ThemeToggle() {
   }, [choice]);
   const opts: [Choice, string, typeof Sun][] = [["system", "Auto", Monitor], ["light", "Light", Sun], ["dark", "Dark", Moon]];
   return (
-    <div role="radiogroup" aria-label="Theme" className="inline-flex rounded-md border border-slate-200 bg-slate-100 p-0.5">
+    <div role="radiogroup" aria-label="Theme" className="inline-flex rounded-full border border-slate-200 bg-slate-100/80 p-0.5">
       {opts.map(([c, label, Icon]) => (
         <button key={c} type="button" role="radio" aria-checked={choice === c} title={label} onClick={() => pick(c)}
-          className={`flex items-center gap-1 rounded px-2 py-1 text-xs font-semibold ${choice === c ? "bg-white text-slate-900 shadow-xs" : "text-slate-600 hover:text-slate-900"}`}>
-          <Icon className="h-3.5 w-3.5" aria-hidden="true" /><span className="hidden sm:inline">{label}</span>
+          className={`flex min-h-7 items-center gap-1 rounded-full px-2 py-1 text-xs font-semibold transition-colors ${choice === c ? "bg-white text-slate-900 shadow-xs" : "text-slate-600 hover:text-slate-900"}`}>
+          <Icon className="h-3.5 w-3.5" aria-hidden="true" /><span className="hidden xl:inline">{label}</span>
         </button>
       ))}
     </div>
