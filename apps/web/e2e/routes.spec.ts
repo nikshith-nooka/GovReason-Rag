@@ -45,6 +45,21 @@ for (const path of ['/', '/assistant']) {
   });
 }
 
+// A browser that supports paint timing but never reports the first paint (WebKit has been seen to) still starts the app.
+test('the app starts within 2 s even if the first paint is never reported', async ({ page }) => {
+  await page.addInitScript(() => {
+    const Real = window.PerformanceObserver;
+    class Silent { observe() {} disconnect() {} takeRecords() { return []; } static get supportedEntryTypes() { return Real.supportedEntryTypes; } }
+    (window as any).PerformanceObserver = Silent;
+  });
+  const start = Date.now();
+  await page.goto('/assistant');
+  await expect(page.locator('html')).toHaveClass(/fonts-ready/);
+  const took = Date.now() - start;
+  expect(took).toBeGreaterThan(1_400); // the stub worked: the 1.5 s timer started the app, not the paint
+  expect(took).toBeLessThan(2_500);
+});
+
 test('menu links change the address', async ({ page }) => {
   await page.goto('/dashboard');
   const menu = page.getByRole('button', { name: 'Open navigation menu' });
