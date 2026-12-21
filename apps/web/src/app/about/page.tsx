@@ -6,13 +6,14 @@ const pct = (x: number | null) => (x === null ? "n/a" : `${(x * 100).toFixed(1)}
 const R = metrics.retrievers as Record<string, { hit_at_1: number; recall_at_4: number; hit_at_10: number; mrr_at_10: number; ms_per_query: number }>;
 const NAMES: Record<string, string> = {
   keyword: "Keyword overlap (baseline)",
-  bm25: "BM25 (shipped)",
+  bm25: "BM25 alone (shipped until 21 Dec 2026)",
+  bm25_state: "BM25, other states' schemes dropped when your state is known (shipped)",
   dense: "BGE-small encoder only (pretrained, not shipped)",
   hybrid: "BM25 + BGE-small, rank fusion (not shipped)",
 };
 
 const SOURCES = [
-  ["Finding schemes for a question", "Retrieval", "BM25 keyword search over each scheme's name, department, target group and myScheme summary. A scheme named in the question (PMAY, PM-KISAN, PM-JAY, TS ePASS) is put first by a written pattern."],
+  ["Finding schemes for a question", "Retrieval", "BM25 keyword search over each scheme's name, department, target group and myScheme summary. When your state is known (from your details or a state named in the question), schemes of other states are dropped; all-India schemes stay. A scheme named in the question (PMAY, PM-KISAN, PM-JAY, TS ePASS) is put first by a written pattern."],
   ["Reading age, income, state and so on from your text", "Rules", "Written patterns (regular expressions). A detail they do not find stays unknown."],
   ["The verdict", "Rules", "Each stored rule compares one detail with one threshold. A missing detail gives \"More information needed\"."],
   ["The summary sentence", "Rules (templates)", "Fixed sentences filled in from the rule results. No language model is used on this site."],

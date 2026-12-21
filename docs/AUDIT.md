@@ -123,3 +123,20 @@ contrast; typecheck + npm audit + unit tests + build; Playwright 1.66.0 e2e on t
   with status 200; body background `rgb(247, 247, 245)` light and `rgb(17, 19, 23)` dark. The only console error across all
   screens is the 404 document itself on the not-found page.
 - `npx wrangler@4 deployments list --name nikshith-govreason` message = `commit <HEAD>` (checked at report time).
+
+## State filter in ranking (21 December 2026)
+
+Bug: ranking ignored the user's state. "Karnataka widows pension" returned "Pension To Widows And Destitute Women-Chandigarh" first.
+Fix (Python `pipeline._retrieve`, Worker `retrieve`): when the state is known (citizen's state, else the first state named in
+the question), BM25's top 50 is filtered to that state's schemes plus all-India and multi-state ones, then the top 4 are kept.
+Re-run of `eval/score.py` (same 44 questions, still not reviewed by the owner):
+
+| | Before (`ce482c8`, bm25) | After (bm25_state) |
+|---|---|---|
+| Retrieval hit@1 | 65.9% | 75.0% |
+| Retrieval recall@4 | 88.6% | 90.9% |
+| Retrieval MRR@10 | 0.753 | 0.829 |
+| Pipeline citation correct (186) | 93.5% | 91.9% |
+
+Most questions name the state of their gold record, so this set favours the filter. Citation correctness fell 1.6 points
+because more answers now include schemes whose only citation is the National Portal home page.

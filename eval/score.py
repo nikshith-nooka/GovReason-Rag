@@ -5,7 +5,9 @@ Scores retrieval and answers on eval/questions.json and writes eval/metrics.json
 
 Retrievers compared (same corpus text the API indexes):
   keyword  - counts how many query words (stopwords removed) occur in a scheme record. Simple baseline.
-  bm25     - BM25 alone (services/retrieval/bm25.py).
+  bm25     - BM25 alone (services/retrieval/bm25.py). Shipped until 21 Dec 2026.
+  bm25_state - BM25, then schemes of a different single state dropped when the state is known (the citizen's
+             state, else a state named in the question): pipeline._retrieve. Shipped from 21 Dec 2026.
   dense    - pretrained BAAI/bge-small-en-v1.5 encoder alone, cosine similarity. Needs sentence-transformers.
   hybrid   - BM25 + dense with Reciprocal Rank Fusion: what the API ships when the encoder is installed.
 Then the full pipeline (pipeline.run) is scored: which schemes the answer is about, its citations, and its summary.
@@ -66,6 +68,7 @@ def main():
     runs = {
         "keyword": lambda q: keyword_rank(pipe, q, DEPTH),
         "bm25": lambda q: [d["id"] for d, _ in r.bm25.retrieve(q, top_k=DEPTH)],
+        "bm25_state": lambda q: pipe._retrieve(q, pipe.extract_context_and_intent(q)[1], top_k=DEPTH),
     }
     try:  # the encoder comparison runs only where sentence-transformers is installed
         from packages.config.llm_provider import SentenceTransformersEmbeddingProvider
@@ -136,8 +139,9 @@ def main():
             "records_citing_portal_home": sum(any(c.get("url", "").rstrip("/") == "https://www.india.gov.in" for c in s.get("citations", [])) for s in pipe.schemes),
         },
         "parity_cases": len(json.load(open(os.path.join(ROOT, "eval", "parity.json")))["cases"]),
-        "shipped_retriever": "bm25",
-        "shipped_reason": "BM25 + BGE-small (hybrid) did not beat BM25 alone on this set (recall@4 lower, hit@1 and MRR slightly higher, within one or two questions), so the deployed API runs BM25 only: smaller image, faster cold start.",
+        "shipped_retriever": "bm25_state",
+        "shipped_reason": "BM25 + BGE-small (hybrid) did not beat BM25 alone on this set (recall@4 lower, hit@1 and MRR slightly higher, within one or two questions), so the deployed API runs BM25 only: smaller image, faster cold start. Since 21 Dec 2026 it drops schemes of another state when the state is known (bm25_state), because a Karnataka widows' pension question got a Chandigarh scheme first.",
+        "pipeline_before_state_filter": {"commit": "ce482c8", "answer_hit_at_1": 0.6591, "answer_recall_at_4": 0.8864, "citations_checked": 186, "citation_correct": 0.9355, "answers_citing_gold_scheme": 0.8864},
         "pipeline": {
             **{f"answer_{k}": v for k, v in ranking_metrics(answered_ranks).items() if k in ("hit_at_1", f"recall_at_{K}")},
             "citations_checked": cit_total,

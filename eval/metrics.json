@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-20",
+ "generated": "2026-12-21",
  "questions": 44,
  "question_set": "eval/questions.json (44 questions, written 2026-12-20 before scoring; see its header)",
  "k": 4,
@@ -10,28 +10,35 @@
    "recall_at_4": 0.8409,
    "hit_at_10": 0.9091,
    "mrr_at_10": 0.7484,
-   "ms_per_query": 6.8
+   "ms_per_query": 9.9
   },
   "bm25": {
    "hit_at_1": 0.6591,
    "recall_at_4": 0.8864,
    "hit_at_10": 0.9545,
    "mrr_at_10": 0.7527,
-   "ms_per_query": 14.8
+   "ms_per_query": 24.2
+  },
+  "bm25_state": {
+   "hit_at_1": 0.75,
+   "recall_at_4": 0.9091,
+   "hit_at_10": 0.9773,
+   "mrr_at_10": 0.8294,
+   "ms_per_query": 22.4
   },
   "dense": {
    "hit_at_1": 0.6364,
    "recall_at_4": 0.7955,
    "hit_at_10": 0.8636,
    "mrr_at_10": 0.7214,
-   "ms_per_query": 26.6
+   "ms_per_query": 29.4
   },
   "hybrid": {
    "hit_at_1": 0.6818,
    "recall_at_4": 0.8636,
    "hit_at_10": 0.9091,
    "mrr_at_10": 0.7597,
-   "ms_per_query": 26.7
+   "ms_per_query": 43.6
   }
  },
  "catalogue": {
@@ -39,15 +46,23 @@
   "versions_with_placeholder_date": 4868,
   "records_citing_portal_home": 134
  },
- "parity_cases": 64,
- "shipped_retriever": "bm25",
- "shipped_reason": "BM25 + BGE-small (hybrid) did not beat BM25 alone on this set (recall@4 lower, hit@1 and MRR slightly higher, within one or two questions), so the deployed API runs BM25 only: smaller image, faster cold start.",
- "pipeline": {
+ "parity_cases": 68,
+ "shipped_retriever": "bm25_state",
+ "shipped_reason": "BM25 + BGE-small (hybrid) did not beat BM25 alone on this set (recall@4 lower, hit@1 and MRR slightly higher, within one or two questions), so the deployed API runs BM25 only: smaller image, faster cold start. Since 21 Dec 2026 it drops schemes of another state when the state is known (bm25_state), because a Karnataka widows' pension question got a Chandigarh scheme first.",
+ "pipeline_before_state_filter": {
+  "commit": "ce482c8",
   "answer_hit_at_1": 0.6591,
   "answer_recall_at_4": 0.8864,
   "citations_checked": 186,
   "citation_correct": 0.9355,
-  "answers_citing_gold_scheme": 0.8864,
+  "answers_citing_gold_scheme": 0.8864
+ },
+ "pipeline": {
+  "answer_hit_at_1": 0.75,
+  "answer_recall_at_4": 0.9091,
+  "citations_checked": 186,
+  "citation_correct": 0.9194,
+  "answers_citing_gold_scheme": 0.9091,
   "faithful_summaries": 1.0,
   "unfaithful": []
  },
@@ -61,6 +76,7 @@
    "gold": "YIPB",
    "keyword": 0,
    "bm25": 0,
+   "bm25_state": 0,
    "dense": 0,
    "hybrid": 0,
    "answer_schemes": [
@@ -75,13 +91,14 @@
    "gold": "CMST-ACGTNP",
    "keyword": 0,
    "bm25": 0,
+   "bm25_state": 0,
    "dense": 0,
    "hybrid": 0,
    "answer_schemes": [
     "CMST-ACGTNP",
     "ASYADCF",
-    "SOEFATNDP",
-    "SOETYA"
+    "CMAT-AP",
+    "GESFOI"
    ],
    "verdict": "INSUFFICIENT_INFORMATION"
   },
@@ -89,6 +106,7 @@
    "gold": "SS-WEST-BENGAL",
    "keyword": 6,
    "bm25": 2,
+   "bm25_state": 2,
    "dense": 7,
    "hybrid": 1,
    "answer_schemes": [
@@ -105,6 +123,7 @@
    "gold": "CSHHP",
    "keyword": 2,
    "bm25": 0,
+   "bm25_state": 0,
    "dense": 0,
    "hybrid": 0,
    "answer_schemes": [
@@ -119,13 +138,14 @@
    "gold": "MAJAJUY",
    "keyword": null,
    "bm25": null,
+   "bm25_state": null,
    "dense": null,
    "hybrid": null,
    "answer_schemes": [
-    "MABVS",
-    "RCMRF-MH",
-    "CHSIPNI",
-    "CMHS"
+    "CMNSY",
+    "CMDES",
+    "CMKUY",
+    "CMBCCAY"
    ],
    "verdict": "INSUFFICIENT_INFORMATION"
   },
@@ -133,13 +153,14 @@
    "gold": "OSCSTE-MESIFAI-SA-MSME",
    "keyword": 0,
    "bm25": 0,
+   "bm25_state": 0,
    "dense": 0,
    "hybrid": 0,
    "answer_schemes": [
     "OSCSTE-MESIFAI-SA-MSME",
     "OE-MESIFAI-SA-MSME",
-    "DBRASA",
-    "GSBLBLA"
+    "AUSCSTPAA",
+    "SASCSTE"
    ],
    "verdict": "INSUFFICIENT_INFORMATION"
   },
@@ -147,13 +168,14 @@
    "gold": "SVEORT",
    "keyword": 0,
    "bm25": 0,
+   "bm25_state": 0,
    "dense": 0,
    "hybrid": 0,
    "answer_schemes": [
     "SVEORT",
     "CASPRESCS",
-    "CMACS",
-    "FPRTUK"
+    "CHSJGNE",
+    "MoMA_NAYA_SAVERA"
    ],
    "verdict": "INSUFFICIENT_INFORMATION"
   },
@@ -161,13 +183,14 @@
    "gold": "MASABSN",
    "keyword": 0,
    "bm25": 0,
+   "bm25_state": 0,
    "dense": 1,
    "hybrid": 0,
    "answer_schemes": [
     "MASABSN",
     "JSSKMP",
-    "HIMCARE",
-    "HC-UABOCWWB"
+    "FESS",
+    "BSYMP"
    ],
    "verdict": "INSUFFICIENT_INFORMATION"
   },
@@ -175,13 +198,14 @@
    "gold": "IGIS",
    "keyword": 0,
    "bm25": 4,
+   "bm25_state": 0,
    "dense": 0,
    "hybrid": 1,
    "answer_schemes": [
-    "RAMPRWAF",
-    "PEACEIFIEAR",
-    "AEWC-MESIFAI-VI",
-    "IPSACESW"
+    "IGIS",
+    "NECA",
+    "NREFHRDNRE",
+    "SECOII"
    ],
    "verdict": "INSUFFICIENT_INFORMATION"
   },
@@ -189,6 +213,7 @@
    "gold": "TECIS",
    "keyword": 6,
    "bm25": 2,
+   "bm25_state": 2,
    "dense": 1,
    "hybrid": 1,
    "answer_schemes": [
@@ -203,6 +228,7 @@
    "gold": "MoPNG_CGD_PNG",
    "keyword": 0,
    "bm25": 0,
+   "bm25_state": 0,
    "dense": 0,
    "hybrid": 0,
    "answer_schemes": [
@@ -217,13 +243,14 @@
    "gold": "WSES",
    "keyword": 0,
    "bm25": 0,
+   "bm25_state": 0,
    "dense": 0,
    "hybrid": 0,
    "answer_schemes": [
     "WSES",
     "WDENP",
-    "SPSHS",
-    "GIASPFAMMWSHG"
+    "JDS",
+    "NDFADC"
    ],
    "verdict": "INSUFFICIENT_INFORMATION"
   },
@@ -231,13 +258,14 @@
    "gold": "AGMSMECISSS",
    "keyword": 0,
    "bm25": 1,
+   "bm25_state": 1,
    "dense": null,
    "hybrid": 6,
    "answer_schemes": [
     "SAMSMEISSS",
     "AGMSMECISSS",
-    "ISMPSISTL",
-    "IPSAIS"
+    "BAUUYISSS",
+    "SAMSMEIS"
    ],
    "verdict": "INSUFFICIENT_INFORMATION"
   },
@@ -245,13 +273,14 @@
    "gold": "WIFATFD",
    "keyword": 0,
    "bm25": 0,
+   "bm25_state": 0,
    "dense": 0,
    "hybrid": 0,
    "answer_schemes": [
     "WIFATFD",
     "MBPYU",
-    "DIBAFC",
-    "AHLFSCTY"
+    "AHLFSCTY",
+    "PM_POSHAN_MIDDAY"
    ],
    "verdict": "INSUFFICIENT_INFORMATION"
   },
@@ -259,13 +288,14 @@
    "gold": "FASUOFUG",
    "keyword": 0,
    "bm25": 3,
+   "bm25_state": 0,
    "dense": 0,
    "hybrid": 0,
    "answer_schemes": [
-    "GSPAA-DFWASAOFBC",
-    "SCFKIKAOFHR",
-    "PMMSYCRMHR",
-    "FASUOFUG"
+    "FASUOFUG",
+    "TRS-GOA",
+    "SIB",
+    "CG-UBASNFIHBE"
    ],
    "verdict": "INSUFFICIENT_INFORMATION"
   },
@@ -273,13 +303,14 @@
    "gold": "SSNTDNTTV",
    "keyword": 2,
    "bm25": 3,
+   "bm25_state": 2,
    "dense": 1,
    "hybrid": 2,
    "answer_schemes": [
     "SSEBCTV",
-    "SSCDNNSN",
     "SSMCTVC",
-    "SSNTDNTTV"
+    "SSNTDNTTV",
+    "SSSEBCTV"
    ],
    "verdict": "INSUFFICIENT_INFORMATION"
   },
@@ -287,13 +318,14 @@
    "gold": "ALADSS",
    "keyword": 0,
    "bm25": 0,
+   "bm25_state": 0,
    "dense": 0,
    "hybrid": 0,
    "answer_schemes": [
     "ALADSS",
-    "DA-60ADA",
-    "PALOADBOCW",
-    "IGNDPSCHH"
+    "IGNDPSCHH",
+    "PDP",
+    "IGNOAPSCH"
    ],
    "verdict": "INSUFFICIENT_INFORMATION"
   },
@@ -301,13 +333,14 @@
    "gold": "MEBVY",
    "keyword": 0,
    "bm25": 0,
+   "bm25_state": 0,
    "dense": null,
    "hybrid": 4,
    "answer_schemes": [
     "MEBVY",
-    "SFIPCSOM",
-    "SFIPCS",
-    "SFIPCSOMC",
+    "FAE",
+    "APCCAP",
+    "PHM",
     "PM_KISAN"
    ],
    "verdict": "INSUFFICIENT_INFORMATION"
@@ -316,13 +349,14 @@
    "gold": "IPASLMUMTP",
    "keyword": 0,
    "bm25": 0,
+   "bm25_state": 0,
    "dense": 0,
    "hybrid": 0,
    "answer_schemes": [
     "IPASLMUMTP",
     "ASETPDNUA",
     "CISEESDSHRHH",
-    "MTDIP"
+    "CISENHMRSC"
    ],
    "verdict": "INSUFFICIENT_INFORMATION"
   },
@@ -330,13 +364,14 @@
    "gold": "FSR",
    "keyword": 2,
    "bm25": 3,
+   "bm25_state": 1,
    "dense": 3,
    "hybrid": 3,
    "answer_schemes": [
     "MSS",
-    "AISPMIS",
-    "DSUK",
     "FSR",
+    "MoA_PMKSY_PDMC",
+    "KY",
     "PM_KISAN"
    ],
    "verdict": "INSUFFICIENT_INFORMATION"
@@ -345,13 +380,14 @@
    "gold": "SBSGGVN",
    "keyword": 6,
    "bm25": 5,
+   "bm25_state": 4,
    "dense": null,
    "hybrid": null,
    "answer_schemes": [
     "MSGGVN",
     "LFCPT",
-    "EAPFDAP",
-    "NSSGGVN"
+    "NSSGGVN",
+    "NEWAKANKSHAGGVN"
    ],
    "verdict": "INSUFFICIENT_INFORMATION"
   },
@@ -359,6 +395,7 @@
    "gold": "SSUCE",
    "keyword": 0,
    "bm25": 0,
+   "bm25_state": 0,
    "dense": 0,
    "hybrid": 0,
    "answer_schemes": [
@@ -373,13 +410,14 @@
    "gold": "JJMHGJYUK",
    "keyword": 1,
    "bm25": 1,
+   "bm25_state": 1,
    "dense": 5,
    "hybrid": 3,
    "answer_schemes": [
     "JAL_JEEVAN_MISSION",
     "JJMHGJYUK",
-    "TWS",
-    "JJM"
+    "JJM",
+    "WCBPLPFRUAUK"
    ],
    "verdict": "INSUFFICIENT_INFORMATION"
   },
@@ -387,13 +425,14 @@
    "gold": "IGNVPYRR",
    "keyword": null,
    "bm25": null,
+   "bm25_state": 7,
    "dense": null,
    "hybrid": null,
    "answer_schemes": [
     "NSAP_IGNWPS",
-    "IGNWPSMP",
-    "IGNWPSCHH",
-    "WPHBOCWWB"
+    "WBEDRJ",
+    "MVSPY",
+    "IGNWPS"
    ],
    "verdict": "INSUFFICIENT_INFORMATION"
   },
@@ -401,13 +440,14 @@
    "gold": "FCSCGSSSIXSSY",
    "keyword": 0,
    "bm25": 0,
+   "bm25_state": 0,
    "dense": 0,
    "hybrid": 0,
    "answer_schemes": [
     "FCSCGSSSIXSSY",
-    "FBDS",
-    "PGCECYCLEUK",
-    "TASCS12S"
+    "TASCS12S",
+    "SSYEBC",
+    "PTASCSSS1112SS"
    ],
    "verdict": "INSUFFICIENT_INFORMATION"
   },
@@ -415,13 +455,14 @@
    "gold": "SEBWODAP",
    "keyword": 0,
    "bm25": 0,
+   "bm25_state": 0,
    "dense": 0,
    "hybrid": 0,
    "answer_schemes": [
     "SEBWODAP",
     "FTTHIP",
-    "ASYF1HVIDSSTITI",
-    "SPFHAVIP"
+    "SPFHAVIP",
+    "MATNPMSAHIP"
    ],
    "verdict": "INSUFFICIENT_INFORMATION"
   },
@@ -429,6 +470,7 @@
    "gold": "CEGSSC",
    "keyword": 3,
    "bm25": 1,
+   "bm25_state": 1,
    "dense": 0,
    "hybrid": 0,
    "answer_schemes": [
@@ -443,13 +485,14 @@
    "gold": "ISS2008",
    "keyword": 0,
    "bm25": 0,
+   "bm25_state": 0,
    "dense": 1,
    "hybrid": 0,
    "answer_schemes": [
     "ISS2008",
-    "BIS",
     "PPIMSES",
-    "AGMSMECISMS"
+    "PMEGP",
+    "ISEC"
    ],
    "verdict": "INSUFFICIENT_INFORMATION"
   },
@@ -457,6 +500,7 @@
    "gold": "DSLAS",
    "keyword": 0,
    "bm25": 0,
+   "bm25_state": 0,
    "dense": 0,
    "hybrid": 0,
    "answer_schemes": [
@@ -471,13 +515,14 @@
    "gold": "SSWPS",
    "keyword": 0,
    "bm25": 0,
+   "bm25_state": 0,
    "dense": 0,
    "hybrid": 0,
    "answer_schemes": [
     "SSWPS",
-    "CSPBLISUK",
-    "PM-KUSUMUK",
     "SWHSDS",
+    "SIC",
+    "SSFSCHR",
     "PM_KISAN"
    ],
    "verdict": "INSUFFICIENT_INFORMATION"
@@ -486,6 +531,7 @@
    "gold": "INSPIRE-F",
    "keyword": null,
    "bm25": 5,
+   "bm25_state": 5,
    "dense": 4,
    "hybrid": 3,
    "answer_schemes": [
@@ -500,13 +546,14 @@
    "gold": "IGNDPSM",
    "keyword": null,
    "bm25": 0,
+   "bm25_state": 0,
    "dense": 0,
    "hybrid": 0,
    "answer_schemes": [
     "IGNDPSM",
     "NSAP_IGNDPS",
-    "DPFTCW",
-    "DP-F"
+    "IGOAPSM",
+    "IGNWPSM"
    ],
    "verdict": "INSUFFICIENT_INFORMATION"
   },
@@ -514,6 +561,7 @@
    "gold": "EAFMAEC",
    "keyword": 3,
    "bm25": 0,
+   "bm25_state": 0,
    "dense": 1,
    "hybrid": 0,
    "answer_schemes": [
@@ -528,6 +576,7 @@
    "gold": "ANIADWS",
    "keyword": 0,
    "bm25": 0,
+   "bm25_state": 0,
    "dense": 0,
    "hybrid": 0,
    "answer_schemes": [
@@ -542,6 +591,7 @@
    "gold": "ASYCOE",
    "keyword": 0,
    "bm25": 0,
+   "bm25_state": 0,
    "dense": 0,
    "hybrid": 0,
    "answer_schemes": [
@@ -556,13 +606,14 @@
    "gold": "IWES",
    "keyword": 0,
    "bm25": 0,
+   "bm25_state": 0,
    "dense": 0,
    "hybrid": 0,
    "answer_schemes": [
     "IWES",
-    "MDSA-MESIFAI-VI",
     "CCS-GOA",
-    "TGSIEIS"
+    "TGSIEIS",
+    "GSFIICPS"
    ],
    "verdict": "INSUFFICIENT_INFORMATION"
   },
@@ -570,13 +621,14 @@
    "gold": "SFSOMGOSB",
    "keyword": 0,
    "bm25": 0,
+   "bm25_state": 0,
    "dense": 0,
    "hybrid": 0,
    "answer_schemes": [
     "SFSOMGOSB",
-    "MPDS",
     "EEBDSRS",
-    "GIS"
+    "GIS",
+    "GUSGBL"
    ],
    "verdict": "INSUFFICIENT_INFORMATION"
   },
@@ -584,6 +636,7 @@
    "gold": "CBSP-STC",
    "keyword": 0,
    "bm25": 0,
+   "bm25_state": 0,
    "dense": 0,
    "hybrid": 0,
    "answer_schemes": [
@@ -598,13 +651,14 @@
    "gold": "GSCIMS",
    "keyword": 0,
    "bm25": 0,
+   "bm25_state": 0,
    "dense": 0,
    "hybrid": 0,
    "answer_schemes": [
     "GSCIMS",
-    "ATPM",
     "GTBPSS",
-    "GSVSPS"
+    "SSS-GOA",
+    "ESS-2017"
    ],
    "verdict": "INSUFFICIENT_INFORMATION"
   },
@@ -612,13 +666,14 @@
    "gold": "BHAUSAHEB-FUNDKAR-HORTICULTURE-P",
    "keyword": 1,
    "bm25": 2,
+   "bm25_state": 0,
    "dense": null,
    "hybrid": null,
    "answer_schemes": [
-    "ANPYAP",
-    "APFEFCC",
     "BHAUSAHEB-FUNDKAR-HORTICULTURE-P",
-    "RRSDMSMECPU",
+    "PMTAISPTTSHGOSC",
+    "TDPSPDSTGMISG",
+    "CHIEF-MINISTER-SUSTAINABLE-AGRIC",
     "PM_KISAN"
    ],
    "verdict": "INSUFFICIENT_INFORMATION"
@@ -627,6 +682,7 @@
    "gold": "EICCCPSRTCCTD",
    "keyword": 0,
    "bm25": 0,
+   "bm25_state": 0,
    "dense": 0,
    "hybrid": 0,
    "answer_schemes": [
@@ -641,6 +697,7 @@
    "gold": "JRFRAFN",
    "keyword": 0,
    "bm25": 0,
+   "bm25_state": 0,
    "dense": 1,
    "hybrid": 1,
    "answer_schemes": [
@@ -657,13 +714,14 @@
    "gold": "APSPMSS",
    "keyword": 0,
    "bm25": 2,
+   "bm25_state": 0,
    "dense": 0,
    "hybrid": 0,
    "answer_schemes": [
-    "SVPMSS",
-    "PMATCS",
     "APSPMSS",
-    "PMSC",
+    "POST-DIS",
+    "APMSOEBCS",
+    "MoMA_BEGUM_HAZRAT",
     "TS_EPASS_POSTMETRIC",
     "NSP_CSSS"
    ],
@@ -673,6 +731,7 @@
    "gold": "NHDPCCWMS",
    "keyword": 0,
    "bm25": 0,
+   "bm25_state": 0,
    "dense": 0,
    "hybrid": 0,
    "answer_schemes": [

@@ -107,6 +107,11 @@ export function createApi(raw) {
   const stateRe = stateNames.size
     ? new RegExp(String.raw`\b(?:in|from|of)\s+(?:urban\s+|rural\s+|coastal\s+)?(` + [...stateNames.keys()].sort((a, b) => b.length - a.length).map(esc).join('|') + String.raw`)\b`)
     : null;
+  // Any mention of a state, longest name first (ranking only; see retrieve)
+  const stateMentionRe = stateNames.size
+    ? new RegExp(String.raw`\b(` + [...stateNames.keys()].sort((a, b) => b.length - a.length).map(esc).join('|') + String.raw`)\b`)
+    : null;
+  const areaOf = new Map(schemes.map(s => [s.id, (s.jurisdiction || '').replace(/\s*\(.*/s, '').trim()]));
 
   // BM25 index (services/retrieval/bm25.py)
   const tokenize = t => (t.match(/[\p{L}\p{N}_]+/gu) || []).map(w => w.toLowerCase());
@@ -136,6 +141,19 @@ export function createApi(raw) {
     }
     out.sort((x, y) => y[1] - x[1]);
     return out.slice(0, topK);
+  }
+
+  // GovReasonRAGPipeline.ranking_state / _retrieve: BM25 top 4 after dropping schemes of a different single state
+  // when the state is known (the citizen's state, else the first state named in the query).
+  function rankingState(query, ctx) {
+    if (ctx.state) return stateNames.get(ctx.state.trim().toLowerCase()) ?? null;
+    const m = stateMentionRe && query.toLowerCase().match(stateMentionRe);
+    return m ? stateNames.get(m[1]) : null;
+  }
+  function retrieve(query, ctx, topK = 4) {
+    const state = rankingState(query, ctx);
+    if (!state) return bm25(query, topK).map(([id]) => id);
+    return bm25(query, 50).map(([id]) => id).filter(id => !stateNames.has(areaOf.get(id).toLowerCase()) || areaOf.get(id) === state).slice(0, topK);
   }
 
   function schemeRules(s) {
@@ -300,7 +318,7 @@ export function createApi(raw) {
   function run(query, provided = null, policyIds = null) {
     const [intent, ctx] = extract(query, provided);
     const q = query.toLowerCase();
-    const retrieved = policyIds ? [] : bm25(query, 8).slice(0, 4).map(([id]) => id);
+    const retrieved = policyIds ? [] : retrieve(query, ctx);
     const named = NAMED.filter(([, re]) => re.test(q)).map(([id]) => id);
     const topical = TOPICAL.filter(([, re]) => re.test(q)).map(([id]) => id);
     const targets = policyIds || [...new Set([...named, ...retrieved, ...topical])].filter(id => byId.has(id));
@@ -490,5 +508,5 @@ export function createApi(raw) {
     throw new HttpError(404, 'Not Found');
   }
 
-  return { handle, run, eligibility, bm25, extract, health };
+  return { handle, run, eligibility, bm25, retrieve, extract, health };
 }

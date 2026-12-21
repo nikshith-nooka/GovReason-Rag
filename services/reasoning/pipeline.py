@@ -61,6 +61,10 @@ class GovReasonRAGPipeline:
         # State names used by the catalogue, for reading "from <state>" in a query
         areas = {re.sub(r"\s*\(.*", "", s.get("jurisdiction") or "").strip() for s in self.schemes}
         self.state_names = {a.lower(): a for a in areas if a and "States" not in a and not a.startswith("All India")}
+        # Any mention of a state, longest name first (for ranking only; see _retrieve)
+        self.state_mention_re = re.compile(
+            r"\b(" + "|".join(re.escape(n) for n in sorted(self.state_names, key=len, reverse=True)) + r")\b"
+        ) if self.state_names else None
 
         # Build corpus for hybrid retrieval
         corpus = []
@@ -71,6 +75,7 @@ class GovReasonRAGPipeline:
                 "text": f"{s['name']}. Department: {s['department']}. Target: {s['target_group']}. Benefits: {s['benefits']}. Jurisdiction: {s['jurisdiction']}."
             })
         self.retriever = HybridRetriever(corpus)
+        self.area_of = {s["id"]: re.sub(r"\s*\(.*", "", s.get("jurisdiction") or "", flags=re.S).strip() for s in self.schemes}
 
     def extract_context_and_intent(self, query: str, provided_context: Optional[CitizenContext] = None) -> Tuple[IntentType, CitizenContext]:
         # Details given in the structured context always win over words in the query.
@@ -201,6 +206,28 @@ class GovReasonRAGPipeline:
         matches.sort(key=lambda s: (not criteria_encoded(s), -len(s["rules"])))
         return [s["id"] for s in matches[:limit]]
 
+    def ranking_state(self, query: str, context: CitizenContext) -> Optional[str]:
+        """The state the answer is for: the citizen's state, else the first state named anywhere in the query."""
+        if context.state:
+            return self.state_names.get(context.state.strip().lower())
+        m = self.state_mention_re.search(query.lower()) if self.state_mention_re else None
+        return self.state_names[m.group(1)] if m else None
+
+    def _retrieve(self, query: str, context: CitizenContext, top_k: int = 4) -> List[str]:
+        """BM25 top 4, after dropping schemes of a different single state when the state is known.
+        All-India and multi-state schemes are kept. A Karnataka question no longer gets a Chandigarh scheme first."""
+        state = self.ranking_state(query, context)
+        if not state:
+            return [item["doc"]["id"] for item in self.retriever.retrieve_hybrid(query, top_k=top_k)]
+        # ponytail: fixed pool of 50; a state with no match in the top 50 falls back to All-India schemes only
+        pool = self.retriever.retrieve_hybrid(query, top_k=50)
+        keep = []
+        for item in pool:
+            area = self.area_of.get(item["doc"]["id"], "")
+            if area.lower() not in self.state_names or area == state:
+                keep.append(item["doc"]["id"])
+        return keep[:top_k]
+
     def run(
         self,
         query: str,
@@ -212,8 +239,7 @@ class GovReasonRAGPipeline:
         intent, context = self.extract_context_and_intent(query, provided_context)
 
         # Stage 3: Target Policy Identification & Hybrid Retrieval
-        retrieved_items = [] if policy_ids else self.retriever.retrieve_hybrid(query, top_k=4)
-        target_policy_ids = [item["doc"]["id"] for item in retrieved_items]
+        target_policy_ids = [] if policy_ids else self._retrieve(query, context)
 
         # A scheme named in the query goes first, because the first result carries the verdict.
         # Topic words only add candidates at the end.

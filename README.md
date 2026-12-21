@@ -45,17 +45,23 @@ against the file). A question is found at k if its record is in the top k (one g
 | id | Retriever | Hit@1 | Recall@4 | Hit@10 | MRR@10 |
 |---|---|---|---|---|---|
 | keyword | Keyword overlap: counts query words found in a record (baseline) | 68.2% | 84.1% | 90.9% | 0.748 |
-| bm25 | BM25, **shipped** | 65.9% | 88.6% | 95.5% | 0.753 |
+| bm25 | BM25 alone (shipped until 21 Dec 2026) | 65.9% | 88.6% | 95.5% | 0.753 |
+| bm25_state | BM25, then schemes of another state dropped when the state is known, **shipped** | 75.0% | 90.9% | 97.7% | 0.829 |
 | dense | BGE-small pretrained encoder alone (not shipped) | 63.6% | 79.5% | 86.4% | 0.721 |
 | hybrid | BM25 + BGE-small, reciprocal rank fusion (not shipped) | 68.2% | 86.4% | 90.9% | 0.760 |
 
-Full answers from the shipped pipeline (BM25 + rules), 44 questions:
+`bm25_state`: the state is the citizen's state, else a state named anywhere in the question. Before it, a
+"Karnataka widows pension" question got a Chandigarh scheme first. Most of the 44 questions name the state of the
+record they were written from, so this set favours the filter; the questions are still not reviewed by the owner.
+
+Full answers from the shipped pipeline (BM25 + state filter + rules), 44 questions. Before the state filter
+(commit `ce482c8`) in brackets:
 
 | Measure | Value | How it is judged |
 |---|---|---|
-| Asked-about scheme is the first result | 65.9% | as above |
-| Asked-about scheme is among the answer's schemes | 88.6% | as above |
-| Citation correct (186 citations) | 93.5% | Stored on a scheme the answer is about, links to that scheme's own source URL, quotes that scheme's stored text exactly (script check). The failures are records whose citation is the National Portal home page. Says the citation is not invented, not that it supports the verdict. |
+| Asked-about scheme is the first result | 75.0% (65.9%) | as above |
+| Asked-about scheme is among the answer's schemes | 90.9% (88.6%) | as above |
+| Citation correct (186 citations) | 91.9% (93.5%) | Stored on a scheme the answer is about, links to that scheme's own source URL, quotes that scheme's stored text exactly (script check). The failures are records whose citation is the National Portal home page. Says the citation is not invented, not that it supports the verdict. |
 | Faithful summaries | 100.0% | Every scheme name in the summary was evaluated and every number appears in the question or those records (script check, **no LLM judge, no human rating**). Summaries are templates, so this mainly guards against template bugs. |
 
 What this does **not** measure: whether verdicts are right. The 100 older scenarios in

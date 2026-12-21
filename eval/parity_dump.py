@@ -30,12 +30,16 @@ CHAT = [q["q"] for q in json.load(open(os.path.join(ROOT, "eval", "questions.jso
     "How has PMAY changed over time? compare versions",
     "Can I get both TS ePASS and the NSP central scholarship simultaneously?",
     "asdfgh qwerty",
+    "Karnataka widows pension",
+    "I live in Karnataka and my husband died. Can I get a widow pension?",
+    "widow pension for a resident of Jammu and Kashmir",
 ]
 CHAT_WITH_CONTEXT = [
     ("Am I eligible for PM-KISAN?", {"land_holding_acres": 2.0, "custom_attributes": {"income_tax_payee": False, "ekyc_completed": True}}),
     ("Housing help please", {"state": "Delhi", "annual_family_income": 250000, "pucca_house_owned": False, "location_type": "urban", "social_category": "EWS"}),
     ("SC student in Telangana", {"social_category": "General", "state": "Goa"}),
     ("Disability pension", {"state": "Maharashtra", "age": 40, "custom_attributes": {"disability_percentage": 85}}),
+    ("Widow pension in Punjab", {"state": "karnataka"}),
 ]
 ELIGIBILITY = [
     {"age": 30, "state": "Telangana", "annual_family_income": 200000, "gender": "female"},
