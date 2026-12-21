@@ -1,0 +1,10 @@
+{
+  "name": "GovReason",
+  "short_name": "GovReason",
+  "description": "Find an Indian welfare scheme and check your details against its written rules. Not an official decision.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f7f7f5",
+  "theme_color": "#3a4aa8",
+  "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}

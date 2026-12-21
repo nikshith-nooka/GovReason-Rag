@@ -114,7 +114,7 @@ test('rotation keeps every screen usable', async ({ page }) => {
   for (const path of ['/', '/assistant', '/eligibility', '/about']) {
     await page.goto(path);
     expect(await noSideScroll(page), path).toBe(true);
-    await expect(page.locator('h1, h2').first()).toBeVisible();
+    await expect(page.getByRole('heading').first()).toBeVisible();
   }
 });
 
@@ -156,4 +156,31 @@ test('200% zoom: no sideways scroll on any screen', async ({ page, isMobile }) =
     await page.goto(path);
     expect(await noSideScroll(page), path).toBe(true);
   }
+});
+
+test.describe('offline extras', () => {
+  test.use({ allowErrors: /ERR_INTERNET_DISCONNECTED|Failed to fetch|NetworkError|Load failed|WebKit encountered an internal error|network connection/ });
+
+test('Help answers about this site, offline too, and offers Report a problem', async ({ page, context }) => {
+  await page.goto('/');
+  await context.setOffline(true);
+  await page.getByRole('button', { name: 'Help', exact: true }).click();
+  const dialog = page.getByRole('dialog', { name: 'Help: questions about this site' });
+  await dialog.getByRole('textbox', { name: 'Help question' }).fill('Do you save my personal data?');
+  await dialog.getByRole('button', { name: 'Ask' }).click();
+  await expect(dialog.getByTestId('help-answer').last()).toContainText('Nothing you type is stored');
+  await dialog.getByRole('textbox', { name: 'Help question' }).fill('What is the capital of France?');
+  await dialog.getByRole('button', { name: 'Ask' }).click();
+  await expect(dialog.getByTestId('help-answer').last()).toContainText("I don't know");
+  await expect(dialog.getByRole('link', { name: 'Report a problem' }).first()).toHaveAttribute('href', /GovReason-Rag\/issues\/new/);
+  await context.setOffline(false);
+});
+
+test('offline: a banner says what still works', async ({ page, context }) => {
+  await page.goto('/about');
+  await context.setOffline(true);
+  await expect(page.getByTestId('offline-banner')).toContainText('asking and checking eligibility need the internet');
+  await context.setOffline(false);
+  await expect(page.getByTestId('offline-banner')).toHaveCount(0);
+});
 });
