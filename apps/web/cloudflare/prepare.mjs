@@ -1,7 +1,8 @@
 // Turns out/ (next build) into a Cloudflare Workers site in .cloudflare/ (gitignored): static files, the Worker with
 // the API, the catalogue it reads, headers and the Wrangler settings. See cloudflare/README.md.
 import { cpSync, existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { join, relative, resolve } from 'node:path';
+import { createHash } from 'node:crypto';
 
 const NAME = 'govreason';
 const DOMAIN = 'nikshith.cv';
@@ -10,12 +11,25 @@ const headers = {
   'Strict-Transport-Security': 'max-age=31536000',
   'Referrer-Policy': 'strict-origin-when-cross-origin',
   'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=(), usb=()',
-  // Next.js puts its page data in inline scripts, hence 'unsafe-inline' for scripts. The page only talks to this site.
-  'Content-Security-Policy': [
-    "default-src 'self'", "script-src 'self' 'unsafe-inline'", "style-src 'self' 'unsafe-inline'", "img-src 'self' data:",
-    "font-src 'self' data:", "connect-src 'self'", "object-src 'none'", "base-uri 'self'", "form-action 'self'", "frame-ancestors 'none'",
-  ].join('; '),
+  // No 'unsafe-inline': each page gets the hashes of its own inline scripts and style attributes (see csp() below).
+  'Content-Security-Policy': csp([], []),
 };
+
+// Next.js puts page data in inline <script>s, different on every page, and next/image writes style="color:transparent".
+function csp(scripts, styles) {
+  return [
+    "default-src 'self'", `script-src 'self'${scripts.map(h => ` '${h}'`).join('')}`,
+    `style-src 'self'${styles.length ? " 'unsafe-hashes'" : ''}${styles.map(h => ` '${h}'`).join('')}`, "img-src 'self' data:",
+    "font-src 'self' data:", "connect-src 'self'", "object-src 'none'", "base-uri 'self'", "form-action 'self'", "frame-ancestors 'none'",
+  ].join('; ');
+}
+const sha = text => `sha256-${createHash('sha256').update(text, 'utf8').digest('base64')}`;
+const unescapeAttr = v => v.replace(/&quot;/g, '"').replace(/&#x27;|&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+function pageCsp(html) {
+  const scripts = [...html.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g)].map(m => sha(m[1]));
+  const styles = [...html.matchAll(/\sstyle="([^"]*)"/g)].map(m => sha(unescapeAttr(m[1])));
+  return csp([...new Set(scripts)], [...new Set(styles)]);
+}
 
 const web = resolve(import.meta.dirname, '..');
 const repo = resolve(web, '../..');
@@ -33,9 +47,14 @@ cpSync(dist, site, { recursive: true });
 // no-transform on pages: stops Cloudflare adding its analytics script to them.
 const dirs = readdirSync(site, { withFileTypes: true }).filter(d => d.isDirectory() && d.name !== '_next').map(d => d.name);
 writeFileSync(join(site, '_headers'), `/*\n  Cache-Control: ${REVALIDATE}, no-transform\n`
-  + Object.entries(headers).map(([k, v]) => `  ${k}: ${v}\n`).join('')
+  + Object.entries(headers).filter(([k]) => k !== 'Content-Security-Policy').map(([k, v]) => `  ${k}: ${v}\n`).join('')
   + `\n/_next/static/*\n  ! Cache-Control\n  Cache-Control: ${FOREVER}\n`
-  + dirs.map(d => `\n/${d}/*\n  ! Cache-Control\n  Cache-Control: ${REVALIDATE}\n`).join(''));
+  + dirs.map(d => `\n/${d}/*\n  ! Cache-Control\n  Cache-Control: ${REVALIDATE}\n`).join('')
+  // Each page's own CSP. Files get none (a CSP only matters on documents); the API sends the strict one (headers.json).
+  + readdirSync(site, { recursive: true }).filter(f => f.endsWith('.html')).map(f => {
+    const path = '/' + relative(site, join(site, f)).replace(/\\/g, '/').replace(/(^|\/)index\.html$/, '$1').replace(/\.html$/, '');
+    return `\n${path}\n  Content-Security-Policy: ${pageCsp(readFileSync(join(site, f), 'utf8'))}\n`;
+  }).join(''));
 
 // The catalogue the API reads, minified (imported by worker.js as text and parsed once at start-up).
 writeFileSync(join(out, 'schemes.txt'), JSON.stringify(JSON.parse(readFileSync(join(repo, 'data/processed/schemes.json'), 'utf8'))));
