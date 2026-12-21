@@ -33,7 +33,7 @@ import { ErrorText } from "@/components/ErrorText";
 import { SourceLabel } from "@/components/SourceLabel";
 import { WhenNo } from "@/components/WhenNo";
 import { MicButton } from "@/components/MicButton";
-import { TranslationNotice, useT } from "@/lib/i18n";
+import { TranslationNotice, searchOdds, useLang, useT } from "@/lib/i18n";
 
 type DecisionStatus = "eligible" | "potentially_eligible" | "more_info_needed" | "ineligible";
 
@@ -119,6 +119,8 @@ function AssistantContent() {
   const [selectedMessage, setSelectedMessage] = useState<Message | null>(null);
   const [input, setInput] = useState("");
   const t = useT();
+  const lang = useLang();
+  const odds = searchOdds(lang);
   const [isLoading, setIsLoading] = useState(false);
   const [showWhyExpanded, setShowWhyExpanded] = useState(true);
   const [showSystemDetails, setShowSystemDetails] = useState(false);
@@ -377,7 +379,7 @@ function AssistantContent() {
                     {msg.understoodAs && (
                       <p className="mt-2 rounded-md bg-amber-50 px-2.5 py-1.5 text-xs text-amber-900" data-testid="understood-as">
                         {t.understood} <span lang="en" className="font-semibold">{msg.understoodAs}</span>
-                        <span className="mt-1 block">{t.indicWeak}</span>
+                        <span className="mt-1 block">{t.indicWeak(odds.n, odds.en)}</span>
                       </p>
                     )}
                     {(msg.result?.failed_conditions.length ?? 0) > 0 && <div onClick={(e) => e.stopPropagation()}><WhenNo result={msg.result!} /></div>}
@@ -492,6 +494,7 @@ function AssistantContent() {
                   <ArrowRight className="w-4 h-4" />
                 </button>
               </form>
+              {lang !== "en" && <p className="mt-2 text-xs text-amber-900" data-testid="indic-search-note">{t.indicWeak(odds.n, odds.en)}</p>}
               <div className="mt-2"><MicButton onText={(x) => setInput(x)} /></div>
             </div>
           </div>

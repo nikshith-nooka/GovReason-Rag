@@ -17,14 +17,15 @@ test('choosing Hindi translates Life events, says it is a machine translation, a
   await expect(page.getByTestId('translation-notice')).toHaveCount(0);
 });
 
-test('Telugu mic note warns that voice is poor in Telugu', async ({ page }) => {
+test('in Telugu the mic is not offered; a line says voice is English only', async ({ page }) => {
   await page.goto('/life-events');
-  await page.getByTestId('lang-picker').selectOption('te');
-  // The Speak button is hidden where the browser cannot record (Linux WebKit in CI has no MediaRecorder/getUserMedia).
+  await expect(page.getByTestId('lang-picker')).toBeVisible();
+  // The Speak button only appears where the browser can record (Linux WebKit in CI cannot).
   const canRecord = await page.evaluate(() => !!navigator.mediaDevices?.getUserMedia && typeof MediaRecorder !== 'undefined');
-  if (!canRecord) { await expect(page.getByTestId('mic')).toHaveCount(0); return; }
-  await expect(page.getByTestId('mic')).toBeVisible();
-  await expect(page.getByTestId('mic-poor')).toBeVisible();
+  if (canRecord) await expect(page.getByTestId('mic')).toBeVisible();
+  await page.getByTestId('lang-picker').selectOption('te');
+  await expect(page.getByTestId('mic')).toHaveCount(0);
+  if (canRecord) await expect(page.getByTestId('mic-english-only')).toContainText('ఇంగ్లీష్‌లో మాత్రమే');
 });
 
 test('a Hindi question on Ask shows how it was read, with the weak-result warning', async ({ page }) => {
@@ -34,5 +35,12 @@ test('a Hindi question on Ask shows how it was read, with the weak-result warnin
   const read = page.getByTestId('understood-as');
   await expect(read).toContainText('telangana', { timeout: 15_000 });
   await expect(read).toContainText('widow pension');
-  await expect(read).toContainText('much less often than English');
+  await expect(read).toContainText('found the right scheme for 1 in 10 questions (English: 7 in 10)');
+});
+
+test('Ask in Hindi says search is experimental, with the measured numbers, and offers no mic', async ({ page }) => {
+  await page.goto('/assistant');
+  await page.getByTestId('lang-picker').selectOption('hi');
+  await expect(page.getByTestId('indic-search-note')).toContainText('10 में से 1');
+  await expect(page.getByTestId('mic')).toHaveCount(0);
 });

@@ -142,7 +142,7 @@ export default function AboutPage() {
           Speaking: Whisper tiny (<span className="num">{(SPEECH.download_bytes[SPEECH.shipped] / 1e6).toFixed(0)} MB</span>, runs on your device). Word error rate on{" "}
           computer-made voices (5 clips each, not real speakers): English <span className="num">{pct(SPEECH.models[SPEECH.shipped].en.wer)}</span>, Hindi{" "}
           <span className="num">{pct(SPEECH.models[SPEECH.shipped].hi.wer)}</span>, Telugu <span className="num">{pct(SPEECH.models[SPEECH.shipped].te.wer)}</span>{" "}
-          (over 100% means more wrong words than words said). Hindi and Telugu voice is not usable yet, and the page says so.
+          (over 100% means more wrong words than words said). Hindi and Telugu voice is not usable yet, so voice input is offered in English only.
         </p>
       </section>
 
