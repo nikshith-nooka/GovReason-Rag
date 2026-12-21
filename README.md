@@ -24,7 +24,11 @@
 
 | Feature | Where | Notes |
 |---|---|---|
-| Ask a question | `/assistant` | Answer with verdict, rules checked, missing details, documents, sources |
+| Ask a question | `/assistant` | Answer with verdict, rules checked, missing details, documents, sources; type or speak, in English, Hindi or Telugu |
+| Life events | `/life-events` | Say what happened ("I lost my job"); our classifier guesses the event in the browser, rules pick the schemes and check your details; one document checklist and a can-these-be-combined table |
+| What if | `/what-if` | Change one detail (income, age, state...) and see which schemes open or close |
+| When the answer is no | Ask, Life events | The failed rule in plain words, a grievance and an RTI draft from fixed templates, links to CPGRAMS and RTI Online (checked by fetching them) |
+| Hindi and Telugu | Header menu | Life events, What if and Ask in Hindi or Telugu; machine-written translation, marked not reviewed |
 | Eligibility check | `/eligibility` | Three steps; up to 8 schemes whose rules your answers meet |
 | Popular schemes | `/schemes` | 23 hand-written schemes, checked in the browser |
 | Versions, Compare, Sources | `/timeline`, `/compare`, `/evidence` | Recorded versions (mostly placeholder dates), side by side, citation link checks |
@@ -42,7 +46,8 @@ guessing. Every answer shows the stored source and says which part of the system
 
 ## How an answer is made (and where each part comes from)
 
-No language model (LLM) and no trained model is used on the live site. Each answer carries these labels in the UI.
+No language model (LLM) is used on the live site. One small model we trained (the life-event classifier) and one
+pretrained speech model (Whisper tiny, only when you tap Speak) run in your browser. Each answer carries these labels in the UI.
 
 | Part | Source | How |
 |---|---|---|
@@ -50,8 +55,46 @@ No language model (LLM) and no trained model is used on the live site. Each answ
 | Reading details from your text | **Rules** | Regular expressions for age, income, land, state, category, house, income tax, eKYC. |
 | Verdict | **Rules** | Each stored rule compares one detail with one threshold. Missing detail: "More information needed". |
 | Summary sentence | **Rules (templates)** | Fixed sentences filled from the rule results. |
-| Conflict notes | **Rules (hand-written)** | Five notes for named scheme pairs; their clause numbers were not checked against source documents. |
+| Conflict notes, combine table | **Rules (hand-written)** | Five hand-written notes (four about scheme pairs; clause numbers not checked against source documents), plus pairs whose own catalogue text says "not receiving any other..." (may not combine) or "in addition to other schemes" (can combine). Everything else: "Not verified". |
+| Life event from your words | **Model** (ours), with its confidence | TF-IDF character n-grams + logistic regression, trained on 308 AI-written examples, runs in the browser (0.63 MB). Below 40% sure it asks you to pick. Written rules map the event to scheme filters. |
+| Hindi/Telugu questions | **Rules** (word list) | Numbers, digits and key words turned into English before the keyword search; Ask shows how the question was read. |
+| Speech to text | **Model** (pretrained Whisper tiny) | Runs in the browser; text goes into the box for you to check, never sent on its own. |
 | `/schemes` page | **Rules in the browser** | 23 well-known schemes with simplified, hand-written criteria; separate from the API catalogue. |
+
+Life-event classifier, scored once on 132 held-out sentences (44 each English, Hindi, Telugu) written before training.
+Both sets were written by the AI coding assistant and are **not reviewed by Nikshith**:
+
+| Method | Accuracy | English | Hindi | Telugu | Download |
+|---|---|---|---|---|---|
+| Majority class | 9.1% | | | | |
+| Keyword baseline (written rules) | 76.5% | 77.3% | 79.5% | 72.7% | |
+| TF-IDF + logistic regression, **shipped** | 82.6% | 88.6% | 79.5% | 79.5% | 0.63 MB |
+| all-MiniLM-L6-v2 + logistic regression | 60.6% | 97.7% | 50.0% | 34.1% | not shipped |
+| paraphrase-multilingual-MiniLM-L12-v2 + logistic regression | 84.8% | 95.5% | 81.8% | 77.3% | about 118 MB, not shipped |
+
+The multilingual encoder is 2.2 points better but about 190 times the download, so the small model ships.
+
+Hindi and Telugu questions (the first 20 evaluation questions, translated by the AI assistant, not reviewed; the word
+list was committed before the questions were written):
+
+| Questions | Hit@1 | Recall@4 |
+|---|---|---|
+| English | 70.0% | 95.0% |
+| Hindi as typed | 0.0% | 0.0% |
+| Hindi with word list | 10.0% | 15.0% |
+| Telugu as typed | 0.0% | 0.0% |
+| Telugu with word list | 10.0% | 10.0% |
+
+The word list helps a little; Hindi and Telugu retrieval is still far behind English, and Ask says so.
+
+Speech to text, word error rate on 5 **synthetic** clips per language (macOS text-to-speech voices, not real speakers):
+
+| Model | Download | English | Hindi | Telugu |
+|---|---|---|---|---|
+| Whisper tiny (q8), **shipped** | 40.8 MB | 16.2% | 351.6% | 128.6% |
+| Whisper base (q8) | 76.9 MB | 18.9% | 106.5% | 119.0% |
+
+Over 100% means more wrong words than words said: Hindi and Telugu voice is not usable yet, and the page warns.
 
 The Python code can add wording from an LLM (Ollama, or a Gemini/OpenAI key) and dense retrieval with the pretrained
 `BAAI/bge-small-en-v1.5` encoder. **Neither is deployed**: the live API runs rules + BM25 only, which is the
@@ -122,17 +165,27 @@ flowchart LR
 | Detail extraction, verdicts, conflict notes | Rules (written) | Worker |
 | Summary wording | Rules (templates) | Worker |
 | Help assistant | Rules: keyword match over fixed help text | Browser, offline |
+| Life-event classifier | Ours: TF-IDF + logistic regression, **trained** (`ml/life_events/train.py`) | Browser (offline after first use) |
+| Life event → schemes, what-if, combine table, document plan | Rules (written) | Worker / browser |
+| Hindi/Telugu word list | Rules (written glossary, `cloudflare/indic.js`) | Worker |
+| Speech to text | Pretrained Whisper tiny (q8) via transformers.js, not fine-tuned | Browser, after first tap |
 | BGE-small dense retrieval | Pretrained encoder, measured, **not shipped** | Python only |
 | LLM wording (Gemini / OpenAI / Ollama) | Optional in Python, **not deployed**; no key exists | - |
 
 ### Model card (summary)
 
-Retrieval only; no model is trained here. Numbers from [`eval/metrics.json`](eval/metrics.json) (written by
+**Life-event classifier.** TF-IDF over character 2-4-grams + logistic regression (C=30, chosen by 5-fold CV on the
+training set only), 11 events, English/Hindi/Telugu. Data: 308 training and 132 test sentences, AI-written, not
+reviewed by Nikshith. Test accuracy [82.6%](eval/metrics.json) (keyword baseline [76.5%](eval/metrics.json), majority
+[9.1%](eval/metrics.json)); Hindi and Telugu [79.5%](eval/metrics.json) each. Intended use: suggesting which life
+event you mean, with its confidence; you can always pick another. Not for: anything without the person checking it.
+
+**Retrieval.** No model is trained for it. Numbers from [`eval/metrics.json`](eval/metrics.json) (written by
 [`eval/score.py`](eval/score.py)) on [`eval/questions.json`](eval/questions.json):
 hit@1 [75.0%](eval/metrics.json), recall@4 [90.9%](eval/metrics.json) (BM25 alone: [65.9%](eval/metrics.json) /
 [88.6%](eval/metrics.json)), citation correct [91.9%](eval/metrics.json) of 186. Intended use: pointing a citizen to
 schemes worth checking. Not for: deciding eligibility. Known limits: 44 questions written by an AI assistant and not
-reviewed by the owner; verdict correctness not measured; English keyword matching.
+reviewed by the owner; verdict correctness not measured; English keyword matching (Hindi/Telugu questions: hit@1 [10.0%](eval/metrics.json)).
 
 - `apps/web`: Next.js 16 (static export), Tailwind, the Ledger theme (IBM Plex, light/dark/auto).
 - `apps/web/cloudflare`: the Cloudflare Worker `nikshith-govreason`. It serves the static pages and answers `/api/*`
@@ -141,11 +194,11 @@ reviewed by the owner; verdict correctness not measured; English keyword matchin
   `eval/parity_dump.py`) on 68 fixed inputs and fails if any answer differs.
 - `apps/api`, `services`, `packages`: the Python reference (FastAPI). Used for the evaluation and tests; not deployed.
   Free Docker hosting was tried: Hugging Face now needs a paid plan for Docker Spaces, so the API was ported instead.
-- Nothing is stored about you. There are no accounts. The browser keeps your theme choice and offline copies of pages (`/your-data` exports and deletes them).
+- Nothing is stored about you. There are no accounts. The browser keeps your theme and language choice, offline copies of pages, the life-event model and, if you used Speak, the voice model (`/your-data` exports and deletes them).
 
 API (same origin, no CORS for other sites): `GET /api/health`, `POST /api/chat` (`query` up to 2,000 characters,
 optional `citizen_context`), `POST /api/eligibility/check`, `GET /api/policies` (schemes with 2+ versions),
-`GET /api/policies/{id}`, `GET /api/policies/{id}/versions`, `POST /api/policy/compare` (up to 10 ids),
+`GET /api/policies/{id}`, `GET /api/policies/{id}/versions`, `POST /api/policy/compare` (up to 10 ids), `POST /api/life-event`, `POST /api/what-if`,
 `GET /api/evidence/{citation_id}?live=true`. Inputs are type- and size-checked; bad input gets 400/413/422.
 
 ## Run it locally
@@ -205,7 +258,8 @@ data need the internet, and those screens say so with a Retry button. A banner s
 
 ## Roadmap and future scope
 
-Phase 1 is built and live. Phases 2 and 3 are plans: none of it is built yet.
+Phase 1 is built and live. Phases 2 and 3 are plans: none of it is built yet. Items moved into Phase 1 in December 2026
+are marked (new).
 
 ### Phase 1: built and live
 
@@ -216,15 +270,21 @@ Phase 1 is built and live. Phases 2 and 3 are plans: none of it is built yet.
 - A three-step eligibility check, 23 popular schemes, and the version, compare and sources pages.
 - Pages work offline after a visit, and the Your data page exports or deletes what the browser keeps.
 - No accounts and no language model.
+- (new) **Life events**: say what happened in English, Hindi or Telugu; our classifier guesses the event in the browser
+  and shows how sure it is; rules pick the schemes and check your details.
+- (new) **One document plan** across the matched schemes (which document unlocks the most, certificates first) and a
+  **can-these-be-combined table** where each row quotes its source or says "Not verified".
+- (new) **What if**: change one detail and see which schemes open or close.
+- (new) **When the answer is no**: the failed rule in plain words, grievance and RTI drafts from fixed templates, and
+  links to CPGRAMS and RTI Online (State schemes may need the state's own RTI portal; the page says so).
+- (new) **Hindi and Telugu**: menus and main screens in Hindi and Telugu (machine-written, not reviewed), typed questions
+  through a word list, and voice typing in the browser (good in English, poor in Hindi and Telugu, and the page says so).
 
 ### Phase 2: next (fits the current free setup)
 
-- **Start from a life event, not a scheme name.** "I lost my job", "we had a baby", "I started farming", "I turned 60":
-  the app returns every scheme that event opens, across departments.
-- **One document plan for many schemes.** Merge the document lists of all matched schemes. Show which single
-  document (income certificate, caste certificate, land record) unlocks the most schemes, and the order to get them in.
-- **Which schemes can be combined.** Grow the five hand-written conflict notes into a table of schemes that can be
-  claimed together and schemes that rule each other out, each linked to its source clause.
+- **Better Hindi and Telugu.** A reviewed word list and translations, and a speech model that works for Hindi and
+  Telugu (tested on real voices, not synthetic clips).
+- **Combine table from source clauses.** Most pairs are still "Not verified"; link each to the scheme's own guideline.
 - **Rule change tracking.** Fetch myScheme on a schedule, store real version dates in place of the 2023-01-01
   placeholder, and tell a returning user that a rule changed since they last checked.
 - **Rules as open data.** Publish the rules as a versioned, machine-readable file with the source of each rule, so
@@ -240,15 +300,12 @@ Phase 1 is built and live. Phases 2 and 3 are plans: none of it is built yet.
 - **A mode for people who apply on behalf of others.** Common Service Centre operators, ASHA workers and NGO
   volunteers help many families. They would keep a case list on one device that works offline and sends nothing to a
   server.
-- **What-if and reminders.** "If my income drops below ₹2.5 lakh" or "when I turn 60": the app shows the schemes that
-  open later and offers an opt-in reminder.
-- **When the answer is no.** Explain the rule that failed and draft a grievance or RTI request to the right
-  department.
+- **Reminders.** What-if is built; an opt-in reminder ("tell me when I turn 60") is not.
 - **Verified documents, with consent.** Read certificates from DigiLocker through API Setu instead of typing details.
   This needs government onboarding.
 - **Coverage gaps for policy makers.** Anonymous, opt-in counts, by state, of the details that most often block
   people and of the schemes nobody matches. This would show where welfare rules leave people out.
-- **Indian languages and voice:** questions in Hindi, Telugu and other languages, for people who don't type English.
+- **More Indian languages** beyond Hindi and Telugu.
 
 ## Deploy
 
@@ -265,7 +322,7 @@ Free tier only: Cloudflare Workers (static assets + one Worker). No secrets are 
   schemes have one rule chosen by keywords; 4,868 versions carry the
   placeholder date 2023-01-01; 134 records cite the National Portal home page.
 - Detail reading is pattern based: "I am a farmer" does not set the farming rule, so the app asks again.
-- English only. Some rules on well-known schemes miss conditions (PM SVANidhi does not check that the person is a
+- English works best; Hindi and Telugu questions find the right scheme far less often (see Measured results). Some rules on well-known schemes miss conditions (PM SVANidhi does not check that the person is a
   street vendor; PM-KISAN checks income tax but not the other excluded groups).
 - The scripts in `scripts/` overwrite files in `data/` and `docs/paper/`. Run them on a copy.
 - `docs/AUDIT.md` lists what changed in December 2026 and what is still not verified.

@@ -44,7 +44,7 @@ export default function AboutPage() {
 
       <section className="card p-5" aria-labelledby="src">
         <h2 id="src" className="text-base font-semibold">Where each answer comes from</h2>
-        <p className="mt-1 text-sm text-slate-600">No language model (LLM) runs on this site. One small model we trained (the life-event classifier) runs in your browser. Every answer shows these labels.</p>
+        <p className="mt-1 text-sm text-slate-600">No language model (LLM) runs on this site. One small model we trained (the life-event classifier) runs in your browser, and a pretrained speech model (Whisper tiny) runs there too if you tap Speak. Every answer shows these labels.</p>
         <div className="mt-3 overflow-x-auto" tabIndex={0} role="region" aria-label="Table, scrolls sideways">
           <table className="data-table">
             <thead><tr><th>Part</th><th>Source</th><th>How</th></tr></thead>

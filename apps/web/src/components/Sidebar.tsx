@@ -41,7 +41,7 @@ export function Sidebar({ mobileOpen = false, onClose }: { mobileOpen?: boolean;
         </nav>
       </div>
       <p className="border-t border-slate-200 p-4 text-[11px] leading-relaxed text-slate-600">
-        Answers come from keyword search and written rules, plus one small model of ours for life events. No language model (LLM) is used.
+        Answers come from keyword search and written rules, plus one small model of ours for life events and, if you tap Speak, a speech model in your browser. No language model (LLM) is used.
       </p>
     </div>
   );
