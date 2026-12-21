@@ -62,6 +62,31 @@ const EN = {
   micNote: "Your voice stays on this device. Check the text before you send it.",
   micEnglishOnly: "Voice input works in English only for now. Please type in Hindi or Telugu.",
   micError: "The microphone could not be used. Allow it in the browser, or type instead.",
+  // Navigation (pill nav and Features menu)
+  navFeatures: "Features", navExplore: "Explore schemes", navHow: "How it works", navAbout: "About", navAsk: "Ask GovReason",
+  navItems: {
+    "/assistant": ["Ask a question", "Verdict, each rule checked, and its source"],
+    "/life-events": ["Life events", "Schemes a change in your life can open"],
+    "/what-if": ["What if", "Change one detail, see what opens or closes"],
+    "/eligibility": ["Eligibility check", "A short form, checked by the written rules"],
+    "/schemes": ["Popular schemes", "23 well-known schemes, filtered in your browser"],
+    "/timeline": ["Versions", "Recorded versions of a scheme and their dates"],
+    "/compare": ["Compare", "An older and the current version side by side"],
+    "/evidence": ["Sources", "Stored citations, with a live link check"],
+    "/dashboard": ["Catalogue", "Counts for the catalogue and the API status"],
+    "/your-data": ["Your data", "What this browser keeps, and a delete button"],
+  } as Record<string, [string, string]>,
+  // Ask
+  askSuggest: "Try one of these",
+  askLoading: "Searching the catalogue and checking the written rules…",
+  askLoadingNote: "Nothing is generated: keyword search finds the scheme, then its written rules are checked.",
+  askCopy: "Copy answer", askCopied: "Copied",
+  askShowEvidence: "Show evidence and sources", askHideEvidence: "Hide evidence and sources",
+  askRules: "Rules checked", askMet: "Met", askNotMet: "Not met", askNeeded: "Still needed",
+  askWhy: "Why this verdict", askSources: "Sources", askDocs: "Documents usually asked for", askPortal: "Open the official portal",
+  askAddDetail: "Add a detail", askNew: "New question", askMeantFor: "Meant for", askNoRule: "No rule was checked.", askNoCitation: "No citation recorded.",
+  askSystem: "System details",
+  notOfficial: "Not an official eligibility decision. Confirm on the official portal.",
 };
 type Strings = typeof EN;
 
@@ -100,6 +125,29 @@ const HI: Strings = {
   micNote: "आपकी आवाज़ इसी डिवाइस पर रहती है। भेजने से पहले लिखा हुआ जाँच लें।",
   micEnglishOnly: "आवाज़ से लिखना अभी सिर्फ़ अंग्रेज़ी में काम करता है। कृपया हिन्दी या तेलुगु में टाइप करें।",
   micError: "माइक्रोफ़ोन इस्तेमाल नहीं हो सका। ब्राउज़र में अनुमति दें, या टाइप करें।",
+  navFeatures: "सुविधाएँ", navExplore: "योजनाएँ देखें", navHow: "यह कैसे काम करता है", navAbout: "परिचय", navAsk: "GovReason से पूछें",
+  navItems: {
+    "/assistant": ["सवाल पूछें", "फ़ैसला, जाँचा गया हर नियम, और उसका स्रोत"],
+    "/life-events": ["जीवन की घटनाएँ", "जीवन में बदलाव से खुलने वाली योजनाएँ"],
+    "/what-if": ["अगर ऐसा हो तो", "एक जानकारी बदलें, देखें क्या खुलता या बंद होता है"],
+    "/eligibility": ["पात्रता जाँच", "एक छोटा फ़ॉर्म, लिखे हुए नियमों से जाँचा गया"],
+    "/schemes": ["लोकप्रिय योजनाएँ", "23 जानी-मानी योजनाएँ, आपके ब्राउज़र में छाँटी गईं"],
+    "/timeline": ["संस्करण", "किसी योजना के दर्ज संस्करण और उनकी तारीखें"],
+    "/compare": ["तुलना", "पुराना और मौजूदा संस्करण साथ-साथ"],
+    "/evidence": ["स्रोत", "सहेजे गए हवाले, लिंक की लाइव जाँच के साथ"],
+    "/dashboard": ["सूची", "योजना-सूची की गिनती और API की स्थिति"],
+    "/your-data": ["आपका डेटा", "यह ब्राउज़र क्या रखता है, और मिटाने का बटन"],
+  },
+  askSuggest: "इनमें से कोई आज़माइए",
+  askLoading: "सूची में खोज रहे हैं और लिखे हुए नियम जाँच रहे हैं…",
+  askLoadingNote: "कुछ भी गढ़ा नहीं जाता: कीवर्ड खोज योजना ढूँढती है, फिर उसके लिखे हुए नियम जाँचे जाते हैं।",
+  askCopy: "जवाब कॉपी करें", askCopied: "कॉपी हो गया",
+  askShowEvidence: "सबूत और स्रोत दिखाएँ", askHideEvidence: "सबूत और स्रोत छिपाएँ",
+  askRules: "जाँचे गए नियम", askMet: "पूरा हुआ", askNotMet: "पूरा नहीं हुआ", askNeeded: "अभी चाहिए",
+  askWhy: "यह फ़ैसला क्यों", askSources: "स्रोत", askDocs: "आम तौर पर माँगे जाने वाले कागज़", askPortal: "आधिकारिक पोर्टल खोलें",
+  askAddDetail: "एक जानकारी जोड़ें", askNew: "नया सवाल", askMeantFor: "किसके लिए", askNoRule: "कोई नियम नहीं जाँचा गया।", askNoCitation: "कोई हवाला दर्ज नहीं है।",
+  askSystem: "सिस्टम की जानकारी",
+  notOfficial: "यह सरकारी पात्रता फ़ैसला नहीं है। आधिकारिक पोर्टल पर पक्का करें।",
 };
 
 const TE: Strings = {
@@ -137,6 +185,29 @@ const TE: Strings = {
   micNote: "మీ గొంతు ఈ పరికరంలోనే ఉంటుంది. పంపే ముందు రాసినది చూసుకోండి.",
   micEnglishOnly: "వాయిస్ ఇన్‌పుట్ ప్రస్తుతం ఇంగ్లీష్‌లో మాత్రమే పనిచేస్తుంది. దయచేసి హిందీ లేదా తెలుగులో టైప్ చేయండి.",
   micError: "మైక్రోఫోన్ వాడలేకపోయాం. బ్రౌజర్‌లో అనుమతి ఇవ్వండి, లేదా టైప్ చేయండి.",
+  navFeatures: "సౌకర్యాలు", navExplore: "పథకాలు చూడండి", navHow: "ఇది ఎలా పనిచేస్తుంది", navAbout: "పరిచయం", navAsk: "GovReasonని అడగండి",
+  navItems: {
+    "/assistant": ["ప్రశ్న అడగండి", "నిర్ణయం, సరిచూసిన ప్రతి నియమం, దాని మూలం"],
+    "/life-events": ["జీవిత సంఘటనలు", "జీవితంలో మార్పుతో తెరుచుకునే పథకాలు"],
+    "/what-if": ["ఒకవేళ ఇలా అయితే", "ఒక వివరం మార్చి, ఏం తెరుచుకుంటుందో చూడండి"],
+    "/eligibility": ["అర్హత తనిఖీ", "చిన్న ఫారం, రాసిన నియమాలతో సరిచూసినది"],
+    "/schemes": ["ప్రముఖ పథకాలు", "23 ప్రముఖ పథకాలు, మీ బ్రౌజర్‌లోనే వడపోత"],
+    "/timeline": ["వెర్షన్లు", "ఒక పథకం నమోదైన వెర్షన్లు, వాటి తేదీలు"],
+    "/compare": ["పోలిక", "పాత, ప్రస్తుత వెర్షన్ పక్కపక్కనే"],
+    "/evidence": ["మూలాలు", "భద్రపరిచిన ఆధారాలు, లింక్ లైవ్ తనిఖీతో"],
+    "/dashboard": ["జాబితా", "పథకాల జాబితా లెక్కలు, API స్థితి"],
+    "/your-data": ["మీ డేటా", "ఈ బ్రౌజర్ ఏం ఉంచుతుంది, తొలగించే బటన్"],
+  },
+  askSuggest: "వీటిలో ఒకటి ప్రయత్నించండి",
+  askLoading: "జాబితాలో వెతుకుతున్నాం, రాసిన నియమాలు సరిచూస్తున్నాం…",
+  askLoadingNote: "ఏదీ కల్పించం: కీవర్డ్ శోధన పథకాన్ని కనుగొంటుంది, తర్వాత దాని రాసిన నియమాలు సరిచూస్తాం.",
+  askCopy: "జవాబు కాపీ చేయండి", askCopied: "కాపీ అయింది",
+  askShowEvidence: "ఆధారాలు, మూలాలు చూపించు", askHideEvidence: "ఆధారాలు, మూలాలు దాచు",
+  askRules: "సరిచూసిన నియమాలు", askMet: "నెరవేరింది", askNotMet: "నెరవేరలేదు", askNeeded: "ఇంకా కావాలి",
+  askWhy: "ఈ నిర్ణయం ఎందుకు", askSources: "మూలాలు", askDocs: "సాధారణంగా అడిగే పత్రాలు", askPortal: "అధికారిక పోర్టల్ తెరవండి",
+  askAddDetail: "ఒక వివరం జోడించండి", askNew: "కొత్త ప్రశ్న", askMeantFor: "ఎవరి కోసం", askNoRule: "ఏ నియమమూ సరిచూడలేదు.", askNoCitation: "ఏ ఆధారమూ నమోదు కాలేదు.",
+  askSystem: "సిస్టమ్ వివరాలు",
+  notOfficial: "ఇది అధికారిక అర్హత నిర్ణయం కాదు. అధికారిక పోర్టల్‌లో నిర్ధారించుకోండి.",
 };
 
 // Hit@1 from eval/metrics.json (eval/indic_eval.mjs), as "n in 10", so the warning on Ask is never typed in by hand.
@@ -154,7 +225,7 @@ export function LanguagePicker() {
   return (
     <label className="flex items-center gap-1 text-xs text-slate-700">
       <span className="sr-only">Language / भाषा / భాష</span>
-      <select value={lang} onChange={(e) => setLang(e.target.value as Lang)} className="min-h-9 rounded-md border border-slate-300 bg-white px-1.5 py-1 text-xs text-slate-900" data-testid="lang-picker">
+      <select value={lang} onChange={(e) => setLang(e.target.value as Lang)} className="min-h-9 cursor-pointer rounded-full border border-slate-200 bg-white/80 px-2.5 py-1 text-xs font-medium text-slate-900 hover:border-blue-300" data-testid="lang-picker">
         {LANGS.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}
       </select>
     </label>
@@ -165,5 +236,5 @@ export function LanguagePicker() {
 export function TranslationNotice() {
   const t = useT();
   if (!t.notice) return null;
-  return <p className="rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900" data-testid="translation-notice">{t.notice} (Machine-written translation, not reviewed.)</p>;
+  return <p className="rounded-2xl border border-amber-200 bg-amber-50 px-3.5 py-2 text-xs text-amber-900" data-testid="translation-notice">{t.notice} (Machine-written translation, not reviewed.)</p>;
 }
