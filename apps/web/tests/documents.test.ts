@@ -45,6 +45,19 @@ describe('combine table', () => {
     const rows = combineTable([byId('CMSS')]);
     expect(rows).toEqual([expect.objectContaining({ status: 'can', why: expect.stringContaining('in addition to other scholarships') })]);
   });
+  it('says "can" only when the text names another scheme, scholarship or subsidy (real catalogue sentences)', () => {
+    const status = (id: string) => combineTable([byId(id)])[0]?.status;
+    expect(status('CMSS')).toBe('can'); // "in addition to other scholarships"
+    expect(status('CMSRCIS')).toBe('can'); // "in addition to the 30% subsidy scheme* of the MNRE"
+    for (const id of ['APWESMC', 'APWESMNC', 'DPABOCWWB', 'DDSKPDFS', 'BSG']) expect(status(id), id).not.toBe('can'); // own pension top-up, ex-gratia, RA/PDF posts, own subsidy
+    expect(combineTable([byId('DPABOCWWB')])[0]).toMatchObject({ status: 'not-verified', why: expect.stringContaining('in addition to this pension') });
+    const can = schemes.filter(s => combineTable([asResult(s)]).some(r => r.status === 'can')).map(s => s.id).sort();
+    expect(can).toEqual(['CMSRCIS', 'CMSS']);
+  });
+  it('the 10 exclusion sentences in the catalogue are all about another benefit', () => {
+    const mayNot = schemes.filter(s => combineTable([asResult(s)]).some(r => r.status === 'may-not'));
+    expect(mayNot.map(s => s.id).sort()).toEqual(['AFDM', 'FABESM', 'FAESMW', 'FAOCESM', 'FAPPESM', 'FAWWIIVWWWIIV', 'UKSAPTD', 'UWPS', 'WPHBOCWWB', 'WWIIP']);
+  });
   it('shows hand-written notes as cannot, marked not verified, and never invents a source', () => {
     const rows = combineTable([byId('TS_EPASS_POSTMETRIC'), byId('NSP_CSSS')]);
     expect(rows[0]).toMatchObject({ status: 'cannot', source: null });
