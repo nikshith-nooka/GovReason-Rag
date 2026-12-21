@@ -225,7 +225,7 @@ export function LanguagePicker() {
   return (
     <label className="flex items-center gap-1 text-xs text-slate-700">
       <span className="sr-only">Language / भाषा / భాష</span>
-      <select value={lang} onChange={(e) => setLang(e.target.value as Lang)} className="min-h-9 cursor-pointer rounded-full border border-slate-200 bg-white/80 px-2.5 py-1 text-xs font-medium text-slate-900 hover:border-blue-300" data-testid="lang-picker">
+      <select value={lang} onChange={(e) => setLang(e.target.value as Lang)} className="min-h-9 max-w-[5.25rem] cursor-pointer rounded-full border border-slate-200 bg-white/80 px-2 py-1 text-xs sm:max-w-none sm:px-2.5 font-medium text-slate-900 hover:border-blue-300" data-testid="lang-picker">
         {LANGS.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}
       </select>
     </label>

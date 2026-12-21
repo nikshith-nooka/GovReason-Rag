@@ -97,7 +97,7 @@ export function MarketingNav() {
           </ul>
         </nav>
 
-        <div className="flex items-center gap-1">
+        <div className="flex min-w-0 items-center gap-0.5 sm:gap-1">
           <LanguagePicker />
           <HelpChat />
           <ThemeToggle />
@@ -105,7 +105,7 @@ export function MarketingNav() {
             {t.navAsk}<ArrowUpRight className="h-4 w-4" aria-hidden="true" />
           </Link>
           <button type="button" onClick={() => setMobile((v) => !v)} aria-expanded={mobile} aria-label={mobile ? "Close navigation menu" : "Open navigation menu"}
-            className="rounded-full p-2 text-slate-700 hover:bg-slate-100 lg:hidden">
+            className="rounded-full p-1.5 text-slate-700 hover:bg-slate-100 sm:p-2 lg:hidden">
             {mobile ? <X className="h-5 w-5" aria-hidden="true" /> : <Menu className="h-5 w-5" aria-hidden="true" />}
           </button>
         </div>
