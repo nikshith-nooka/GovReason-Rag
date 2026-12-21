@@ -970,7 +970,7 @@ export default function ExploreSchemesPage() {
                 <span
                   className={`text-[10px] px-1.5 py-0.2 rounded-md font-bold ${
                     isActive
-                      ? "bg-white/20 text-white"
+                      ? "border border-current text-white"
                       : "bg-gray-100 text-slate-600"
                   }`}
                 >

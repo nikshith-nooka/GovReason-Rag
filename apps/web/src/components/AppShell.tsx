@@ -45,7 +45,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <Sidebar mobileOpen={mobileOpen} onClose={() => setMobileOpen(false)} />
       <div className="flex h-full min-w-0 flex-1 flex-col overflow-hidden">
         <TopHeader onOpenMobileMenu={() => setMobileOpen(true)} />
-        <main className={isAssistant
+        <main tabIndex={0} className={isAssistant
           ? "mx-auto flex min-h-0 w-full max-w-[1700px] flex-1 flex-col overflow-hidden p-3 sm:p-4 lg:p-5"
           : "mx-auto min-h-0 w-full max-w-[1600px] flex-1 overflow-y-auto p-3.5 sm:p-5 lg:p-7"}>
           {children}

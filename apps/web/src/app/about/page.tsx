@@ -36,7 +36,7 @@ export default function AboutPage() {
       <section className="card p-5" aria-labelledby="src">
         <h2 id="src" className="text-base font-semibold">Where each answer comes from</h2>
         <p className="mt-1 text-sm text-slate-600">No language model (LLM) and no trained model runs on this site. Every answer shows these labels.</p>
-        <div className="mt-3 overflow-x-auto">
+        <div className="mt-3 overflow-x-auto" tabIndex={0} role="region" aria-label="Table, scrolls sideways">
           <table className="data-table">
             <thead><tr><th>Part</th><th>Source</th><th>How</th></tr></thead>
             <tbody>
@@ -55,7 +55,7 @@ export default function AboutPage() {
           <span className="num">{questions.written_on}</span>, before any retriever was scored. Scored on <span className="num">{metrics.generated}</span> by <code>eval/score.py</code>.
           A question is found at <span className="num">k</span> if its scheme is in the top <span className="num">k</span> results.
         </p>
-        <div className="mt-3 overflow-x-auto">
+        <div className="mt-3 overflow-x-auto" tabIndex={0} role="region" aria-label="Table, scrolls sideways">
           <table className="data-table" data-testid="retrieval-table">
             <thead><tr><th>Retriever</th><th>Hit@1</th><th>Recall@4</th><th>Hit@10</th><th>MRR@10</th></tr></thead>
             <tbody>
