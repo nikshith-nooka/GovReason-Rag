@@ -19,6 +19,7 @@ import {
 import { checkStructuredEligibility, DECISION_LABEL, ExplainableResponse, STATES } from "@/lib/api";
 import { ErrorText } from "@/components/ErrorText";
 import { SourceLabel } from "@/components/SourceLabel";
+import { DocumentPlan } from "@/components/DocumentPlan";
 
 // An empty field stays unknown. It is never replaced with a sample value.
 const num = (value: string) => (value.trim() === "" ? undefined : Number(value));
@@ -447,6 +448,7 @@ export default function EligibilityWizardPage() {
                       );
                     })}
                   </div>
+                  <DocumentPlan results={evalResponse.results ?? []} />
                 </div>
               ) : null}
             </div>

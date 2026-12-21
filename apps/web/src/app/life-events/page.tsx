@@ -7,6 +7,7 @@ import { classify, loadLifeEventModel, MIN_CONFIDENCE, type EventId } from "@/li
 import { detailLabel } from "@/lib/plain";
 import { ErrorText } from "@/components/ErrorText";
 import { SourceLabel } from "@/components/SourceLabel";
+import { DocumentPlan } from "@/components/DocumentPlan";
 
 const EVENTS: { id: EventId; label: string; icon: typeof Briefcase }[] = [
   { id: "job_loss", label: "I lost my job", icon: Briefcase },
@@ -208,6 +209,7 @@ export default function LifeEventsPage() {
               {busy ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : null} Show <span className="num">{Math.min(answer.page_size, answer.total - shown)}</span> more (of <span className="num">{answer.total - shown}</span> left)
             </button>
           )}
+          <DocumentPlan results={sorted.filter((r) => r.decision !== "INELIGIBLE")} />
         </section>
       )}
     </div>
