@@ -203,12 +203,52 @@ CI uploads JUnit XML (Python, unit, e2e per engine) and coverage as artifacts.
 A service worker keeps the pages you visit. Offline, those pages and Help still work; asking, eligibility and scheme
 data need the internet, and those screens say so with a Retry button. A banner shows when you are offline.
 
-## Roadmap
+## Roadmap and future scope
 
-- Owner review of the 44 evaluation questions, then a second set written by someone else.
-- Measure verdict correctness on hand-checked cases.
-- Read occupation words ("farmer", "street vendor") into the rules.
-- Replace National Portal home-page citations with scheme documents.
+Phase 1 is built and live. Phases 2 and 3 are plans: none of it is built yet.
+
+### Phase 1: built and live
+
+- A catalogue of 4,986 Central and State schemes, searched with BM25 and filtered by your state.
+- Written rules check your details and give one of four verdicts, naming each rule that passed or failed.
+- When a detail is missing, the app asks for it instead of guessing.
+- Every answer shows its stored source and says which part (retrieval, rules or templates) produced it.
+- A three-step eligibility check, 23 popular schemes, and the version, compare and sources pages.
+- Pages work offline after a visit, and the Your data page exports or deletes what the browser keeps.
+- No accounts and no language model.
+
+### Phase 2: next (fits the current free setup)
+
+- **Start from a life event, not a scheme name.** "I lost my job", "we had a baby", "I started farming", "I turned 60":
+  the app returns every scheme that event opens, across departments.
+- **One document plan for many schemes.** Merge the document lists of all matched schemes. Show which single
+  document (income certificate, caste certificate, land record) unlocks the most schemes, and the order to get them in.
+- **Which schemes can be combined.** Grow the five hand-written conflict notes into a table of schemes that can be
+  claimed together and schemes that rule each other out, each linked to its source clause.
+- **Rule change tracking.** Fetch myScheme on a schedule, store real version dates in place of the 2023-01-01
+  placeholder, and tell a returning user that a rule changed since they last checked.
+- **Rules as open data.** Publish the rules as a versioned, machine-readable file with the source of each rule, so
+  other tools and researchers can reuse and correct them.
+- Carried over:
+  - Your review of the 44 evaluation questions, then a second set written by someone else.
+  - Verdict correctness measured on hand-checked cases.
+  - Occupation words ("farmer", "street vendor") read into the rules.
+  - Scheme documents in place of the National Portal home-page citations.
+
+### Phase 3: future scope
+
+- **A mode for people who apply on behalf of others.** Common Service Centre operators, ASHA workers and NGO
+  volunteers help many families. They would keep a case list on one device that works offline and sends nothing to a
+  server.
+- **What-if and reminders.** "If my income drops below ₹2.5 lakh" or "when I turn 60": the app shows the schemes that
+  open later and offers an opt-in reminder.
+- **When the answer is no.** Explain the rule that failed and draft a grievance or RTI request to the right
+  department.
+- **Verified documents, with consent.** Read certificates from DigiLocker through API Setu instead of typing details.
+  This needs government onboarding.
+- **Coverage gaps for policy makers.** Anonymous, opt-in counts, by state, of the details that most often block
+  people and of the schemes nobody matches. This would show where welfare rules leave people out.
+- **Indian languages and voice:** questions in Hindi, Telugu and other languages, for people who don't type English.
 
 ## Deploy
 
