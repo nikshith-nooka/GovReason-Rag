@@ -64,6 +64,6 @@ test('Your data deletes the theme choice', async ({ page }) => {
 
 test('About shows the measured retrieval table', async ({ page }) => {
   await page.goto('/about');
-  await expect(page.getByTestId('retrieval-table')).toContainText('BM25 (shipped)');
+  await expect(page.getByTestId('retrieval-table')).toContainText("BM25, other states' schemes dropped when your state is known (shipped)");
   await expect(page.getByTestId('retrieval-table')).toContainText('Keyword overlap (baseline)');
 });
