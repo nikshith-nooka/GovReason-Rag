@@ -131,7 +131,7 @@ export default function LandingPage() {
 
             {/* Indian Parliament Illustration */}
             <Image
-              src="/parliament.jpg"
+              src="/parliament-840.jpg"
               alt="Drawing of the Parliament of India"
               width={420}
               height={420}
