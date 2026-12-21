@@ -330,7 +330,7 @@ function AssistantContent() {
                     <div className="bg-blue-600 text-white px-4 py-2.5 rounded-lg rounded-tr-xs text-xs sm:text-sm font-medium max-w-md shadow-xs leading-relaxed">
                       {msg.text}
                       {msg.timestamp && (
-                        <div className="text-[9px] text-white/50 text-right mt-1">{msg.timestamp}</div>
+                        <div className="text-[10px] text-white/90 text-right mt-1">{msg.timestamp}</div>
                       )}
                     </div>
                     <div className="w-7 h-7 rounded-full bg-slate-200 text-slate-900 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5 shadow-xs">
