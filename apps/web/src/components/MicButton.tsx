@@ -15,6 +15,8 @@ export function MicButton({ onText }: { onText: (text: string) => void }) {
   const [ok, setOk] = useState(false);
   useEffect(() => setOk(voiceSupported()), []);
   if (!ok) return null;
+  // Hindi and Telugu speech came out as nonsense in our test (eval/speech_eval.mjs), so the mic is English only.
+  if (lang !== "en") return <p className="text-xs text-slate-700" data-testid="mic-english-only">{t.micEnglishOnly}</p>;
 
   const toggle = async () => {
     if (state === "recording" && stop.current) {
@@ -40,7 +42,6 @@ export function MicButton({ onText }: { onText: (text: string) => void }) {
       </button>
       <p className="text-xs text-slate-600" aria-live="polite">
         {state === "working" ? (loaded !== null && loaded < 100 ? `${t.micLoading}: ${loaded}%` : t.micWorking) : state === "error" ? t.micError : t.micNote}
-        {lang !== "en" && <span className="mt-1 block text-amber-800" data-testid="mic-poor">{t.micPoor}</span>}
       </p>
     </div>
   );

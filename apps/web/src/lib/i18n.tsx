@@ -4,6 +4,7 @@
 // is a machine-written translation (by the AI coding assistant, 21 Dec 2026), not reviewed by Nikshith or a native
 // speaker, and the page says so. The choice is kept in this browser only (Your data shows and deletes it).
 import { useEffect, useSyncExternalStore } from "react";
+import metrics from "../../../../eval/metrics.json";
 
 export const LANG_KEY = "govreasonrag_lang";
 export type Lang = "en" | "hi" | "te";
@@ -55,11 +56,11 @@ const EN = {
   askIntro: "Name a scheme and give your state, age, annual family income and any other detail that matters. Nothing is assumed: if a detail is missing, the assistant asks for it.",
   askPlaceholder: "Ask about eligibility, compare schemes, income thresholds, or required documents...",
   understood: "We read your question as:",
-  indicWeak: "Questions in Hindi or Telugu find the right scheme much less often than English ones (measured on 20 questions). Naming the scheme, or using Life events, works better.",
+  indicWeak: (n: number, en: number) => `Search in Hindi and Telugu is experimental: in our test it found the right scheme for ${n} in 10 questions (English: ${en} in 10). Life events work much better in Hindi and Telugu.`,
   // Voice
   mic: "Speak", micStop: "Stop and use the text", micLoading: "Downloading the voice model (about 41 MB, once)", micWorking: "Turning speech into text on this device",
   micNote: "Your voice stays on this device. Check the text before you send it.",
-  micPoor: "Voice in Hindi and Telugu was poor in our tests: most words came out wrong. Please check the text, or type.",
+  micEnglishOnly: "Voice input works in English only for now. Please type in Hindi or Telugu.",
   micError: "The microphone could not be used. Allow it in the browser, or type instead.",
 };
 type Strings = typeof EN;
@@ -94,10 +95,10 @@ const HI: Strings = {
   askIntro: "योजना का नाम लिखिए और अपना राज्य, उम्र, परिवार की सालाना आय और ज़रूरी जानकारी दीजिए। कुछ भी मान नहीं लिया जाता: जानकारी कम हो तो हम पूछते हैं।",
   askPlaceholder: "पात्रता, आय सीमा या ज़रूरी कागज़ों के बारे में पूछिए...",
   understood: "हमने आपका सवाल ऐसे समझा:",
-  indicWeak: "हिन्दी या तेलुगु के सवालों में सही योजना अंग्रेज़ी से बहुत कम बार मिलती है (20 सवालों पर मापा)। योजना का नाम लिखना, या 'जीवन की घटनाएँ' पेज, बेहतर काम करता है।",
+  indicWeak: (n: number, en: number) => `हिन्दी और तेलुगु में खोज अभी प्रयोग के तौर पर है: हमारी जाँच में इसने 10 में से ${n} सवालों के लिए सही योजना ढूँढी (अंग्रेज़ी: 10 में से ${en})। हिन्दी और तेलुगु में "जीवन की घटनाएँ" पेज बहुत बेहतर काम करता है।`,
   mic: "बोलिए", micStop: "रोकें और लिखा हुआ लें", micLoading: "आवाज़ का मॉडल डाउनलोड हो रहा है (लगभग 41 MB, एक बार)", micWorking: "इसी डिवाइस पर आवाज़ को लिखे शब्दों में बदल रहे हैं",
   micNote: "आपकी आवाज़ इसी डिवाइस पर रहती है। भेजने से पहले लिखा हुआ जाँच लें।",
-  micPoor: "हमारी जाँच में हिन्दी और तेलुगु की आवाज़ ठीक से नहीं पहचानी गई: ज़्यादातर शब्द गलत आए। कृपया लिखा हुआ जाँचें, या टाइप करें।",
+  micEnglishOnly: "आवाज़ से लिखना अभी सिर्फ़ अंग्रेज़ी में काम करता है। कृपया हिन्दी या तेलुगु में टाइप करें।",
   micError: "माइक्रोफ़ोन इस्तेमाल नहीं हो सका। ब्राउज़र में अनुमति दें, या टाइप करें।",
 };
 
@@ -131,12 +132,17 @@ const TE: Strings = {
   askIntro: "పథకం పేరు, మీ రాష్ట్రం, వయసు, కుటుంబ వార్షిక ఆదాయం, అవసరమైన ఇతర వివరాలు చెప్పండి. ఏదీ ఊహించం: వివరం లేకపోతే అడుగుతాం.",
   askPlaceholder: "అర్హత, ఆదాయ పరిమితి, లేదా కావలసిన పత్రాల గురించి అడగండి...",
   understood: "మీ ప్రశ్నను ఇలా అర్థం చేసుకున్నాం:",
-  indicWeak: "హిందీ లేదా తెలుగు ప్రశ్నలకు సరైన పథకం ఇంగ్లీష్ కంటే చాలా తక్కువసార్లు దొరుకుతుంది (20 ప్రశ్నలపై కొలిచాం). పథకం పేరు చెప్పడం, లేదా 'జీవిత సంఘటనలు' పేజీ, బాగా పనిచేస్తుంది.",
+  indicWeak: (n: number, en: number) => `హిందీ, తెలుగులో వెతకడం ఇంకా ప్రయోగ దశలో ఉంది: మా పరీక్షలో 10 ప్రశ్నల్లో ${n} ప్రశ్నలకు సరైన పథకం దొరికింది (ఇంగ్లీష్: 10లో ${en}). హిందీ, తెలుగులో "జీవిత సంఘటనలు" పేజీ చాలా బాగా పనిచేస్తుంది.`,
   mic: "మాట్లాడండి", micStop: "ఆపి, రాసినది తీసుకో", micLoading: "వాయిస్ మోడల్ డౌన్‌లోడ్ అవుతోంది (సుమారు 41 MB, ఒక్కసారే)", micWorking: "ఈ పరికరంలోనే మాటను అక్షరాలుగా మారుస్తున్నాం",
   micNote: "మీ గొంతు ఈ పరికరంలోనే ఉంటుంది. పంపే ముందు రాసినది చూసుకోండి.",
-  micPoor: "మా పరీక్షల్లో హిందీ, తెలుగు గొంతు సరిగా గుర్తించబడలేదు: చాలా పదాలు తప్పుగా వచ్చాయి. దయచేసి రాసినది చూసుకోండి, లేదా టైప్ చేయండి.",
+  micEnglishOnly: "వాయిస్ ఇన్‌పుట్ ప్రస్తుతం ఇంగ్లీష్‌లో మాత్రమే పనిచేస్తుంది. దయచేసి హిందీ లేదా తెలుగులో టైప్ చేయండి.",
   micError: "మైక్రోఫోన్ వాడలేకపోయాం. బ్రౌజర్‌లో అనుమతి ఇవ్వండి, లేదా టైప్ చేయండి.",
 };
+
+// Hit@1 from eval/metrics.json (eval/indic_eval.mjs), as "n in 10", so the warning on Ask is never typed in by hand.
+const RUNS = metrics.indic.runs;
+const in10 = (x: number) => Math.round(x * 10);
+export const searchOdds = (lang: Lang) => ({ n: in10(lang === "te" ? RUNS.telugu_glossary.hit_at_1 : RUNS.hindi_glossary.hit_at_1), en: in10(RUNS.english.hit_at_1) });
 
 export const STRINGS: Record<Lang, Strings> = { en: EN, hi: HI, te: TE };
 export const useT = () => STRINGS[useLang()];
