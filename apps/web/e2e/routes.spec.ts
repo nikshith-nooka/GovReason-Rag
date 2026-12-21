@@ -26,9 +26,10 @@ test('/api/x and a missing file are plain 404s', async ({ request }) => {
   expect((await request.get('/missing.js')).status()).toBe(404);
 });
 
-test('menu links change the address', async ({ page, isMobile }) => {
+test('menu links change the address', async ({ page }) => {
   await page.goto('/dashboard');
-  if (isMobile) await page.getByRole('button', { name: 'Open navigation menu' }).click();
+  const menu = page.getByRole('button', { name: 'Open navigation menu' });
+  if (await menu.isVisible()) await menu.click();
   await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'About' }).click();
   await expect(page).toHaveURL(/\/about$/);
   await expect(page.getByRole('heading', { level: 1, name: 'About GovReason' })).toBeVisible();
@@ -45,9 +46,10 @@ test.describe('API errors', () => {
   test('an API error shows an icon and words', async ({ page }) => {
   await page.route('**/api/chat', r => r.fulfill({ status: 503, contentType: 'application/json', body: '{"detail":"Service unavailable"}' }));
   await page.goto('/assistant?q=hello');
-  const alert = page.getByRole('alert').first();
+  const alert = page.getByTestId('error').first();
   await expect(alert).toContainText('could not be answered');
-  await expect(alert.locator('svg')).toHaveCount(1);
+  await expect(alert.locator('svg').first()).toBeVisible();
+  await expect(alert.getByRole('button', { name: 'Retry' })).toBeVisible();
   });
 });
 

@@ -50,3 +50,7 @@ htmlcov/
 .wrangler/
 test-results/
 playwright-report/
+
+# test reports (JUnit, coverage)
+apps/web/reports/
+/reports/
