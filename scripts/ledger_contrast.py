@@ -72,7 +72,7 @@ APPS = [  # app, domain, base hue
     ("Marga-Netra", "roads, signals", "#9A5B00"),
     ("Plastivize", "recycling, ocean", "#0B7285"),
     ("MindBalance", "calm, mental health", "#6B4FB3"),
-    ("GovReason", "government, evidence", "#3A4AA8"),
+    ("GovReason", "government, evidence (pastel redesign, #31)", "#6A3FCF"),
     ("GovMed", "clinical", "#A2306B"),
 ]
 

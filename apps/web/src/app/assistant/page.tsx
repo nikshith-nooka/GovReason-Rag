@@ -281,8 +281,9 @@ function AssistantContent() {
 
   const empty = messages.length === 0 && !isLoading;
   const lastBot = [...messages].reverse().find((m) => m.sender === "bot");
+  // The question box: big and centred before the first question, then after the answers (not pinned over them).
   const composer = (
-    <div className={empty ? "space-y-3" : "glass sticky bottom-3 z-20 space-y-2 rounded-[28px] p-2.5 shadow-md sm:bottom-5"}>
+    <div className={empty ? "space-y-3" : "space-y-2 rounded-[28px] border border-slate-200 bg-white/70 p-2.5"}>
       <form onSubmit={(e) => { e.preventDefault(); handleSend(); }}
         className={`flex items-center gap-2 rounded-full border border-slate-200 bg-white pl-5 pr-2 shadow-sm transition-shadow focus-within:border-blue-400 focus-within:ring-4 focus-within:ring-blue-200/60 ${empty ? "py-2.5" : "py-1.5"}`}>
         <input type="text" value={input} onChange={(e) => setInput(e.target.value)} aria-label="Your question" placeholder={t.askPlaceholder} maxLength={2000}
@@ -293,7 +294,8 @@ function AssistantContent() {
         </button>
       </form>
       <div className={empty ? "space-y-2 px-1" : "flex flex-wrap items-start gap-x-4 gap-y-1 px-2"}>
-        {lang !== "en" && <p className="text-xs text-amber-900" data-testid="indic-search-note">{t.indicWeak(odds.n, odds.en)}</p>}
+        {/* In a conversation each answer carries this warning itself, so the box stays small. */}
+        {lang !== "en" && empty && <p className="text-xs text-amber-900" data-testid="indic-search-note">{t.indicWeak(odds.n, odds.en)}</p>}
         <MicButton onText={(x) => setInput(x)} />
       </div>
     </div>
