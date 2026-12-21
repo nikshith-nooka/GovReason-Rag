@@ -8,6 +8,7 @@ import { detailLabel } from "@/lib/plain";
 import { ErrorText } from "@/components/ErrorText";
 import { SourceLabel } from "@/components/SourceLabel";
 import { DocumentPlan } from "@/components/DocumentPlan";
+import { WhenNo } from "@/components/WhenNo";
 
 const EVENTS: { id: EventId; label: string; icon: typeof Briefcase }[] = [
   { id: "job_loss", label: "I lost my job", icon: Briefcase },
@@ -195,7 +196,7 @@ export default function LifeEventsPage() {
                 {r.decision === "INSUFFICIENT_INFORMATION" && (r.missing_information?.length ?? 0) > 0 && (
                   <p className="mt-2 text-sm">To decide, we need: {[...new Set(r.missing_information)].map(detailLabel).join(", ")}.</p>
                 )}
-                {r.decision === "INELIGIBLE" && <p className="mt-2 text-sm text-red-700">A rule is not met: {r.failed_conditions[0]}</p>}
+                {r.failed_conditions.length > 0 && <WhenNo result={r} />}
                 {r.official_application_url && (
                   <a href={r.official_application_url} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-blue-700 underline">
                     Official page <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" /><span className="sr-only">(opens in a new tab)</span>

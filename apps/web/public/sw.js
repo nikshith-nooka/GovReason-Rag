@@ -2,7 +2,7 @@
 // and the screens say so with a Retry button. Pages: network first, cache when offline. Hashed files: cache first.
 // ponytail: one cache that only grows; bump VERSION to drop it if it ever gets large.
 const VERSION = 'govreason-v1';
-const SHELL = ['/', '/assistant', '/life-events', '/eligibility', '/about', '/your-data', '/manifest.webmanifest', '/icon.svg'];
+const SHELL = ['/', '/assistant', '/life-events', '/what-if', '/eligibility', '/about', '/your-data', '/manifest.webmanifest', '/icon.svg'];
 
 self.addEventListener('install', e => e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(
