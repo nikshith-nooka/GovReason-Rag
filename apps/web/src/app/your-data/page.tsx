@@ -50,7 +50,7 @@ export default function YourDataPage() {
             ))}
           </ul>
         )}
-        <p className="mt-2 text-xs text-slate-600">For offline use the browser also keeps copies of this site&apos;s pages. They hold nothing about you; Delete everything removes them too.</p>
+        <p className="mt-2 text-xs text-slate-600">For offline use the browser also keeps copies of this site&apos;s pages and of the life-event model (0.6 MB). They hold nothing about you; Delete everything removes them too.</p>
         <div className="mt-4 flex flex-wrap gap-2">
           <button type="button" onClick={exportAll} className="btn-ghost"><Download className="h-4 w-4" aria-hidden="true" />Export (JSON)</button>
           <button type="button" onClick={deleteAll} className="btn-ghost"><Trash2 className="h-4 w-4" aria-hidden="true" />Delete everything</button>

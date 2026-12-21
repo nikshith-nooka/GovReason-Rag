@@ -508,5 +508,9 @@ export function createApi(raw) {
     throw new HttpError(404, 'Not Found');
   }
 
-  return { handle, run, eligibility, bm25, retrieve, extract, health };
+  // For cloudflare/extras.js (features without a Python reference): the catalogue, a state name as spelled in the
+  // catalogue (null when not a single state), and the rule check of one scheme.
+  const stateOf = name => (name ? stateNames.get(name.trim().toLowerCase()) ?? null : null);
+  const ruleCheck = (s, ctx) => evaluateSchemeRules(s.id, schemeRules(s), ctx);
+  return { handle, run, eligibility, bm25, retrieve, extract, health, schemes, stateOf, ruleCheck };
 }

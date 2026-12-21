@@ -7,6 +7,7 @@ export const SITE = "https://govreason.nikshith.cv";
 export const PAGES = {
   "/": { title: "GovReason: find the right welfare scheme", nav: "", description: "Ask about an Indian welfare scheme. Keyword search finds it, written rules check your details, and missing details lead to a question, not a guess." },
   "/assistant": { title: "Ask", nav: "Ask", description: "Ask a question about a scheme. Shows the verdict, each rule checked, what is missing and the stored source." },
+  "/life-events": { title: "Life events", nav: "Life events", description: "Tell us what happened (a lost job, a new baby, farming, turning 60) and see every scheme that event opens, checked by the stored rules." },
   "/eligibility": { title: "Eligibility check", nav: "Eligibility", description: "Fill in a short form and see which schemes your details meet, by the rules stored in this catalogue." },
   "/schemes": { title: "Popular schemes", nav: "Schemes", description: "Search and filter 23 well-known schemes with simplified, hand-written criteria checked in your browser." },
   "/timeline": { title: "Scheme versions", nav: "Versions", description: "Recorded versions and dates of a scheme." },

@@ -2,11 +2,11 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LayoutDashboard, MessageSquare, Layers, CheckSquare, GitCommit, Columns, ShieldCheck, Info, Database, X, Scale } from "lucide-react";
+import { LayoutDashboard, MessageSquare, Layers, CheckSquare, GitCommit, Columns, ShieldCheck, Info, Database, X, Scale, Sparkle } from "lucide-react";
 import { PAGES, type PagePath } from "@/lib/pages";
 
 const ICONS: Partial<Record<PagePath, typeof Info>> = {
-  "/assistant": MessageSquare, "/eligibility": CheckSquare, "/schemes": Layers, "/timeline": GitCommit, "/compare": Columns,
+  "/assistant": MessageSquare, "/life-events": Sparkle, "/eligibility": CheckSquare, "/schemes": Layers, "/timeline": GitCommit, "/compare": Columns,
   "/evidence": ShieldCheck, "/dashboard": LayoutDashboard, "/about": Info, "/your-data": Database,
 };
 export const NAV_ITEMS = (Object.keys(ICONS) as PagePath[]).map((href) => ({ href, label: PAGES[href].nav, icon: ICONS[href]! }));
@@ -41,7 +41,7 @@ export function Sidebar({ mobileOpen = false, onClose }: { mobileOpen?: boolean;
         </nav>
       </div>
       <p className="border-t border-slate-200 p-4 text-[11px] leading-relaxed text-slate-600">
-        Answers come from keyword search and written rules. No language model is used.
+        Answers come from keyword search and written rules, plus one small model of ours for life events. No language model (LLM) is used.
       </p>
     </div>
   );
