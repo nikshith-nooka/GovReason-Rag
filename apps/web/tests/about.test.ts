@@ -26,6 +26,13 @@ describe('/about and README numbers match eval/metrics.json', () => {
     for (const v of [p.answer_hit_at_1, p.answer_recall_at_4, p.citation_correct, p.faithful_summaries]) expect(readme).toContain(pct(v));
     expect(readme).toContain(`${metrics.questions} questions`);
   });
+  it('README life-event, Hindi/Telugu and speech numbers match', () => {
+    const le = metrics.life_event;
+    for (const k of ['majority', 'keyword', 'tfidf_logreg', 'all-MiniLM-L6-v2', 'paraphrase-multilingual-MiniLM-L12-v2']) expect(readme, k).toContain(pct(le[k].accuracy));
+    for (const l of ['en', 'hi', 'te']) expect(readme).toContain(pct(le.tfidf_logreg.accuracy_by_language[l]));
+    for (const r of Object.values<any>(metrics.indic.runs)) { expect(readme).toContain(pct(r.hit_at_1)); expect(readme).toContain(pct(r.recall_at_4)); }
+    for (const m of Object.values<any>(metrics.speech.models)) for (const l of ['en', 'hi', 'te']) expect(readme).toContain(pct(m[l].wer));
+  });
   it('the question set was written before scoring and says by whom', () => {
     const q = JSON.parse(readFileSync(new URL('eval/questions.json', root), 'utf8'));
     expect(q.questions).toHaveLength(metrics.questions);
