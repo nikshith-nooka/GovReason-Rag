@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Search, Menu } from "lucide-react";
 import { ThemeToggle } from "@/lib/theme";
+import { HelpChat } from "@/components/HelpChat";
 
 export function TopHeader({ onOpenMobileMenu }: { onOpenMobileMenu?: () => void }) {
   const [query, setQuery] = useState("");
@@ -25,7 +26,7 @@ export function TopHeader({ onOpenMobileMenu }: { onOpenMobileMenu?: () => void 
             className="w-full rounded-md border border-slate-300 bg-slate-50 py-1.5 pl-9 pr-3 text-sm text-slate-900 placeholder:text-slate-500 focus:border-blue-600 focus:outline-none" />
         </form>
       </div>
-      <ThemeToggle />
+      <div className="flex items-center gap-1"><HelpChat /><ThemeToggle /></div>
     </header>
   );
 }
