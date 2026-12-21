@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { test, expect } from './fixtures';
 import { PAGES, PATHS } from '../src/lib/pages';
 
@@ -53,11 +54,16 @@ test.describe('API errors', () => {
   });
 });
 
-test('Your data deletes the theme choice', async ({ page }) => {
+test('Your data exports and deletes the theme choice', async ({ page }) => {
   await page.goto('/your-data');
   await page.getByRole('radio', { name: 'Dark' }).click();
   await page.reload();
   await expect(page.locator('html')).toHaveClass(/dark/);
+  const download = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Export (JSON)' }).click();
+  const file = await (await download).path();
+  const data = JSON.parse(readFileSync(file, 'utf8'));
+  expect(data.browser_storage).toEqual({ 'govreason-theme': 'dark' });
   page.once('dialog', d => d.accept());
   await page.getByRole('button', { name: 'Delete everything' }).click();
   await expect(page.getByRole('status')).toContainText('Deleted');
