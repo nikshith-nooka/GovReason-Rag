@@ -7,6 +7,8 @@ import { WifiOff } from "lucide-react";
 export function OnlineStatus() {
   const [online, setOnline] = useState(true);
   useEffect(() => {
+    // Switch on Geist now that the page is shown (see globals.css: fonts-ready).
+    document.documentElement.classList.add("fonts-ready");
     if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("/sw.js").catch(() => {});
     const update = () => setOnline(navigator.onLine);
     update();

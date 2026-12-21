@@ -4,23 +4,17 @@
 
 /* Pastel theme (issue #31). Colours come from tailwind.config.mjs (CSS variables for light and dark). */
 
-/* Arial resized to Geist's metrics (@capsizecss/metrics: Geist xWidthAvg 467/1000, ascent 1005, descent -295;
-   Arial 913/2048), so text keeps its size and line breaks when Geist arrives: no layout shift from the font swap. */
-@font-face {
-  font-family: "Geist Fallback";
-  src: local("Arial"), local("ArialMT"), local("Liberation Sans");
-  size-adjust: 104.75%;
-  ascent-override: 95.94%;
-  descent-override: 28.16%;
-  line-gap-override: 0%;
-}
-
 @layer base {
+  /* First paint uses the metric-matched fallback (next/font's "geist Fallback": Arial resized to Geist), so text shows at
+     once; Geist is switched on after the page has loaded (fonts-ready, src/components/OnlineStatus.tsx). The sizes match,
+     so nothing moves when it arrives. */
   html {
-    font-family: "Geist Variable", "Geist Fallback", system-ui, sans-serif;
+    --font-sans: "geist Fallback";
+    font-family: var(--font-sans), system-ui, sans-serif;
     -webkit-font-smoothing: antialiased;
     color-scheme: light;
   }
+  html.fonts-ready { --font-sans: var(--font-geist); }
   html.dark { color-scheme: dark; }
   body { @apply bg-slate-50 text-slate-900; line-height: 1.6; font-size: 15px; overflow-x: hidden; }
   h1, h2, h3, h4, h5, h6 { @apply text-slate-900; font-weight: 600; line-height: 1.2; letter-spacing: -0.01em; }

@@ -63,11 +63,11 @@ export default {
   theme: {
     colors,
     extend: {
-      // Geist (self-hosted, OFL) with a size-adjusted Arial fallback (globals.css) so the swap does not move the layout.
+      // Geist (self-hosted, OFL) through next/font (src/app/layout.tsx), which adds a size-adjusted Arial fallback.
       fontFamily: {
-        sans: ['"Geist Variable"', '"Geist Fallback"', 'system-ui', 'sans-serif'],
-        display: ['"Geist Variable"', '"Geist Fallback"', 'system-ui', 'sans-serif'],
-        serif: ['"Geist Variable"', '"Geist Fallback"', 'system-ui', 'sans-serif'],
+        sans: ['var(--font-sans)', 'system-ui', 'sans-serif'],
+        display: ['var(--font-sans)', 'system-ui', 'sans-serif'],
+        serif: ['var(--font-sans)', 'system-ui', 'sans-serif'],
         mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace'],
       },
       // Softer corners everywhere (cards 24-28px, fields 12-14px), and very light shadows.

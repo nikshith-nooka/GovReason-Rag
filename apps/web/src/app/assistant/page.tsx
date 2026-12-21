@@ -4,8 +4,7 @@
 // with the verdict, every rule checked, what is missing and the source label, and an evidence panel that opens on
 // request (why, sources with their text, documents, system details). The API does not stream: the loading state says
 // what is happening while one request runs.
-import { useState, useEffect, useRef, Suspense } from "react";
-import { useSearchParams } from "next/navigation";
+import { useState, useEffect, useRef } from "react";
 import {
   ArrowUp, CheckCircle2, XCircle, HelpCircle, ChevronDown, ExternalLink, Copy, Check, RotateCcw, BookOpen, FileText, Cpu, Plus,
 } from "lucide-react";
@@ -227,8 +226,6 @@ function Answer({ msg, onChip, onRetry }: { msg: Message; onChip: (chip: string)
 }
 
 function AssistantContent() {
-  const searchParams = useSearchParams();
-  const queryParam = searchParams.get("q") || searchParams.get("query");
   const t = useT();
   const lang = useLang();
   const odds = searchOdds(lang);
@@ -246,12 +243,16 @@ function AssistantContent() {
     lastRef.current?.scrollIntoView({ block: "start", behavior: reduce ? "auto" : "smooth" });
   }, [messages.length, isLoading]);
 
+  // ?q=... (from the home page and other screens) is asked once. Read after load, so the page itself is built ahead
+  // of time with its empty state (no "Loading…" placeholder that then jumps).
   useEffect(() => {
-    if (queryParam && !hasLoadedUrlQuery.current) {
+    const params = new URLSearchParams(window.location.search);
+    const q = params.get("q") || params.get("query");
+    if (q && !hasLoadedUrlQuery.current) {
       hasLoadedUrlQuery.current = true;
-      handleSend(queryParam);
+      handleSend(q);
     }
-  }, [queryParam]);
+  }, []);
 
   // A clarification chip adds a detail to the previous question instead of starting a new one.
   const handleSend = async (textToSend?: string, isClarification = false) => {
@@ -367,9 +368,5 @@ function AssistantContent() {
 }
 
 export default function AssistantPage() {
-  return (
-    <Suspense fallback={<div className="p-8 text-center text-xs text-slate-600">Loading…</div>}>
-      <AssistantContent />
-    </Suspense>
-  );
+  return <AssistantContent />;
 }
