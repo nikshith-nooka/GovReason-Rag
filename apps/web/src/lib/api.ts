@@ -32,6 +32,7 @@ export interface Citation {
   version_tag: string;
   section?: string;
   url?: string;
+  authority?: string;
 }
 
 export interface PolicyVersionRecord {
@@ -224,6 +225,28 @@ export async function checkLifeEvent(event: string, profile: CitizenProfile, off
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ event, citizen_context: profile, offset }),
+  });
+  if (!res.ok) throw new Error(await errorText(res));
+  return res.json();
+}
+
+export interface WhatIfAnswer {
+  changed: string;
+  value: unknown;
+  before: number;
+  after: number;
+  opened_total: number;
+  closed_total: number;
+  opened: { policy_id: string; scheme_name: string; jurisdiction: string }[];
+  closed: { policy_id: string; scheme_name: string; jurisdiction: string }[];
+}
+
+/** The same person with one detail changed: which schemes open and which close (same rules as everywhere). */
+export async function whatIf(profile: CitizenProfile, detail: string, value: unknown): Promise<WhatIfAnswer> {
+  const res = await apiFetch("/api/what-if", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ citizen_context: profile, detail, value }),
   });
   if (!res.ok) throw new Error(await errorText(res));
   return res.json();
