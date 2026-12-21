@@ -59,7 +59,7 @@ writeFileSync(join(site, '_headers'), `/*\n  Cache-Control: ${REVALIDATE}, no-tr
 // The catalogue the API reads, minified (imported by worker.js as text and parsed once at start-up).
 writeFileSync(join(out, 'schemes.txt'), JSON.stringify(JSON.parse(readFileSync(join(repo, 'data/processed/schemes.json'), 'utf8'))));
 writeFileSync(join(out, 'headers.json'), JSON.stringify(headers));
-for (const f of ['worker.js', 'routes.js', 'api.js', 'extras.js']) cpSync(join(import.meta.dirname, f), join(out, f));
+for (const f of ['worker.js', 'routes.js', 'api.js', 'extras.js', 'indic.js']) cpSync(join(import.meta.dirname, f), join(out, f));
 writeFileSync(join(out, 'wrangler.json'), JSON.stringify({
   name: `nikshith-${NAME}`,
   main: 'worker.js',
