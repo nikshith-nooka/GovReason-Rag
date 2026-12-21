@@ -10,25 +10,28 @@ const headers = {
   'X-Content-Type-Options': 'nosniff',
   'Strict-Transport-Security': 'max-age=31536000',
   'Referrer-Policy': 'strict-origin-when-cross-origin',
-  'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=(), usb=()',
+  'Permissions-Policy': 'camera=(), microphone=(self), geolocation=(), payment=(), usb=()',
   // No 'unsafe-inline': each page gets the hashes of its own inline scripts and style attributes (see csp() below).
   'Content-Security-Policy': csp([], []),
 };
 
 // Next.js puts page data in inline <script>s, different on every page, and next/image writes style="color:transparent".
-function csp(scripts, styles) {
+// Voice typing (Life events, Ask) runs Whisper in the page: the ONNX runtime loads from cdn.jsdelivr.net (run as a blob: script) and needs
+// 'wasm-unsafe-eval'; the model files come from huggingface.co and its file hosts (*.hf.co). Only those pages allow it.
+const VOICE = { script: " 'wasm-unsafe-eval' blob: https://cdn.jsdelivr.net", connect: ' https://cdn.jsdelivr.net https://huggingface.co https://*.huggingface.co https://*.hf.co' };
+function csp(scripts, styles, voice = false) {
   return [
-    "default-src 'self'", `script-src 'self'${scripts.map(h => ` '${h}'`).join('')}`,
+    "default-src 'self'", `script-src 'self'${voice ? VOICE.script : ''}${scripts.map(h => ` '${h}'`).join('')}`,
     `style-src 'self'${styles.length ? " 'unsafe-hashes'" : ''}${styles.map(h => ` '${h}'`).join('')}`, "img-src 'self' data:",
-    "font-src 'self' data:", "connect-src 'self'", "object-src 'none'", "base-uri 'self'", "form-action 'self'", "frame-ancestors 'none'",
+    "font-src 'self' data:", `connect-src 'self'${voice ? VOICE.connect : ''}`, "object-src 'none'", "base-uri 'self'", "form-action 'self'", "frame-ancestors 'none'",
   ].join('; ');
 }
 const sha = text => `sha256-${createHash('sha256').update(text, 'utf8').digest('base64')}`;
 const unescapeAttr = v => v.replace(/&quot;/g, '"').replace(/&#x27;|&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
-function pageCsp(html) {
+function pageCsp(html, voice) {
   const scripts = [...html.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g)].map(m => sha(m[1]));
   const styles = [...html.matchAll(/\sstyle="([^"]*)"/g)].map(m => sha(unescapeAttr(m[1])));
-  return csp([...new Set(scripts)], [...new Set(styles)]);
+  return csp([...new Set(scripts)], [...new Set(styles)], voice);
 }
 
 const web = resolve(import.meta.dirname, '..');
@@ -43,6 +46,10 @@ if (!existsSync(join(dist, 'index.html')) || !existsSync(join(dist, '404.html'))
 
 rmSync(out, { recursive: true, force: true });
 cpSync(dist, site, { recursive: true });
+// The bundler copies the ONNX runtime's wasm (about 26 MB, over the 25 MiB asset limit) because the runtime names it with
+// new URL(). It is never fetched from here: transformers.js points the runtime at cdn.jsdelivr.net (see src/lib/speech.ts).
+const media = join(site, '_next/static/media');
+if (existsSync(media)) for (const f of readdirSync(media)) if (/^ort-wasm.*\.wasm$/.test(f)) rmSync(join(media, f));
 
 // no-transform on pages: stops Cloudflare adding its analytics script to them.
 const dirs = readdirSync(site, { withFileTypes: true }).filter(d => d.isDirectory() && d.name !== '_next').map(d => d.name);
@@ -53,13 +60,13 @@ writeFileSync(join(site, '_headers'), `/*\n  Cache-Control: ${REVALIDATE}, no-tr
   // Each page's own CSP. Files get none (a CSP only matters on documents); the API sends the strict one (headers.json).
   + readdirSync(site, { recursive: true }).filter(f => f.endsWith('.html')).map(f => {
     const path = '/' + relative(site, join(site, f)).replace(/\\/g, '/').replace(/(^|\/)index\.html$/, '$1').replace(/\.html$/, '');
-    return `\n${path}\n  Content-Security-Policy: ${pageCsp(readFileSync(join(site, f), 'utf8'))}\n`;
+    return `\n${path}\n  Content-Security-Policy: ${pageCsp(readFileSync(join(site, f), 'utf8'), /^\/(life-events|assistant)\/?$/.test(path))}\n`;
   }).join(''));
 
 // The catalogue the API reads, minified (imported by worker.js as text and parsed once at start-up).
 writeFileSync(join(out, 'schemes.txt'), JSON.stringify(JSON.parse(readFileSync(join(repo, 'data/processed/schemes.json'), 'utf8'))));
 writeFileSync(join(out, 'headers.json'), JSON.stringify(headers));
-for (const f of ['worker.js', 'routes.js', 'api.js', 'extras.js']) cpSync(join(import.meta.dirname, f), join(out, f));
+for (const f of ['worker.js', 'routes.js', 'api.js', 'extras.js', 'indic.js']) cpSync(join(import.meta.dirname, f), join(out, f));
 writeFileSync(join(out, 'wrangler.json'), JSON.stringify({
   name: `nikshith-${NAME}`,
   main: 'worker.js',

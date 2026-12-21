@@ -2,6 +2,7 @@
 // what-if check. They reuse the same rule engine (api.ruleCheck / api.run), so verdicts match the rest of the site.
 // Everything here is written rules; the life-event *classifier* runs in the browser (src/lib/lifeEvent.ts).
 import { HttpError, parseContext } from './api.js';
+import { normalizeIndic } from './indic.js';
 
 // Life event -> which catalogue schemes it opens. Written rules over catalogue fields: a rule parameter the scheme
 // checks (strongest), its name, target group and benefits text. `not` drops known false matches.
@@ -108,9 +109,24 @@ export function createExtras(api) {
     return body;
   }
 
+  // /api/chat for Hindi and Telugu: the question is put into English words first (cloudflare/indic.js), then the
+  // shared pipeline answers. English questions are passed on untouched to api.js (null), so parity is unchanged.
+  async function chat(request) {
+    const text = await request.clone().text();
+    let body;
+    try { body = JSON.parse(text); } catch { return null; }
+    if (!body || typeof body.query !== 'string' || body.query.length > 2000 || text.length > 20000) return null;
+    const n = normalizeIndic(body.query);
+    if (!n.changed || !body.query.trim()) return null;
+    const ctx = body.citizen_context == null ? null : parseContext(body.citizen_context, 'citizen_context');
+    if (ctx) ctx.raw_query = n.text;
+    return [200, { ...api.run(n.text, ctx), query: body.query, understood_as: n.text }];
+  }
+
   /** [status, body] for this module's paths, or null for any other path. */
   async function handle(request) {
     const path = new URL(request.url).pathname.replace(/\/+$/, '');
+    if (path === '/api/chat' && request.method === 'POST') return chat(request);
     if (path !== '/api/life-event' && path !== '/api/what-if') return null;
     if (request.method !== 'POST') throw new HttpError(405, 'Method Not Allowed');
     const body = await readBody(request);

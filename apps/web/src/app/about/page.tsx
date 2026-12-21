@@ -14,6 +14,9 @@ const NAMES: Record<string, string> = {
 };
 
 const LE = metrics.life_event;
+const INDIC = metrics.indic as { questions: number; runs: Record<string, { hit_at_1: number; recall_at_4: number }> };
+const INDIC_RUNS: Record<string, string> = { english: "English (original)", hindi_as_typed: "Hindi, no word list", hindi_glossary: "Hindi, with word list", telugu_as_typed: "Telugu, no word list", telugu_glossary: "Telugu, with word list" };
+const SPEECH = metrics.speech as unknown as { shipped: string; download_bytes: Record<string, number>; models: Record<string, Record<"en" | "hi" | "te", { wer: number }>> };
 const LE_DETAILS = lifeEvent as { train: { examples: number }; test: { note: string }; models: Record<string, { what: string; accuracy: number; accuracy_by_language: Record<"en" | "hi" | "te", number>; download_bytes?: number; download?: string }> };
 
 const SOURCES = [
@@ -119,12 +122,36 @@ export default function AboutPage() {
         <p className="mt-2 text-xs text-slate-600">{LE_DETAILS.test.note}</p>
       </section>
 
+      <section className="card p-5" aria-labelledby="indic">
+        <h2 id="indic" className="text-base font-semibold">Hindi and Telugu</h2>
+        <p className="mt-1 text-sm text-slate-600">
+          Typed questions: a written word list turns Hindi and Telugu key words into English before the keyword search. Measured on the first{" "}
+          <span className="num">{INDIC.questions}</span> test questions translated by an AI assistant (not reviewed), with the same correct scheme.
+        </p>
+        <div className="mt-3 overflow-x-auto" tabIndex={0} role="region" aria-label="Table, scrolls sideways">
+          <table className="data-table" data-testid="indic-table">
+            <thead><tr><th>Questions</th><th>Right scheme first</th><th>Right scheme in first four</th></tr></thead>
+            <tbody>
+              {Object.entries(INDIC_RUNS).map(([k, label]) => (
+                <tr key={k}><td className="font-medium">{label}</td><td className="num">{pct(INDIC.runs[k].hit_at_1)}</td><td className="num">{pct(INDIC.runs[k].recall_at_4)}</td></tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p className="mt-3 text-sm text-slate-600">
+          Speaking: Whisper tiny (<span className="num">{(SPEECH.download_bytes[SPEECH.shipped] / 1e6).toFixed(0)} MB</span>, runs on your device). Word error rate on{" "}
+          computer-made voices (5 clips each, not real speakers): English <span className="num">{pct(SPEECH.models[SPEECH.shipped].en.wer)}</span>, Hindi{" "}
+          <span className="num">{pct(SPEECH.models[SPEECH.shipped].hi.wer)}</span>, Telugu <span className="num">{pct(SPEECH.models[SPEECH.shipped].te.wer)}</span>{" "}
+          (over 100% means more wrong words than words said). Hindi and Telugu voice is not usable yet, so voice input is offered in English only.
+        </p>
+      </section>
+
       <section className="card p-5" aria-labelledby="data">
         <h2 id="data" className="text-base font-semibold">Data and limits</h2>
         <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-slate-700">
           <li>The catalogue has <span className="num">{metrics.catalogue.schemes.toLocaleString("en-IN")}</span> schemes, built by scripts mostly from myScheme summaries. Most records have one rule found by keywords; <span className="num">{metrics.catalogue.versions_with_placeholder_date.toLocaleString("en-IN")}</span> versions carry a placeholder date instead of a real one.</li>
           <li>Only schemes with two or more rules and a source other than a myScheme page can get &quot;Meets encoded rules&quot;; the rest can at best get &quot;May be eligible&quot;.</li>
-          <li>Questions must be in English. Nothing you type is stored.</li>
+          <li>Questions work best in English (see Hindi and Telugu above). Nothing you type is stored.</li>
           <li>The API runs in the same Cloudflare Worker as this site (a JavaScript port of the Python code in the repository, checked against it on <span className="num">{metrics.parity_cases}</span> fixed inputs).</li>
         </ul>
       </section>

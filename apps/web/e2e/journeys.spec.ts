@@ -59,7 +59,7 @@ for (const [name, q] of [
 
 test('Eligibility: an empty form and a full form both get results', async ({ page }) => {
   await page.goto('/eligibility');
-  await page.getByLabel('Age').fill('45');
+  await page.getByLabel('Age', { exact: true }).fill('45');
   await page.getByLabel('State').selectOption('Karnataka');
   await page.getByLabel('Occupation').fill('<b>टेलर</b> 🧵');
   for (let i = 0; i < 3; i++) await page.getByRole('button', { name: 'Next' }).click();

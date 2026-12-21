@@ -32,6 +32,8 @@ import { chatWithAssistant, ExplainableResponse, Citation, SchemeResult } from "
 import { ErrorText } from "@/components/ErrorText";
 import { SourceLabel } from "@/components/SourceLabel";
 import { WhenNo } from "@/components/WhenNo";
+import { MicButton } from "@/components/MicButton";
+import { TranslationNotice, searchOdds, useLang, useT } from "@/lib/i18n";
 
 type DecisionStatus = "eligible" | "potentially_eligible" | "more_info_needed" | "ineligible";
 
@@ -75,6 +77,7 @@ interface Message {
   error?: string;
   retryQuery?: string;
   result?: SchemeResult;
+  understoodAs?: string;
 }
 
 const SUGGESTION_CHIPS = [
@@ -115,6 +118,9 @@ function AssistantContent() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [selectedMessage, setSelectedMessage] = useState<Message | null>(null);
   const [input, setInput] = useState("");
+  const t = useT();
+  const lang = useLang();
+  const odds = searchOdds(lang);
   const [isLoading, setIsLoading] = useState(false);
   const [showWhyExpanded, setShowWhyExpanded] = useState(true);
   const [showSystemDetails, setShowSystemDetails] = useState(false);
@@ -190,6 +196,7 @@ function AssistantContent() {
         schemeName: topResult?.scheme_name || "No matching scheme",
         targetGroup: topResult?.target_group,
         friendlyExplanation: res.decision_summary,
+        understoodAs: res.understood_as,
         whyFactors: res.why_factors,
         contractId: res.research_trace?.contract_id,
         contractClauses,
@@ -267,8 +274,9 @@ function AssistantContent() {
       {/* Page Header (Compact & Crisp) */}
       <div className="flex items-center justify-between gap-3 pb-2.5 border-b border-slate-200 shrink-0">
         <div>
+          <TranslationNotice />
           <h1 className="text-lg sm:text-xl font-bold text-slate-900 tracking-tight mt-0.5">
-            Ask about a scheme
+            {t.askTitle}
           </h1>
         </div>
 
@@ -319,8 +327,7 @@ function AssistantContent() {
           <div className="flex-1 min-h-0 overflow-y-auto p-4 sm:p-5 space-y-4">
             {messages.length === 0 && (
               <p className="text-xs text-slate-600 leading-relaxed">
-                Name a scheme and give your state, age, annual family income and any other detail that matters. Nothing is
-                assumed: if a detail is missing, the assistant asks for it.
+                {t.askIntro}
               </p>
             )}
             {messages.map((msg) => {
@@ -369,6 +376,12 @@ function AssistantContent() {
 
                     {msg.error && <ErrorText className="mt-2.5" title="The question could not be answered" onRetry={msg.retryQuery ? () => handleSend(msg.retryQuery) : undefined}>{msg.error}</ErrorText>}
                     {!msg.error && <SourceLabel className="mt-2" />}
+                    {msg.understoodAs && (
+                      <p className="mt-2 rounded-md bg-amber-50 px-2.5 py-1.5 text-xs text-amber-900" data-testid="understood-as">
+                        {t.understood} <span lang="en" className="font-semibold">{msg.understoodAs}</span>
+                        <span className="mt-1 block">{t.indicWeak(odds.n, odds.en)}</span>
+                      </p>
+                    )}
                     {(msg.result?.failed_conditions.length ?? 0) > 0 && <div onClick={(e) => e.stopPropagation()}><WhenNo result={msg.result!} /></div>}
                     {/* Friendly conversational explanation */}
                     <div className="text-xs sm:text-sm text-slate-900 leading-relaxed mt-2.5 space-y-1.5">
@@ -468,7 +481,7 @@ function AssistantContent() {
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
                   aria-label="Your question"
-                  placeholder="Ask about eligibility, compare schemes, income thresholds, or required documents..."
+                  placeholder={t.askPlaceholder}
                   maxLength={2000}
                   className="flex-1 bg-transparent px-3 py-1.5 text-xs sm:text-sm text-slate-900 placeholder-slate-600 focus:outline-none"
                 />
@@ -481,6 +494,8 @@ function AssistantContent() {
                   <ArrowRight className="w-4 h-4" />
                 </button>
               </form>
+              {lang !== "en" && <p className="mt-2 text-xs text-amber-900" data-testid="indic-search-note">{t.indicWeak(odds.n, odds.en)}</p>}
+              <div className="mt-2"><MicButton onText={(x) => setInput(x)} /></div>
             </div>
           </div>
         </div>

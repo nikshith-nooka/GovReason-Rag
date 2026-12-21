@@ -3,11 +3,12 @@
 import { useEffect, useState } from "react";
 import { Trash2, CheckCircle2, Download } from "lucide-react";
 import { THEME_KEY, applyTheme } from "@/lib/theme";
+import { LANG_KEY, setLang } from "@/lib/i18n";
 
 // Everything this site has ever kept in the browser. Questions are sent to the API and not stored anywhere.
 const KEYS: Record<string, string> = {
   [THEME_KEY]: "Your light or dark choice",
-  govreasonrag_lang: "Language choice from an older version of this site (the menu was removed)",
+  [LANG_KEY]: "Your language choice (English, Hindi or Telugu)",
 };
 
 export default function YourDataPage() {
@@ -26,9 +27,10 @@ export default function YourDataPage() {
   const deleteAll = () => {
     if (!window.confirm("Delete everything this site keeps in this browser?")) return;
     Object.keys(KEYS).forEach((k) => localStorage.removeItem(k));
-    // Offline copies of the pages (service worker cache): not personal, but removed too.
+    // Offline copies of the pages (service worker cache) and the voice model, if downloaded: not personal, but removed too.
     if ("caches" in window) caches.keys().then((keys) => keys.forEach((k) => caches.delete(k)));
     applyTheme("system");
+    setLang("en");
     read();
     setDone(true);
   };
@@ -50,7 +52,7 @@ export default function YourDataPage() {
             ))}
           </ul>
         )}
-        <p className="mt-2 text-xs text-slate-600">For offline use the browser also keeps copies of this site&apos;s pages and of the life-event model (0.6 MB). They hold nothing about you; Delete everything removes them too.</p>
+        <p className="mt-2 text-xs text-slate-600">For offline use the browser also keeps copies of this site&apos;s pages, the life-event model (0.6 MB) and, if you used Speak, the voice model (about 41 MB). They hold nothing about you; Delete everything removes them too.</p>
         <div className="mt-4 flex flex-wrap gap-2">
           <button type="button" onClick={exportAll} className="btn-ghost"><Download className="h-4 w-4" aria-hidden="true" />Export (JSON)</button>
           <button type="button" onClick={deleteAll} className="btn-ghost"><Trash2 className="h-4 w-4" aria-hidden="true" />Delete everything</button>

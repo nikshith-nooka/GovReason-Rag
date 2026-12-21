@@ -1,0 +1,80 @@
+{
+ "_notice": "Synthetic clips: macOS text-to-speech voices (Rishi en_IN, Lekha hi_IN, Geeta te_IN), made on 21 Dec 2026 with `say`. Not human recordings; real voices, noise and accents will be harder.",
+ "items": [
+  {
+   "file": "en1.wav",
+   "lang": "en",
+   "text": "I lost my job last month"
+  },
+  {
+   "file": "en2.wav",
+   "lang": "en",
+   "text": "My father turned sixty this year"
+  },
+  {
+   "file": "en3.wav",
+   "lang": "en",
+   "text": "Is there a widow pension in Telangana"
+  },
+  {
+   "file": "en4.wav",
+   "lang": "en",
+   "text": "My family income is two lakh rupees a year"
+  },
+  {
+   "file": "en5.wav",
+   "lang": "en",
+   "text": "I want a loan to start a small shop"
+  },
+  {
+   "file": "hi1.wav",
+   "lang": "hi",
+   "text": "मेरी नौकरी छूट गई है"
+  },
+  {
+   "file": "hi2.wav",
+   "lang": "hi",
+   "text": "मेरे पिताजी साठ साल के हो गए"
+  },
+  {
+   "file": "hi3.wav",
+   "lang": "hi",
+   "text": "क्या तेलंगाना में विधवा पेंशन है"
+  },
+  {
+   "file": "hi4.wav",
+   "lang": "hi",
+   "text": "मेरी सालाना आय दो लाख रुपये है"
+  },
+  {
+   "file": "hi5.wav",
+   "lang": "hi",
+   "text": "दुकान खोलने के लिए लोन चाहिए"
+  },
+  {
+   "file": "te1.wav",
+   "lang": "te",
+   "text": "నా ఉద్యోగం పోయింది"
+  },
+  {
+   "file": "te2.wav",
+   "lang": "te",
+   "text": "మా నాన్నకు అరవై ఏళ్లు నిండాయి"
+  },
+  {
+   "file": "te3.wav",
+   "lang": "te",
+   "text": "తెలంగాణలో వితంతు పింఛను ఉందా"
+  },
+  {
+   "file": "te4.wav",
+   "lang": "te",
+   "text": "మా ఆదాయం సంవత్సరానికి రెండు లక్షలు"
+  },
+  {
+   "file": "te5.wav",
+   "lang": "te",
+   "text": "షాపు పెట్టడానికి లోన్ కావాలి"
+  }
+ ]
+}

@@ -1,0 +1,890 @@
+{
+ "english": {
+  "hit_at_1": 0.7,
+  "recall_at_4": 0.95,
+  "rows": [
+   {
+    "id": "q01",
+    "gold": "YIPB",
+    "top": [
+     "YIPB",
+     "BYEA",
+     "BPDF",
+     "CM-CAB"
+    ]
+   },
+   {
+    "id": "q02",
+    "gold": "CMST-ACGTNP",
+    "top": [
+     "CMST-ACGTNP",
+     "ASYADCF",
+     "CMAT-AP",
+     "GESFOI"
+    ]
+   },
+   {
+    "id": "q03",
+    "gold": "SS-WEST-BENGAL",
+    "top": [
+     "TPGFTCW",
+     "WBSCCS",
+     "SS-WEST-BENGAL",
+     "WBAFBGIA"
+    ]
+   },
+   {
+    "id": "q04",
+    "gold": "CSHHP",
+    "top": [
+     "CSHHP",
+     "CISEESDSHRHH",
+     "CISEHHHATDL",
+     "CISENHMRSC"
+    ]
+   },
+   {
+    "id": "q05",
+    "gold": "MAJAJUY",
+    "top": [
+     "CMNSY",
+     "CMDES",
+     "CMKUY",
+     "CMBCCAY"
+    ]
+   },
+   {
+    "id": "q06",
+    "gold": "OSCSTE-MESIFAI-SA-MSME",
+    "top": [
+     "OSCSTE-MESIFAI-SA-MSME",
+     "OE-MESIFAI-SA-MSME",
+     "AUSCSTPAA",
+     "SASCSTE"
+    ]
+   },
+   {
+    "id": "q07",
+    "gold": "SVEORT",
+    "top": [
+     "SVEORT",
+     "CASPRESCS",
+     "CHSJGNE",
+     "MoMA_NAYA_SAVERA"
+    ]
+   },
+   {
+    "id": "q08",
+    "gold": "MASABSN",
+    "top": [
+     "MASABSN",
+     "JSSKMP",
+     "FESS",
+     "BSYMP"
+    ]
+   },
+   {
+    "id": "q09",
+    "gold": "IGIS",
+    "top": [
+     "IGIS",
+     "NECA",
+     "NREFHRDNRE",
+     "SECOII"
+    ]
+   },
+   {
+    "id": "q10",
+    "gold": "TECIS",
+    "top": [
+     "NCCSIS",
+     "NREIS",
+     "TECIS",
+     "SISDGFT"
+    ]
+   },
+   {
+    "id": "q11",
+    "gold": "MoPNG_CGD_PNG",
+    "top": [
+     "MoPNG_CGD_PNG",
+     "PM_UY_2",
+     "MNGRYU",
+     "MoPNG_SATAT"
+    ]
+   },
+   {
+    "id": "q12",
+    "gold": "WSES",
+    "top": [
+     "WSES",
+     "WDENP",
+     "JDS",
+     "NDFADC"
+    ]
+   },
+   {
+    "id": "q13",
+    "gold": "AGMSMECISSS",
+    "top": [
+     "SAMSMEISSS",
+     "AGMSMECISSS",
+     "BAUUYISSS",
+     "SAMSMEIS"
+    ]
+   },
+   {
+    "id": "q14",
+    "gold": "WIFATFD",
+    "top": [
+     "WIFATFD",
+     "MBPYU",
+     "AHLFSCTY",
+     "PM_POSHAN_MIDDAY"
+    ]
+   },
+   {
+    "id": "q15",
+    "gold": "FASUOFUG",
+    "top": [
+     "FASUOFUG",
+     "TRS-GOA",
+     "SIB",
+     "CG-UBASNFIHBE"
+    ]
+   },
+   {
+    "id": "q16",
+    "gold": "SSNTDNTTV",
+    "top": [
+     "SSEBCTV",
+     "SSMCTVC",
+     "SSNTDNTTV",
+     "SSSEBCTV"
+    ]
+   },
+   {
+    "id": "q17",
+    "gold": "ALADSS",
+    "top": [
+     "ALADSS",
+     "IGNDPSCHH",
+     "PDP",
+     "IGNOAPSCH"
+    ]
+   },
+   {
+    "id": "q18",
+    "gold": "MEBVY",
+    "top": [
+     "MEBVY",
+     "FAE",
+     "APCCAP",
+     "PHM"
+    ]
+   },
+   {
+    "id": "q19",
+    "gold": "IPASLMUMTP",
+    "top": [
+     "IPASLMUMTP",
+     "ASETPDNUA",
+     "CISEESDSHRHH",
+     "CISENHMRSC"
+    ]
+   },
+   {
+    "id": "q20",
+    "gold": "FSR",
+    "top": [
+     "MSS",
+     "FSR",
+     "MoA_PMKSY_PDMC",
+     "KY"
+    ]
+   }
+  ]
+ },
+ "hindi_as_typed": {
+  "hit_at_1": 0,
+  "recall_at_4": 0,
+  "rows": [
+   {
+    "id": "q01",
+    "gold": "YIPB",
+    "top": [
+     "TWS"
+    ]
+   },
+   {
+    "id": "q02",
+    "gold": "CMST-ACGTNP",
+    "top": [
+     "TWS"
+    ]
+   },
+   {
+    "id": "q03",
+    "gold": "SS-WEST-BENGAL",
+    "top": [
+     "TWS",
+     "GPCS",
+     "SGBCS",
+     "MSPYNSUWMAMC3Y6Y"
+    ]
+   },
+   {
+    "id": "q04",
+    "gold": "CSHHP",
+    "top": [
+     "TWS"
+    ]
+   },
+   {
+    "id": "q05",
+    "gold": "MAJAJUY",
+    "top": [
+     "TWS"
+    ]
+   },
+   {
+    "id": "q06",
+    "gold": "OSCSTE-MESIFAI-SA-MSME",
+    "top": [
+     "TWS"
+    ]
+   },
+   {
+    "id": "q07",
+    "gold": "SVEORT",
+    "top": [
+     "TWS"
+    ]
+   },
+   {
+    "id": "q08",
+    "gold": "MASABSN",
+    "top": [
+     "TWS",
+     "MISSION_INDRA_DHANUSH",
+     "FARMER-INSURANCE",
+     "SFVPTPHDF"
+    ]
+   },
+   {
+    "id": "q09",
+    "gold": "IGIS",
+    "top": []
+   },
+   {
+    "id": "q10",
+    "gold": "TECIS",
+    "top": [
+     "TWS"
+    ]
+   },
+   {
+    "id": "q11",
+    "gold": "MoPNG_CGD_PNG",
+    "top": []
+   },
+   {
+    "id": "q12",
+    "gold": "WSES",
+    "top": [
+     "TWS"
+    ]
+   },
+   {
+    "id": "q13",
+    "gold": "AGMSMECISSS",
+    "top": [
+     "TWS",
+     "MSME_LEAN",
+     "RAMP_MSME",
+     "MSME_ZED"
+    ]
+   },
+   {
+    "id": "q14",
+    "gold": "WIFATFD",
+    "top": [
+     "TWS"
+    ]
+   },
+   {
+    "id": "q15",
+    "gold": "FASUOFUG",
+    "top": [
+     "TWS"
+    ]
+   },
+   {
+    "id": "q16",
+    "gold": "SSNTDNTTV",
+    "top": [
+     "TWS"
+    ]
+   },
+   {
+    "id": "q17",
+    "gold": "ALADSS",
+    "top": [
+     "TWS",
+     "DA-60ADA",
+     "PBBWC60Y",
+     "OAPCWCS"
+    ]
+   },
+   {
+    "id": "q18",
+    "gold": "MEBVY",
+    "top": [
+     "TWS"
+    ]
+   },
+   {
+    "id": "q19",
+    "gold": "IPASLMUMTP",
+    "top": [
+     "TWS"
+    ]
+   },
+   {
+    "id": "q20",
+    "gold": "FSR",
+    "top": []
+   }
+  ]
+ },
+ "hindi_glossary": {
+  "hit_at_1": 0.1,
+  "recall_at_4": 0.15,
+  "rows": [
+   {
+    "id": "q01",
+    "gold": "YIPB",
+    "top": [
+     "MSK",
+     "KER_AARDRAM",
+     "KER_KASP_HEALTH",
+     "KER_LIFE_MISSION"
+    ]
+   },
+   {
+    "id": "q02",
+    "gold": "CMST-ACGTNP",
+    "top": [
+     "STRTUPMPR",
+     "MNP_STARTUP",
+     "SMSM",
+     "SDTM"
+    ]
+   },
+   {
+    "id": "q03",
+    "gold": "SS-WEST-BENGAL",
+    "top": [
+     "WBSCCS",
+     "SVMCMS",
+     "WBSABOOJSATHI",
+     "WB_LAKSHMIR_BHANDAR"
+    ]
+   },
+   {
+    "id": "q04",
+    "gold": "CSHHP",
+    "top": [
+     "SGSTS",
+     "SGSCS",
+     "SRDSY",
+     "NSCBBR"
+    ]
+   },
+   {
+    "id": "q05",
+    "gold": "MAJAJUY",
+    "top": [
+     "PMSSCSTB",
+     "BIH_UDYAMI_YOJANA",
+     "MAJEAJCAY",
+     "ASIIM"
+    ]
+   },
+   {
+    "id": "q06",
+    "gold": "OSCSTE-MESIFAI-SA-MSME",
+    "top": [
+     "OSCSTE-MESIFAI-SA-MSME",
+     "AUSCSTPAA",
+     "SASCSTE",
+     "CISSCSTWE-MESIFAI"
+    ]
+   },
+   {
+    "id": "q07",
+    "gold": "SVEORT",
+    "top": [
+     "FMAGUJ",
+     "FCSCGSSSIXSSY",
+     "FTSTBDP",
+     "KYG"
+    ]
+   },
+   {
+    "id": "q08",
+    "gold": "MASABSN",
+    "top": [
+     "LSTSMPBOCWWB",
+     "BSYMP",
+     "JSSKMP",
+     "MASABSN"
+    ]
+   },
+   {
+    "id": "q09",
+    "gold": "IGIS",
+    "top": [
+     "GOA_GRIHA_AADHAR",
+     "GOA_LADLI_LAXMI",
+     "GMS",
+     "GSCAI"
+    ]
+   },
+   {
+    "id": "q10",
+    "gold": "TECIS",
+    "top": [
+     "TWS"
+    ]
+   },
+   {
+    "id": "q11",
+    "gold": "MoPNG_CGD_PNG",
+    "top": [
+     "DCCBFHL",
+     "SCBSHAS",
+     "MoHUA_SMART_CITIES",
+     "IOFHS"
+    ]
+   },
+   {
+    "id": "q12",
+    "gold": "WSES",
+    "top": [
+     "WSES",
+     "NDFADC",
+     "WDENP",
+     "HS"
+    ]
+   },
+   {
+    "id": "q13",
+    "gold": "AGMSMECISSS",
+    "top": [
+     "BNPFRS",
+     "AQC",
+     "SAMSMEAPR",
+     "SAMSMEATA"
+    ]
+   },
+   {
+    "id": "q14",
+    "gold": "WIFATFD",
+    "top": [
+     "ICDSUK",
+     "SS90CF",
+     "IPUK",
+     "MoHFW_RBSK"
+    ]
+   },
+   {
+    "id": "q15",
+    "gold": "FASUOFUG",
+    "top": [
+     "NCRFS",
+     "FAFPFRGNRGNWA",
+     "FAPLLF",
+     "FAPFPFOOBM"
+    ]
+   },
+   {
+    "id": "q16",
+    "gold": "SSNTDNTTV",
+    "top": [
+     "AGSG",
+     "FBASCS",
+     "FBAMESNTDNT",
+     "MCA_ANTYODAYA_AAY"
+    ]
+   },
+   {
+    "id": "q17",
+    "gold": "ALADSS",
+    "top": [
+     "IGNOAPSCH",
+     "VBSY",
+     "KSYCH",
+     "SFCSSOTS"
+    ]
+   },
+   {
+    "id": "q18",
+    "gold": "MEBVY",
+    "top": [
+     "KPY",
+     "COPY-OF-CFPC",
+     "SDU",
+     "PKVYUK"
+    ]
+   },
+   {
+    "id": "q19",
+    "gold": "IPASLMUMTP",
+    "top": [
+     "TWS",
+     "SGSTS",
+     "SGSCS",
+     "SRDSY"
+    ]
+   },
+   {
+    "id": "q20",
+    "gold": "FSR",
+    "top": [
+     "SPK",
+     "KKT",
+     "PM",
+     "KY"
+    ]
+   }
+  ]
+ },
+ "telugu_as_typed": {
+  "hit_at_1": 0,
+  "recall_at_4": 0,
+  "rows": [
+   {
+    "id": "q01",
+    "gold": "YIPB",
+    "top": []
+   },
+   {
+    "id": "q02",
+    "gold": "CMST-ACGTNP",
+    "top": []
+   },
+   {
+    "id": "q03",
+    "gold": "SS-WEST-BENGAL",
+    "top": []
+   },
+   {
+    "id": "q04",
+    "gold": "CSHHP",
+    "top": []
+   },
+   {
+    "id": "q05",
+    "gold": "MAJAJUY",
+    "top": []
+   },
+   {
+    "id": "q06",
+    "gold": "OSCSTE-MESIFAI-SA-MSME",
+    "top": []
+   },
+   {
+    "id": "q07",
+    "gold": "SVEORT",
+    "top": []
+   },
+   {
+    "id": "q08",
+    "gold": "MASABSN",
+    "top": [
+     "MISSION_INDRA_DHANUSH",
+     "FARMER-INSURANCE",
+     "SFVPTPHDF",
+     "FATPOMO2T5FFTTFC"
+    ]
+   },
+   {
+    "id": "q09",
+    "gold": "IGIS",
+    "top": []
+   },
+   {
+    "id": "q10",
+    "gold": "TECIS",
+    "top": []
+   },
+   {
+    "id": "q11",
+    "gold": "MoPNG_CGD_PNG",
+    "top": []
+   },
+   {
+    "id": "q12",
+    "gold": "WSES",
+    "top": []
+   },
+   {
+    "id": "q13",
+    "gold": "AGMSMECISSS",
+    "top": [
+     "MSME_LEAN",
+     "RAMP_MSME",
+     "MSME_ZED",
+     "MSME-STES"
+    ]
+   },
+   {
+    "id": "q14",
+    "gold": "WIFATFD",
+    "top": []
+   },
+   {
+    "id": "q15",
+    "gold": "FASUOFUG",
+    "top": []
+   },
+   {
+    "id": "q16",
+    "gold": "SSNTDNTTV",
+    "top": []
+   },
+   {
+    "id": "q17",
+    "gold": "ALADSS",
+    "top": [
+     "DA-60ADA",
+     "PBBWC60Y",
+     "OAPCWCS",
+     "CBTFW60YA-P"
+    ]
+   },
+   {
+    "id": "q18",
+    "gold": "MEBVY",
+    "top": []
+   },
+   {
+    "id": "q19",
+    "gold": "IPASLMUMTP",
+    "top": []
+   },
+   {
+    "id": "q20",
+    "gold": "FSR",
+    "top": []
+   }
+  ]
+ },
+ "telugu_glossary": {
+  "hit_at_1": 0.1,
+  "recall_at_4": 0.1,
+  "rows": [
+   {
+    "id": "q01",
+    "gold": "YIPB",
+    "top": [
+     "KER_AARDRAM",
+     "KER_KASP_HEALTH",
+     "KER_LIFE_MISSION",
+     "K-BIREF"
+    ]
+   },
+   {
+    "id": "q02",
+    "gold": "CMST-ACGTNP",
+    "top": [
+     "STRTUPMPR",
+     "MNP_STARTUP",
+     "SMSM",
+     "SDTM"
+    ]
+   },
+   {
+    "id": "q03",
+    "gold": "SS-WEST-BENGAL",
+    "top": [
+     "WBSCCS",
+     "SVMCMS",
+     "WBSABOOJSATHI",
+     "WB_LAKSHMIR_BHANDAR"
+    ]
+   },
+   {
+    "id": "q04",
+    "gold": "CSHHP",
+    "top": [
+     "MP_LADLI_BEHNA",
+     "MP_LADLI_LAXMI_2",
+     "VSYLWB",
+     "MP_SAMBAL_2"
+    ]
+   },
+   {
+    "id": "q05",
+    "gold": "MAJAJUY",
+    "top": [
+     "PMSSCSTB",
+     "BIH_UDYAMI_YOJANA",
+     "MAJEAJCAY",
+     "ASIIM"
+    ]
+   },
+   {
+    "id": "q06",
+    "gold": "OSCSTE-MESIFAI-SA-MSME",
+    "top": [
+     "OSCSTE-MESIFAI-SA-MSME",
+     "AUSCSTPAA",
+     "SASCSTE",
+     "CISSCSTWE-MESIFAI"
+    ]
+   },
+   {
+    "id": "q07",
+    "gold": "SVEORT",
+    "top": [
+     "FMAGUJ",
+     "FCSCGSSSIXSSY",
+     "FTSTBDP",
+     "KYG"
+    ]
+   },
+   {
+    "id": "q08",
+    "gold": "MASABSN",
+    "top": [
+     "CMBOCWHRS",
+     "JSSKMP",
+     "JSYMP",
+     "CMBAOCWUMP"
+    ]
+   },
+   {
+    "id": "q09",
+    "gold": "IGIS",
+    "top": [
+     "GOA_GRIHA_AADHAR",
+     "GOA_LADLI_LAXMI",
+     "GMS",
+     "GSCAI"
+    ]
+   },
+   {
+    "id": "q10",
+    "gold": "TECIS",
+    "top": [
+     "BSCCS",
+     "BIH_STUDENT_CREDIT",
+     "JH_GURUJI_CREDIT",
+     "SIPOCAGI"
+    ]
+   },
+   {
+    "id": "q11",
+    "gold": "MoPNG_CGD_PNG",
+    "top": [
+     "DCCBFHL",
+     "SCBSHAS",
+     "MoHUA_SMART_CITIES",
+     "IOFHS"
+    ]
+   },
+   {
+    "id": "q12",
+    "gold": "WSES",
+    "top": [
+     "WSES",
+     "NDFADC",
+     "SUGJP",
+     "UAS"
+    ]
+   },
+   {
+    "id": "q13",
+    "gold": "AGMSMECISSS",
+    "top": [
+     "AQC",
+     "SAMSMEAPR",
+     "SAMSMEATA",
+     "SAMSMERSE"
+    ]
+   },
+   {
+    "id": "q14",
+    "gold": "WIFATFD",
+    "top": [
+     "ICDSUK",
+     "SS90CF",
+     "IPUK",
+     "MoHFW_RBSK"
+    ]
+   },
+   {
+    "id": "q15",
+    "gold": "FASUOFUG",
+    "top": [
+     "GOA_GRIHA_AADHAR",
+     "GOA_LADLI_LAXMI",
+     "GMS",
+     "GSCAI"
+    ]
+   },
+   {
+    "id": "q16",
+    "gold": "SSNTDNTTV",
+    "top": [
+     "GUJ_KISAN_SURYODAYA",
+     "VSYG",
+     "GUJ_VHALI_DIKRI",
+     "KYG"
+    ]
+   },
+   {
+    "id": "q17",
+    "gold": "ALADSS",
+    "top": [
+     "IGNOAPSCH",
+     "VBSY",
+     "KSYCH",
+     "SFCSSOTS"
+    ]
+   },
+   {
+    "id": "q18",
+    "gold": "MEBVY",
+    "top": [
+     "KPY",
+     "COPY-OF-CFPC",
+     "SDU",
+     "PKVYUK"
+    ]
+   },
+   {
+    "id": "q19",
+    "gold": "IPASLMUMTP",
+    "top": [
+     "MP_LADLI_BEHNA",
+     "MP_LADLI_LAXMI_2",
+     "VSYLWB",
+     "MP_SAMBAL_2"
+    ]
+   },
+   {
+    "id": "q20",
+    "gold": "FSR",
+    "top": [
+     "KKT",
+     "PM",
+     "KY",
+     "WBEDRJ"
+    ]
+   }
+  ]
+ }
+}

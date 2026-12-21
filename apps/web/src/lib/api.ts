@@ -151,6 +151,8 @@ export interface ResearchTrace {
 
 export interface ExplainableResponse {
   query: string;
+  /** Set when a Hindi/Telugu question was rewritten into English words by the glossary (cloudflare/indic.js). */
+  understood_as?: string;
   intent?: string;
   decision_summary: string;
   results: SchemeResult[];
