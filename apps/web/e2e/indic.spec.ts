@@ -20,6 +20,9 @@ test('choosing Hindi translates Life events, says it is a machine translation, a
 test('Telugu mic note warns that voice is poor in Telugu', async ({ page }) => {
   await page.goto('/life-events');
   await page.getByTestId('lang-picker').selectOption('te');
+  // The Speak button is hidden where the browser cannot record (Linux WebKit in CI has no MediaRecorder/getUserMedia).
+  const canRecord = await page.evaluate(() => !!navigator.mediaDevices?.getUserMedia && typeof MediaRecorder !== 'undefined');
+  if (!canRecord) { await expect(page.getByTestId('mic')).toHaveCount(0); return; }
   await expect(page.getByTestId('mic')).toBeVisible();
   await expect(page.getByTestId('mic-poor')).toBeVisible();
 });
