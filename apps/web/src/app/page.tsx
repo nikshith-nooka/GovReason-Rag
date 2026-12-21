@@ -76,7 +76,7 @@ export default function LandingPage() {
 
       {/* Hero */}
       <section className="mx-auto max-w-5xl px-5 pb-14 pt-16 text-center sm:pb-20 sm:pt-24">
-        <h1 className="mx-auto text-[clamp(2.75rem,7vw,5.25rem)] font-semibold leading-[0.98] tracking-[-0.045em] text-slate-900">
+        <h1 className="mx-auto text-[clamp(2.3rem,7vw,5.25rem)] font-semibold leading-[0.98] tracking-[-0.045em] text-slate-900">
           Government benefits, <span className="sm:whitespace-nowrap">made understandable.</span>
         </h1>
         <p className="mx-auto mt-6 max-w-[34rem] text-[17px] leading-relaxed text-slate-600 sm:text-lg">

@@ -304,7 +304,7 @@ export default function PolicyTimelinePage() {
               const isAmendment = evt.statusType === "amendment";
 
               return (
-                <div key={idx} className="relative flex items-start gap-6 sm:gap-8 group">
+                <div key={idx} className="relative flex items-start gap-3 sm:gap-8 group">
                   <div className="w-12 sm:w-14 shrink-0 text-right font-bold text-sm text-slate-900 pt-3">
                     {evt.year}
                   </div>
@@ -320,14 +320,14 @@ export default function PolicyTimelinePage() {
                   </div>
 
                   <div
-                    className={`flex-1 rounded-lg p-5 border transition-all ${
+                    className={`min-w-0 flex-1 rounded-lg p-4 sm:p-5 border transition-all ${
                       isCurrent
                         ? "bg-white border-emerald-500 shadow-md ring-1 ring-emerald-500/20"
                         : "bg-white border-slate-200 shadow-sm hover:border-gray-300"
                     }`}
                   >
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                      <div className="flex items-center gap-2.5">
+                      <div className="flex flex-wrap items-center gap-2.5">
                         <h3 className="font-bold text-sm text-slate-900">
                           {evt.title}
                         </h3>

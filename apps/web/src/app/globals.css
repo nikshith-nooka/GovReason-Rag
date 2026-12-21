@@ -136,3 +136,4 @@
   .animate-fade-up, .rise > *, .thinking-dot, .ambient::before, .ambient::after, .float-a, .float-b, .float-c, .pulse-soft, .dash-flow, .skeleton { animation: none !important; }
   .bento, .bento:hover { transform: none; transition: none; }
 }
+.dark .grain::before { opacity: 0.1; }
