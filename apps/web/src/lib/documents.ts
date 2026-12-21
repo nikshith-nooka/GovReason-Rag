@@ -58,8 +58,9 @@ export interface CombineRow {
   source: { label: string; url?: string } | null;
 }
 
-// The five hand-written notes of cloudflare/api.js (conflicts()), by scheme id. Their clause numbers were never
-// checked against the source documents, so they are shown as "not verified".
+// The pair notes among the five hand-written notes of cloudflare/api.js (conflicts()), by scheme id. The fifth
+// (PMAY-U and owning a pucca house) is about one scheme and a detail, not a pair, so it is not here. Their clause
+// numbers were never checked against the source documents, so they are shown as "not verified".
 const NOTES: { ids: [string, string]; why: string }[] = [
   { ids: ["TS_EPASS_POSTMETRIC", "NSP_CSSS"], why: "A hand-written note says a student cannot draw both scholarships." },
   { ids: ["NSP_CSSS", "NMMSS_SCHOLARSHIP"], why: "A hand-written note says two Central merit scholarships cannot be drawn together." },
@@ -68,7 +69,11 @@ const NOTES: { ids: [string, string]; why: string }[] = [
 ];
 
 const EXCLUDES = /[^.]*(?:\bnot\s+(?:be\s+)?(?:availing|receiving|getting|drawing|in receipt of|a beneficiary)|should not have (?:availed|received)|cannot avail|\bno other (?:scholarship|pension|scheme))[^.]*\.?/i;
-const ADDS = /[^.]*\b(?:in addition to|along with (?:any|other)|over and above)\b[^.]*\.?/i;
+// "Can be combined" only when the sentence names another scheme, scholarship, subsidy or yojana as the thing added
+// to. Over the catalogue this matches 2 records (CMSS, CMSRCIS); the looser pattern matched 14, most describing the
+// scheme's own benefit ("an additional amount, in addition to the pension"). Those go to "Not verified", quoted.
+const ADDS = /[^.]*\b(?:in addition to|along with (?:any |all )?other|over and above)\s+(?:any |the |all )?(?:other |existing )?[^.]{0,40}?(?:schemes?\b|scholarships?\b|subsid|yojana)[^.]*\.?/i;
+const ADDS_LOOSE = /[^.]*\b(?:in addition to|along with (?:any|other)|over and above)\b[^.]*\.?/i;
 
 /** Pairs that can or cannot be combined, each with its source; everything else is one "not verified" row. */
 export function combineTable(results: Pick<SchemeResult, "policy_id" | "scheme_name" | "benefits_summary" | "target_group" | "citations">[]): CombineRow[] {
@@ -81,9 +86,10 @@ export function combineTable(results: Pick<SchemeResult, "policy_id" | "scheme_n
     const text = `${r.benefits_summary ?? ""} ${r.target_group ?? ""}`;
     const cite = r.citations?.[0];
     const source = cite ? { label: cite.title, url: cite.url } : { label: "Catalogue record" };
-    const ex = text.match(EXCLUDES), add = text.match(ADDS);
+    const ex = text.match(EXCLUDES), add = text.match(ADDS), loose = text.match(ADDS_LOOSE);
     if (ex) rows.push({ schemes: [r.scheme_name], status: "may-not", why: `Its text says: "${ex[0].trim()}"`, source });
     else if (add) rows.push({ schemes: [r.scheme_name], status: "can", why: `Its text says: "${add[0].trim()}"`, source });
+    else if (loose) rows.push({ schemes: [r.scheme_name], status: "not-verified", why: `Its text says: "${loose[0].trim()}" This may be about the scheme's own benefit, not about other schemes.`, source });
   }
   const covered = new Set(rows.flatMap((r) => r.schemes));
   const rest = results.map((r) => r.scheme_name).filter((n) => !covered.has(n));
