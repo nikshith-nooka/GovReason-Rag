@@ -27,6 +27,39 @@ test('/api/x and a missing file are plain 404s', async ({ request }) => {
   expect((await request.get('/missing.js')).status()).toBe(404);
 });
 
+// Issue #33: the app's scripts are requested only after the first paint (cloudflare/prepare.mjs), so they are not on the
+// LCP path. The app still starts (it sets fonts-ready), and each script and font is fetched once.
+for (const path of ['/', '/assistant']) {
+  test(`${path} paints before the app runs, and each script loads once`, async ({ page, request }) => {
+    const html = await (await request.get(path)).text();
+    expect(html).not.toMatch(/<script src="\/_next\/static\/chunks\/[^"]+" async/);
+    expect(html).not.toMatch(/<link rel="preload" as="script"[^>]*href="\/_next\/static\/chunks\//);
+    expect(html).toContain('first-contentful-paint');
+    const fetched: string[] = [];
+    page.on('request', r => { if (/\/_next\/static\/(chunks\/[^/]+\.js|media\/.+\.woff2)$/.test(r.url())) fetched.push(new URL(r.url()).pathname); });
+    await page.goto(path);
+    await expect(page.locator('html')).toHaveClass(/fonts-ready/);
+    await page.evaluate(() => document.fonts.ready);
+    expect(fetched.length).toBeGreaterThan(0);
+    expect(fetched).toEqual([...new Set(fetched)]);
+  });
+}
+
+// A browser that supports paint timing but never reports the first paint (WebKit has been seen to) still starts the app.
+test('the app starts within 2 s even if the first paint is never reported', async ({ page }) => {
+  await page.addInitScript(() => {
+    const Real = window.PerformanceObserver;
+    class Silent { observe() {} disconnect() {} takeRecords() { return []; } static get supportedEntryTypes() { return Real.supportedEntryTypes; } }
+    (window as any).PerformanceObserver = Silent;
+  });
+  const start = Date.now();
+  await page.goto('/assistant');
+  await expect(page.locator('html')).toHaveClass(/fonts-ready/);
+  const took = Date.now() - start;
+  expect(took).toBeGreaterThan(1_400); // the stub worked: the 1.5 s timer started the app, not the paint
+  expect(took).toBeLessThan(2_500);
+});
+
 test('menu links change the address', async ({ page }) => {
   await page.goto('/dashboard');
   const menu = page.getByRole('button', { name: 'Open navigation menu' });
